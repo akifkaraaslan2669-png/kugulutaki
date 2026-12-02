@@ -1,0 +1,815 @@
+(function () {
+  "use strict";
+
+  const config = window.SITE_CONFIG || {};
+  const products = window.PRODUCTS || [];
+  const CART_KEY = "kugulu_taki_cart_v1";
+
+  let cart = loadCart();
+  let activeFilter = "all";
+  let currentModalProduct = null;
+
+  // DOM Elements
+  const headerEl = document.getElementById("site-header");
+  const announcementTextEl = document.getElementById("announcement-text");
+  const productGridEl = document.getElementById("product-grid");
+  const filterButtons = document.querySelectorAll(".filter-btn");
+
+  // Modal Elements
+  const modalBackdrop = document.getElementById("product-modal-backdrop");
+  const modalCloseBtn = document.getElementById("modal-close-btn");
+  const modalMainImg = document.getElementById("modal-main-img");
+  const modalThumbsEl = document.getElementById("modal-thumbs");
+  const modalDiscountBadge = document.getElementById("modal-discount-badge");
+  const modalKicker = document.getElementById("modal-kicker");
+  const modalTitle = document.getElementById("modal-product-title");
+  const modalSubtitle = document.getElementById("modal-product-subtitle");
+  const modalPriceNew = document.getElementById("modal-price-new");
+  const modalPriceOld = document.getElementById("modal-price-old");
+  const modalSavePill = document.getElementById("modal-save-pill");
+  const modalDescription = document.getElementById("modal-description");
+  const modalHighlights = document.getElementById("modal-highlights");
+  const modalGiftNote = document.getElementById("modal-gift-note");
+  const modalDefaultActions = document.getElementById("modal-default-actions");
+  const modalStartCheckoutBtn = document.getElementById("modal-start-checkout-btn");
+  const modalShopierBtn = document.getElementById("modal-shopier-btn");
+  const modalAddCartBtn = document.getElementById("modal-add-cart-btn");
+  const checkoutForm = document.getElementById("shopier-checkout-form");
+  const checkoutBackBtn = document.getElementById("checkout-back-btn");
+  const checkoutSubmitBtn = document.getElementById("checkout-submit-btn");
+  const checkoutErrorEl = document.getElementById("checkout-error");
+
+  // Cart Drawer Elements
+  const cartOpenBtn = document.getElementById("cart-open-btn");
+  const cartCloseBtn = document.getElementById("cart-close-btn");
+  const cartOverlay = document.getElementById("cart-overlay");
+  const cartDrawer = document.getElementById("cart-drawer");
+  const cartBadge = document.getElementById("cart-badge");
+  const cartItemsContainer = document.getElementById("cart-items-container");
+  const cartFooter = document.getElementById("cart-footer");
+  const cartSavingsBar = document.getElementById("cart-savings-bar");
+  const cartTotalPrice = document.getElementById("cart-total-price");
+  const cartCheckoutBtn = document.getElementById("cart-checkout-btn");
+
+  // Gift Section Elements
+  const giftShowcaseImg = document.getElementById("gift-showcase-img");
+  const giftThumbs = document.querySelectorAll(".gift-thumb");
+  const noteTemplatesEl = document.getElementById("note-templates");
+  const noteInput = document.getElementById("note-input");
+  const notePreviewText = document.getElementById("note-preview-text");
+  const noteProductSelect = document.getElementById("note-product-select");
+  const useNoteCheckoutBtn = document.getElementById("use-note-checkout-btn");
+
+  // Mobile Menu Elements
+  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  const mobileNavClose = document.getElementById("mobile-nav-close");
+  const mobileNavOverlay = document.getElementById("mobile-nav-overlay");
+  const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+  const mobileLinks = document.querySelectorAll(".mobile-link");
+
+  // Toast
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  /* --------------------------------------------------------------------------
+     Initialize
+     -------------------------------------------------------------------------- */
+  function init() {
+    initAnnouncements();
+    initSocialOverrides();
+    renderProducts(activeFilter);
+    initFilters();
+    initGiftSection();
+    initFaq();
+    initModalEvents();
+    initCartEvents();
+    initMobileNav();
+    initScrollEffects();
+    initStandalonePdp();
+    renderCart();
+    checkPaymentReturnStatus();
+  }
+
+  function initStandalonePdp() {
+    const pdpMainImg = document.getElementById("pdp-main-img");
+    document.querySelectorAll("[data-pdp-thumb]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-pdp-thumb]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (pdpMainImg) {
+          pdpMainImg.src = btn.getAttribute("data-pdp-thumb");
+          const alt = btn.getAttribute("data-pdp-alt");
+          if (alt) pdpMainImg.alt = alt;
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-pdp-add-cart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-pdp-add-cart");
+        if (id) {
+          addToCart(id);
+          openCart();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-pdp-buy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-pdp-buy");
+        const product = products.find((p) => p.id === id);
+        if (!product) return;
+        const noteEl = document.getElementById("pdp-gift-note");
+        const giftNote = noteEl ? noteEl.value.trim() : "";
+        if (giftNote) {
+          try {
+            await navigator.clipboard.writeText(giftNote);
+            showToast("Notunuz kopyalandı! Shopier sipariş notuna yapıştırabilirsiniz.");
+          } catch {
+            showToast("Shopier güvenli ödeme sayfası açılıyor...");
+          }
+        }
+        window.open(product.shopierUrl, "_blank", "noopener,noreferrer");
+      });
+    });
+  }
+
+  function checkPaymentReturnStatus() {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("odeme");
+    const orderId = params.get("siparis");
+    if (status === "basarili") {
+      showToast(`Siparişiniz alındı! Sipariş No: ${orderId || "Onaylandı"} — Teşekkürler 🦢`);
+      window.history.replaceState({}, "", window.location.pathname);
+    } else if (status === "hata") {
+      showToast("Ödeme tamamlanamadı. Lütfen tekrar deneyin.");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     Announcement Rotation
+     -------------------------------------------------------------------------- */
+  function initAnnouncements() {
+    const list = config.announcements || [];
+    if (!announcementTextEl || list.length <= 1) return;
+    let idx = 0;
+    setInterval(() => {
+      idx = (idx + 1) % list.length;
+      announcementTextEl.style.opacity = "0";
+      setTimeout(() => {
+        announcementTextEl.textContent = list[idx];
+        announcementTextEl.style.opacity = "1";
+      }, 260);
+    }, 4500);
+  }
+
+  /* --------------------------------------------------------------------------
+     Optional TikTok & WhatsApp Overrides from config.js
+     -------------------------------------------------------------------------- */
+  function initSocialOverrides() {
+    const tiktokPill = document.getElementById("tiktok-status-pill");
+    if (tiktokPill && config.tiktokUrl) {
+      const a = document.createElement("a");
+      a.href = config.tiktokUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "btn btn-outline-dark";
+      a.textContent = "TikTok'ta Takip Et";
+      tiktokPill.replaceWith(a);
+    }
+
+    const supportBtn = document.getElementById("floating-support-btn");
+    if (supportBtn && config.whatsappNumber) {
+      supportBtn.href = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(
+        "Merhaba Kuğulu Takı, kuğu kolyeler hakkında bilgi almak istiyorum."
+      )}`;
+      supportBtn.setAttribute("aria-label", "WhatsApp Destek");
+      const span = supportBtn.querySelector("span");
+      if (span) span.textContent = "WhatsApp Destek";
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     Products Rendering & Filtering
+     -------------------------------------------------------------------------- */
+  function getFilteredProducts(filter) {
+    if (filter === "all") return products;
+    return products.filter(
+      (p) => p.category === filter || p.stoneFilter === filter
+    );
+  }
+
+  function renderProducts(filter) {
+    if (!productGridEl) return;
+    const list = getFilteredProducts(filter);
+
+    productGridEl.innerHTML = list
+      .map((product) => {
+        const primaryImg = product.images[0];
+        const secondaryImg = product.images[1] || product.images[0];
+        const primaryAlt = (product.imageAlts && product.imageAlts[0]) || product.name;
+        const secondaryAlt = (product.imageAlts && product.imageAlts[1]) || `${product.name} LED ışıklı kutu`;
+        return `
+          <article class="product-card" data-id="${product.id}">
+            <div class="product-media" data-open-modal="${product.id}">
+              <img src="${primaryImg}" alt="${primaryAlt}" class="img-primary" loading="lazy" decoding="async" />
+              <img src="${secondaryImg}" alt="${secondaryAlt}" class="img-secondary" loading="lazy" decoding="async" />
+              <div class="card-badges">
+                <span class="badge-discount">%${product.discountPercent} İndirim</span>
+                <span class="badge-box">LED Kutu Dahil</span>
+              </div>
+              <button type="button" class="quick-view-btn" data-open-modal="${product.id}">
+                Hızlı İncele
+              </button>
+            </div>
+
+            <div class="product-body">
+              <div class="product-meta">
+                <span class="swatch-pill">
+                  <span class="swatch-dot" style="background:${product.swatchHex}"></span>
+                  <span>${product.metal}</span>
+                </span>
+                <span class="product-stock-pill">Stokta</span>
+              </div>
+
+              <h3 class="product-title">
+                <a href="${product.url}">${product.name}</a>
+              </h3>
+              <p class="product-subtitle">${product.subtitle}</p>
+
+              <div class="product-pricing">
+                <span class="price-current">${formatPrice(product.price)}</span>
+                <span class="price-old">${formatPrice(product.oldPrice)}</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="${product.shopierUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-buy">
+                  Shopier ile Hemen Al
+                </a>
+                <button type="button" class="btn-card-cart" data-add-cart="${product.id}" aria-label="${product.name} sepete ekle" title="Sepete Ekle">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    // Bind card events
+    productGridEl.querySelectorAll("[data-open-modal]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = el.getAttribute("data-open-modal");
+        openProductModal(id);
+      });
+    });
+
+    productGridEl.querySelectorAll("[data-add-cart]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute("data-add-cart");
+        addToCart(id);
+      });
+    });
+  }
+
+  function initFilters() {
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        activeFilter = btn.getAttribute("data-filter") || "all";
+        renderProducts(activeFilter);
+      });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Product Detail Modal
+     -------------------------------------------------------------------------- */
+  function openProductModal(productId, options = {}) {
+    const product = products.find((p) => p.id === productId);
+    if (!product) return;
+    currentModalProduct = product;
+
+    modalMainImg.src = product.images[0];
+    modalMainImg.alt = product.name;
+    modalDiscountBadge.textContent = `%${product.discountPercent} İndirim`;
+    modalKicker.textContent = `${product.metal.toUpperCase()} • ${product.badge.toUpperCase()}`;
+    modalTitle.textContent = product.name;
+    modalSubtitle.textContent = product.subtitle;
+    modalPriceNew.textContent = formatPrice(product.price);
+    modalPriceOld.textContent = formatPrice(product.oldPrice);
+    modalSavePill.textContent = `${product.oldPrice - product.price} TL Kazanç`;
+    modalDescription.textContent = product.description;
+    modalShopierBtn.href = product.shopierUrl;
+
+    if (modalStartCheckoutBtn) {
+      const span = modalStartCheckoutBtn.querySelector("span");
+      if (span) span.textContent = `Notumla Shopier'da Öde (${formatPrice(product.price)})`;
+    }
+
+    if (modalGiftNote) {
+      if (typeof options.giftNote === "string") {
+        modalGiftNote.value = options.giftNote;
+      } else if (!modalGiftNote.value.trim() && noteInput) {
+        modalGiftNote.value = noteInput.value.trim();
+      }
+    }
+
+    // Reset checkout form view
+    if (checkoutForm && modalDefaultActions) {
+      const openCheckout = Boolean(options.openCheckout);
+      checkoutForm.hidden = !openCheckout;
+      modalDefaultActions.style.display = openCheckout ? "none" : "flex";
+    }
+    if (checkoutErrorEl) checkoutErrorEl.hidden = true;
+
+    modalHighlights.innerHTML = product.highlights
+      .map((item) => `<li>${item}</li>`)
+      .join("");
+
+    modalThumbsEl.innerHTML = product.images
+      .map(
+        (imgSrc, index) => `
+          <button type="button" class="modal-thumb ${index === 0 ? "active" : ""}" data-img="${imgSrc}" aria-label="Görsel ${index + 1}">
+            <img src="${imgSrc}" alt="${product.name} görsel ${index + 1}" />
+          </button>
+        `
+      )
+      .join("");
+
+    modalThumbsEl.querySelectorAll(".modal-thumb").forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        modalThumbsEl.querySelectorAll(".modal-thumb").forEach((t) => t.classList.remove("active"));
+        thumb.classList.add("active");
+        modalMainImg.src = thumb.getAttribute("data-img");
+      });
+    });
+
+    modalBackdrop.classList.add("active");
+    modalBackdrop.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeProductModal() {
+    modalBackdrop.classList.remove("active");
+    modalBackdrop.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  function initModalEvents() {
+    if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeProductModal);
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeProductModal();
+      });
+    }
+    if (modalAddCartBtn) {
+      modalAddCartBtn.addEventListener("click", () => {
+        if (!currentModalProduct) return;
+        addToCart(currentModalProduct.id);
+        closeProductModal();
+        openCart();
+      });
+    }
+    if (modalStartCheckoutBtn && checkoutForm && modalDefaultActions) {
+      modalStartCheckoutBtn.addEventListener("click", async () => {
+        if (!currentModalProduct) return;
+        const giftNote = modalGiftNote ? modalGiftNote.value.trim() : "";
+
+        // Shopier API henüz aktif değilse adresi iki kez sorma — notu otomatik kopyalayıp direkt Shopier'a yönlendir
+        if (!config.shopierApiEnabled) {
+          if (giftNote) {
+            try {
+              await navigator.clipboard.writeText(giftNote);
+              showToast("Notunuz kopyalandı! Shopier sipariş notuna yapıştırabilirsiniz.");
+            } catch {
+              showToast("Shopier güvenli ödeme sayfası açılıyor...");
+            }
+          }
+          window.open(currentModalProduct.shopierUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        modalDefaultActions.style.display = "none";
+        checkoutForm.hidden = false;
+        const firstInput = checkoutForm.querySelector("input");
+        if (firstInput) firstInput.focus();
+      });
+    }
+    if (checkoutBackBtn && checkoutForm && modalDefaultActions) {
+      checkoutBackBtn.addEventListener("click", () => {
+        checkoutForm.hidden = true;
+        modalDefaultActions.style.display = "flex";
+      });
+    }
+    if (checkoutForm) {
+      checkoutForm.addEventListener("submit", handleShopierCheckoutSubmit);
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeProductModal();
+        closeCart();
+        closeMobileNav();
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Gift Box & Live Note Card Customizer
+     -------------------------------------------------------------------------- */
+  function initGiftSection() {
+    giftThumbs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        giftThumbs.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const src = btn.getAttribute("data-src");
+        if (giftShowcaseImg && src) giftShowcaseImg.src = src;
+      });
+    });
+
+    const templates = config.giftNoteTemplates || [];
+    if (noteTemplatesEl && templates.length) {
+      noteTemplatesEl.innerHTML = templates
+        .map(
+          (tpl, i) => `
+            <button type="button" class="note-template-btn ${i === 0 ? "active" : ""}" data-tpl-index="${i}">
+              ${tpl.label}
+            </button>
+          `
+        )
+        .join("");
+
+      noteTemplatesEl.querySelectorAll(".note-template-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          noteTemplatesEl.querySelectorAll(".note-template-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const idx = Number(btn.getAttribute("data-tpl-index"));
+          const selected = templates[idx];
+          if (selected && noteInput && notePreviewText) {
+            noteInput.value = selected.text;
+            notePreviewText.textContent = selected.text;
+          }
+        });
+      });
+    }
+
+    if (noteInput && notePreviewText) {
+      noteInput.addEventListener("input", () => {
+        const val = noteInput.value.trim();
+        notePreviewText.textContent = val || "Sevgi dolu notunuz burada görünecek...";
+      });
+    }
+
+    if (noteProductSelect && products.length) {
+      noteProductSelect.innerHTML = products
+        .map((p) => `<option value="${p.id}">${p.name} — ${formatPrice(p.price)}</option>`)
+        .join("");
+    }
+
+    if (useNoteCheckoutBtn && noteProductSelect) {
+      useNoteCheckoutBtn.addEventListener("click", async () => {
+        const selectedId = noteProductSelect.value || products[0]?.id;
+        const product = products.find((p) => p.id === selectedId) || products[0];
+        const text = noteInput ? noteInput.value.trim() : "";
+
+        if (!config.shopierApiEnabled && product) {
+          if (text) {
+            try {
+              await navigator.clipboard.writeText(text);
+              showToast("Notunuz kopyalandı! Shopier'da sipariş notuna yapıştırabilirsiniz.");
+            } catch {
+              showToast("Shopier ödeme sayfası açılıyor...");
+            }
+          }
+          window.open(product.shopierUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        openProductModal(selectedId, { giftNote: text, openCheckout: true });
+      });
+    }
+  }
+
+  async function handleShopierCheckoutSubmit(e) {
+    e.preventDefault();
+    if (!currentModalProduct || !checkoutForm) return;
+
+    const formData = new FormData(checkoutForm);
+    const buyer = {
+      name: String(formData.get("name") || "").trim(),
+      surname: String(formData.get("surname") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      city: String(formData.get("city") || "").trim(),
+      postcode: String(formData.get("postcode") || "34000").trim(),
+      address: String(formData.get("address") || "").trim()
+    };
+    const giftNote = modalGiftNote ? modalGiftNote.value.trim() : "";
+
+    if (checkoutErrorEl) checkoutErrorEl.hidden = true;
+    if (checkoutSubmitBtn) {
+      checkoutSubmitBtn.disabled = true;
+      checkoutSubmitBtn.textContent = "Shopier Güvenli Ödeme Hazırlanıyor...";
+    }
+
+    try {
+      const res = await fetch("/api/shopier-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: currentModalProduct.id,
+          qty: 1,
+          giftNote,
+          buyer
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.action || !data.fields) {
+        // API henüz aktif değilse kullanıcıyı mağdur etmeden Shopier ürün sayfasına yönlendir
+        if (res.status === 404 || res.status === 503 || data.code === "SHOPIER_NOT_CONFIGURED") {
+          if (giftNote) {
+            try {
+              await navigator.clipboard.writeText(giftNote);
+            } catch {
+              // ignore clipboard error
+            }
+          }
+          showToast("Shopier ürün sayfası açılıyor (notunuz hazırlandı)...");
+          window.open(currentModalProduct.shopierUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+        throw new Error(data.error || "Ödeme başlatılamadı.");
+      }
+
+      // İmzalı Shopier POST formunu oluştur ve doğrudan 3D Secure kart ekranına yönlendir
+      const postForm = document.createElement("form");
+      postForm.method = "POST";
+      postForm.action = data.action;
+      postForm.style.display = "none";
+
+      Object.entries(data.fields).forEach(([key, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = String(value);
+        postForm.appendChild(input);
+      });
+
+      document.body.appendChild(postForm);
+      postForm.submit();
+    } catch (err) {
+      if (checkoutErrorEl) {
+        checkoutErrorEl.textContent = err.message || "Bir hata oluştu, lütfen tekrar deneyin.";
+        checkoutErrorEl.hidden = false;
+      }
+    } finally {
+      if (checkoutSubmitBtn) {
+        checkoutSubmitBtn.disabled = false;
+        checkoutSubmitBtn.textContent = "Shopier 3D Secure Kart Ekranına Geç";
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     Cart State & Drawer
+     -------------------------------------------------------------------------- */
+  function loadCart() {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function addToCart(productId) {
+    const product = products.find((p) => p.id === productId);
+    if (!product) return;
+
+    const existing = cart.find((item) => item.id === productId);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ id: productId, qty: 1 });
+    }
+    saveCart();
+    renderCart();
+    showToast(`${product.shortName} sepete eklendi.`);
+  }
+
+  function updateQty(productId, delta) {
+    const idx = cart.findIndex((item) => item.id === productId);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) {
+      cart.splice(idx, 1);
+    }
+    saveCart();
+    renderCart();
+  }
+
+  function renderCart() {
+    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+    if (cartBadge) cartBadge.textContent = String(totalCount);
+
+    if (!cartItemsContainer || !cartFooter) return;
+
+    if (cart.length === 0) {
+      cartItemsContainer.innerHTML = `
+        <div class="cart-empty">
+          <p>Sepetiniz henüz boş.</p>
+          <button type="button" class="btn btn-dark" id="cart-browse-btn">Koleksiyonu Keşfet</button>
+        </div>
+      `;
+      cartFooter.style.display = "none";
+      const browseBtn = document.getElementById("cart-browse-btn");
+      if (browseBtn) {
+        browseBtn.addEventListener("click", () => {
+          closeCart();
+          document.getElementById("koleksiyon")?.scrollIntoView({ behavior: "smooth" });
+        });
+      }
+      return;
+    }
+
+    cartFooter.style.display = "block";
+
+    let totalPrice = 0;
+    let totalOldPrice = 0;
+
+    cartItemsContainer.innerHTML = cart
+      .map((entry) => {
+        const p = products.find((item) => item.id === entry.id);
+        if (!p) return "";
+        totalPrice += p.price * entry.qty;
+        totalOldPrice += p.oldPrice * entry.qty;
+
+        return `
+          <div class="cart-item">
+            <img src="${p.images[0]}" alt="${p.name}" />
+            <div>
+              <div class="cart-item-title">${p.name}</div>
+              <div class="cart-item-meta">${p.metal} • LED Kutu &amp; Not Kartı Dahil</div>
+              <div class="cart-item-controls">
+                <div class="qty-control">
+                  <button type="button" data-qty-minus="${p.id}" aria-label="Azalt">−</button>
+                  <span>${entry.qty}</span>
+                  <button type="button" data-qty-plus="${p.id}" aria-label="Artır">+</button>
+                </div>
+                <span class="cart-item-price">${formatPrice(p.price * entry.qty)}</span>
+              </div>
+              <a href="${p.shopierUrl}" target="_blank" rel="noopener noreferrer" class="cart-item-shopier">
+                Bu ürünü doğrudan Shopier'da öde →
+              </a>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const savings = totalOldPrice - totalPrice;
+    if (cartSavingsBar) {
+      cartSavingsBar.textContent = `Lansman indirimiyle ${formatPrice(savings)} tasarruf ediyorsunuz • LED Kutu Ücretsiz`;
+    }
+    if (cartTotalPrice) {
+      cartTotalPrice.textContent = formatPrice(totalPrice);
+    }
+
+    // Smart Shopier checkout routing
+    if (cartCheckoutBtn) {
+      if (cart.length === 1) {
+        const onlyProduct = products.find((p) => p.id === cart[0].id);
+        cartCheckoutBtn.href = onlyProduct ? onlyProduct.shopierUrl : config.shopierStoreUrl;
+      } else {
+        cartCheckoutBtn.href = config.shopierStoreUrl || "https://www.shopier.com/kugulutaki";
+      }
+    }
+
+    cartItemsContainer.querySelectorAll("[data-qty-minus]").forEach((btn) => {
+      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-minus"), -1));
+    });
+    cartItemsContainer.querySelectorAll("[data-qty-plus]").forEach((btn) => {
+      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-plus"), 1));
+    });
+  }
+
+  function openCart() {
+    cartDrawer.classList.add("active");
+    cartOverlay.classList.add("active");
+    cartDrawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCart() {
+    cartDrawer.classList.remove("active");
+    cartOverlay.classList.remove("active");
+    cartDrawer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  function initCartEvents() {
+    if (cartOpenBtn) cartOpenBtn.addEventListener("click", openCart);
+    if (cartCloseBtn) cartCloseBtn.addEventListener("click", closeCart);
+    if (cartOverlay) cartOverlay.addEventListener("click", closeCart);
+  }
+
+  /* --------------------------------------------------------------------------
+     FAQ Accordion
+     -------------------------------------------------------------------------- */
+  function initFaq() {
+    document.querySelectorAll(".faq-question").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.closest(".faq-item");
+        if (!item) return;
+        const isOpen = item.classList.contains("open");
+        document.querySelectorAll(".faq-item").forEach((i) => {
+          i.classList.remove("open");
+          const q = i.querySelector(".faq-question");
+          if (q) q.setAttribute("aria-expanded", "false");
+        });
+        if (!isOpen) {
+          item.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Mobile Nav & Scroll Effects
+     -------------------------------------------------------------------------- */
+  function openMobileNav() {
+    mobileNavDrawer.classList.add("active");
+    mobileNavOverlay.classList.add("active");
+    mobileNavDrawer.setAttribute("aria-hidden", "false");
+    mobileMenuBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeMobileNav() {
+    mobileNavDrawer.classList.remove("active");
+    mobileNavOverlay.classList.remove("active");
+    mobileNavDrawer.setAttribute("aria-hidden", "true");
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  function initMobileNav() {
+    if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", openMobileNav);
+    if (mobileNavClose) mobileNavClose.addEventListener("click", closeMobileNav);
+    if (mobileNavOverlay) mobileNavOverlay.addEventListener("click", closeMobileNav);
+    mobileLinks.forEach((link) => link.addEventListener("click", closeMobileNav));
+  }
+
+  function initScrollEffects() {
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!headerEl) return;
+        headerEl.classList.toggle("scrolled", window.scrollY > 12);
+      },
+      { passive: true }
+    );
+  }
+
+  /* --------------------------------------------------------------------------
+     Helpers
+     -------------------------------------------------------------------------- */
+  function formatPrice(val) {
+    return `${Number(val).toLocaleString("tr-TR")} ${config.currency || "TL"}`;
+  }
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 3000);
+  }
+
+  init();
+})();
