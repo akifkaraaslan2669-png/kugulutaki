@@ -2353,23 +2353,43 @@ button {
 
   .hero-cinematic {
     min-height: 100svh;
-    align-items: flex-end;
-    padding: 104px 0 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 96px 0 0;
+    background: #060507;
+  }
+
+  .hero-cinematic .hero-bg-media {
+    position: relative;
+    order: 2;
+    width: 100%;
+    height: 46vh;
+    min-height: 320px;
+    margin-top: 12px;
   }
 
   .hero-cinematic .hero-bg-media img {
-    object-position: center 42%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 46%;
   }
 
   .hero-cinematic-scrim {
     background: linear-gradient(
       180deg,
-      rgba(6, 5, 7, 0.52) 0%,
-      rgba(6, 5, 7, 0.04) 26%,
-      rgba(6, 5, 7, 0.14) 50%,
-      rgba(6, 5, 7, 0.72) 74%,
-      rgba(6, 5, 7, 0.92) 100%
+      #060507 0%,
+      rgba(6, 5, 7, 0.35) 18%,
+      rgba(6, 5, 7, 0) 45%,
+      rgba(6, 5, 7, 0.25) 100%
     );
+  }
+
+  .hero-cinematic-inner {
+    order: 1;
+    padding-bottom: 8px;
   }
 
   .hero-cinematic-content {
@@ -2387,25 +2407,24 @@ button {
   }
 
   .hero-cinematic-title {
-    font-size: clamp(2.65rem, 11vw, 3.4rem);
-    margin-bottom: 16px;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    font-size: clamp(2.55rem, 10.5vw, 3.3rem);
+    margin-bottom: 14px;
   }
 
   .hero-cinematic-desc {
-    max-width: 310px;
+    max-width: 330px;
     font-size: 0.9rem;
-    line-height: 1.58;
-    margin-bottom: 26px;
+    line-height: 1.56;
+    margin-bottom: 22px;
   }
 
   .hero-cinematic-actions {
-    gap: 18px;
+    gap: 16px;
   }
 
   .btn-hero-pill {
-    padding: 13px 30px;
-    font-size: 1.18rem;
+    padding: 13px 28px;
+    font-size: 1.15rem;
   }
 }
 
