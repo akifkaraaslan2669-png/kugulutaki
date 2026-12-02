@@ -851,11 +851,99 @@
   }
 
   function initScrollEffects() {
+    const heroEl = document.querySelector(".hero-cinematic");
+    const collectionEl = document.getElementById("koleksiyon");
+
     window.addEventListener(
       "scroll",
       () => {
-        if (!headerEl) return;
-        headerEl.classList.toggle("scrolled", window.scrollY > 12);
+        if (headerEl) {
+          headerEl.classList.toggle("scrolled", window.scrollY > 12);
+        }
+        if (heroEl && window.innerWidth <= 768) {
+          heroEl.classList.toggle("cover-turned", window.scrollY > 36);
+        }
+      },
+      { passive: true }
+    );
+
+    // Mobil dergi kapağı geçişi (0.65 sn akıcı animasyon — masaüstünü etkilemez)
+    if (!heroEl || !collectionEl) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let isAnimating = false;
+    let touchStartY = 0;
+
+    function smoothPageTurn(targetY, duration = 650) {
+      if (isAnimating) return;
+      isAnimating = true;
+      const startY = window.scrollY;
+      const delta = targetY - startY;
+      const startTime = performance.now();
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        window.scrollTo(0, startY + delta * easeOutQuart(progress));
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          isAnimating = false;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function getCollectionTop() {
+      const headerHeight = headerEl ? headerEl.offsetHeight : 68;
+      return Math.max(0, collectionEl.getBoundingClientRect().top + window.scrollY - headerHeight + 4);
+    }
+
+    const heroDiscoverBtn = heroEl.querySelector(".btn-hero-pill");
+    if (heroDiscoverBtn) {
+      heroDiscoverBtn.addEventListener("click", (e) => {
+        if (window.innerWidth > 768) return;
+        e.preventDefault();
+        heroEl.classList.add("cover-turned");
+        smoothPageTurn(getCollectionTop(), 650);
+      });
+    }
+
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        if (window.innerWidth > 768 || e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchend",
+      (e) => {
+        if (window.innerWidth > 768 || isAnimating || !e.changedTouches.length) return;
+        // Modal veya çekmece açıkken kaydırma geçişini tetikleme
+        if (document.body.style.overflow === "hidden") return;
+
+        const diffY = touchStartY - e.changedTouches[0].clientY;
+        const colTop = getCollectionTop();
+
+        // Kapaktayken aşağı kaydırma -> ürünlere dergi sayfası gibi akıcı geçiş
+        if (window.scrollY < 45 && diffY > 36) {
+          heroEl.classList.add("cover-turned");
+          smoothPageTurn(colTop, 650);
+          return;
+        }
+
+        // Ürünlerin başındayken yukarı kaydırma -> tekrar kapağa akıcı dönüş
+        if (window.scrollY >= colTop - 40 && window.scrollY <= colTop + 70 && diffY < -36) {
+          heroEl.classList.remove("cover-turned");
+          smoothPageTurn(0, 650);
+        }
       },
       { passive: true }
     );
