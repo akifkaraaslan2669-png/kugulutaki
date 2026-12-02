@@ -254,12 +254,15 @@
     <!-- Full-Screen Cinematic Swan Hero (Reference-Matched Luxury Design) -->
     <section class="hero-cinematic" aria-label="Kuğulu Takı Karşılama">
       <div class="hero-bg-media" aria-hidden="true">
-        <img
-          src="/public/images/hero-swan-editorial.jpg"
-          alt="Siyah su üzerinde süzülen zarif beyaz kuğu — Kuğulu Takı özel tasarım kuğu kolye koleksiyonu"
-          fetchpriority="high"
-          decoding="async"
-        />
+        <picture>
+          <source media="(max-width: 768px)" srcset="/public/images/hero-swan-mobile.jpg" />
+          <img
+            src="/public/images/hero-swan-editorial.jpg"
+            alt="Siyah su üzerinde süzülen zarif beyaz kuğu — Kuğulu Takı özel tasarım kuğu kolye koleksiyonu"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
         <div class="hero-cinematic-scrim"></div>
       </div>
 

@@ -2201,6 +2201,12 @@ button {
   z-index: 0;
 }
 
+.hero-cinematic .hero-bg-media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .hero-cinematic .hero-bg-media img {
   width: 100%;
   height: 100%;
@@ -2335,34 +2341,71 @@ button {
 }
 
 @media (max-width: 768px) {
+  .overlay-header-inner {
+    padding: 12px 0;
+    min-height: 74px;
+  }
+
+  .overlay-brand-logo {
+    width: 56px;
+    height: 56px;
+  }
+
   .hero-cinematic {
     min-height: 100svh;
     align-items: flex-end;
-    padding: 112px 0 54px;
+    padding: 104px 0 42px;
   }
 
   .hero-cinematic .hero-bg-media img {
-    object-position: 82% 45%;
+    object-position: center 42%;
   }
 
   .hero-cinematic-scrim {
-    background:
-      linear-gradient(180deg, rgba(6, 5, 7, 0.65) 0%, rgba(6, 5, 7, 0.12) 28%, rgba(6, 5, 7, 0.25) 65%, rgba(6, 5, 7, 0.78) 100%),
-      linear-gradient(90deg, rgba(6, 5, 7, 0.82) 0%, rgba(6, 5, 7, 0.45) 54%, rgba(6, 5, 7, 0.04) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(6, 5, 7, 0.52) 0%,
+      rgba(6, 5, 7, 0.04) 26%,
+      rgba(6, 5, 7, 0.14) 50%,
+      rgba(6, 5, 7, 0.72) 74%,
+      rgba(6, 5, 7, 0.92) 100%
+    );
   }
 
   .hero-cinematic-content {
-    max-width: 82%;
+    max-width: 100%;
+  }
+
+  .hero-kicker-lined {
+    font-size: 0.7rem;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .kicker-rule {
+    width: 26px;
+  }
+
+  .hero-cinematic-title {
+    font-size: clamp(2.65rem, 11vw, 3.4rem);
+    margin-bottom: 16px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
   }
 
   .hero-cinematic-desc {
-    max-width: 260px;
-    font-size: 0.92rem;
+    max-width: 310px;
+    font-size: 0.9rem;
+    line-height: 1.58;
+    margin-bottom: 26px;
+  }
+
+  .hero-cinematic-actions {
+    gap: 18px;
   }
 
   .btn-hero-pill {
-    padding: 13px 28px;
-    font-size: 1.2rem;
+    padding: 13px 30px;
+    font-size: 1.18rem;
   }
 }
 
