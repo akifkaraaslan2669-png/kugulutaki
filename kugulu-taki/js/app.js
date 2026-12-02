@@ -85,8 +85,53 @@
     initCartEvents();
     initMobileNav();
     initScrollEffects();
+    initStandalonePdp();
     renderCart();
     checkPaymentReturnStatus();
+  }
+
+  function initStandalonePdp() {
+    const pdpMainImg = document.getElementById("pdp-main-img");
+    document.querySelectorAll("[data-pdp-thumb]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-pdp-thumb]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (pdpMainImg) {
+          pdpMainImg.src = btn.getAttribute("data-pdp-thumb");
+          const alt = btn.getAttribute("data-pdp-alt");
+          if (alt) pdpMainImg.alt = alt;
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-pdp-add-cart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-pdp-add-cart");
+        if (id) {
+          addToCart(id);
+          openCart();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-pdp-buy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-pdp-buy");
+        const product = products.find((p) => p.id === id);
+        if (!product) return;
+        const noteEl = document.getElementById("pdp-gift-note");
+        const giftNote = noteEl ? noteEl.value.trim() : "";
+        if (giftNote) {
+          try {
+            await navigator.clipboard.writeText(giftNote);
+            showToast("Notunuz kopyalandı! Shopier sipariş notuna yapıştırabilirsiniz.");
+          } catch {
+            showToast("Shopier güvenli ödeme sayfası açılıyor...");
+          }
+        }
+        window.open(product.shopierUrl, "_blank", "noopener,noreferrer");
+      });
+    });
   }
 
   function checkPaymentReturnStatus() {
@@ -163,17 +208,19 @@
       .map((product) => {
         const primaryImg = product.images[0];
         const secondaryImg = product.images[1] || product.images[0];
+        const primaryAlt = (product.imageAlts && product.imageAlts[0]) || product.name;
+        const secondaryAlt = (product.imageAlts && product.imageAlts[1]) || `${product.name} LED ışıklı kutu`;
         return `
           <article class="product-card" data-id="${product.id}">
             <div class="product-media" data-open-modal="${product.id}">
-              <img src="${primaryImg}" alt="${product.name}" class="img-primary" loading="lazy" />
-              <img src="${secondaryImg}" alt="${product.name} LED Işıklı Kutu" class="img-secondary" loading="lazy" />
+              <img src="${primaryImg}" alt="${primaryAlt}" class="img-primary" loading="lazy" decoding="async" />
+              <img src="${secondaryImg}" alt="${secondaryAlt}" class="img-secondary" loading="lazy" decoding="async" />
               <div class="card-badges">
                 <span class="badge-discount">%${product.discountPercent} İndirim</span>
                 <span class="badge-box">LED Kutu Dahil</span>
               </div>
               <button type="button" class="quick-view-btn" data-open-modal="${product.id}">
-                Detaylı İncele
+                Hızlı İncele
               </button>
             </div>
 
@@ -183,10 +230,12 @@
                   <span class="swatch-dot" style="background:${product.swatchHex}"></span>
                   <span>${product.metal}</span>
                 </span>
-                <span class="product-rating">★ ${product.rating.toFixed(1)} (${product.reviewCount})</span>
+                <span class="product-stock-pill">Stokta</span>
               </div>
 
-              <h3 class="product-title" data-open-modal="${product.id}">${product.name}</h3>
+              <h3 class="product-title">
+                <a href="${product.url}">${product.name}</a>
+              </h3>
               <p class="product-subtitle">${product.subtitle}</p>
 
               <div class="product-pricing">
@@ -335,7 +384,24 @@
       });
     }
     if (modalStartCheckoutBtn && checkoutForm && modalDefaultActions) {
-      modalStartCheckoutBtn.addEventListener("click", () => {
+      modalStartCheckoutBtn.addEventListener("click", async () => {
+        if (!currentModalProduct) return;
+        const giftNote = modalGiftNote ? modalGiftNote.value.trim() : "";
+
+        // Shopier API henüz aktif değilse adresi iki kez sorma — notu otomatik kopyalayıp direkt Shopier'a yönlendir
+        if (!config.shopierApiEnabled) {
+          if (giftNote) {
+            try {
+              await navigator.clipboard.writeText(giftNote);
+              showToast("Notunuz kopyalandı! Shopier sipariş notuna yapıştırabilirsiniz.");
+            } catch {
+              showToast("Shopier güvenli ödeme sayfası açılıyor...");
+            }
+          }
+          window.open(currentModalProduct.shopierUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
         modalDefaultActions.style.display = "none";
         checkoutForm.hidden = false;
         const firstInput = checkoutForm.querySelector("input");
@@ -413,9 +479,24 @@
     }
 
     if (useNoteCheckoutBtn && noteProductSelect) {
-      useNoteCheckoutBtn.addEventListener("click", () => {
+      useNoteCheckoutBtn.addEventListener("click", async () => {
         const selectedId = noteProductSelect.value || products[0]?.id;
+        const product = products.find((p) => p.id === selectedId) || products[0];
         const text = noteInput ? noteInput.value.trim() : "";
+
+        if (!config.shopierApiEnabled && product) {
+          if (text) {
+            try {
+              await navigator.clipboard.writeText(text);
+              showToast("Notunuz kopyalandı! Shopier'da sipariş notuna yapıştırabilirsiniz.");
+            } catch {
+              showToast("Shopier ödeme sayfası açılıyor...");
+            }
+          }
+          window.open(product.shopierUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
         openProductModal(selectedId, { giftNote: text, openCheckout: true });
       });
     }

@@ -6,6 +6,8 @@ window.SITE_CONFIG = {
   brandName: "Kuğulu Takı",
   tagline: "Zarafetin En Işıltılı Hali",
   shopierStoreUrl: "https://www.shopier.com/kugulutaki",
+  // Shopier Ödeme API açıldığında true yap; şimdilik false olduğu için adres iki kez sorulmaz
+  shopierApiEnabled: false,
   instagramHandle: "@kugulutaki",
   instagramUrl: "https://www.instagram.com/kugulutaki/",
   // TikTok hesabını açtığında buraya linkini ekle (örn: "https://www.tiktok.com/@kugulutaki")
