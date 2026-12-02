@@ -36,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 
-  <link rel="stylesheet" href="/css/styles.css?v=4" />
+  <link rel="stylesheet" href="/css/styles.css?v=5" />
 
   <!-- Structured Data: Organization, WebSite, ItemList (Products + Offers), FAQPage -->
   <script type="application/ld+json">
@@ -235,7 +235,7 @@
       <a href="/kugulu-kolye.html" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
       <a href="#koleksiyon" class="mobile-link">Kuğu Kolye Modelleri</a>
       <a href="#hediye-konsepti" class="mobile-link">LED Işıklı Kutu &amp; Not Kartı</a>
-      <a href="#rehber" class="mobile-link">Kuğulu Kolye Rehberi</a>
+      <button type="button" class="mobile-link drawer-action-btn" data-open-reviews>Müşteri Yorumları</button>
       <a href="#sss" class="mobile-link">Sıkça Sorulan Sorular</a>
       <div class="drawer-divider"></div>
       <a href="/hakkimizda.html" class="mobile-link subtle-link">Hakkımızda</a>
@@ -300,104 +300,43 @@
       </div>
     </section>
 
-    <!-- Minimalist Trust Bar -->
-    <section class="trust-strip" aria-label="Mağaza Avantajları">
-      <div class="container trust-minimal-grid">
-        <div class="trust-minimal-item">
-          <span class="trust-mark" aria-hidden="true">✦</span>
-          <span>LED Işıklı Kadife Kutu Dahil</span>
-        </div>
-        <div class="trust-minimal-item">
-          <span class="trust-mark" aria-hidden="true">✦</span>
-          <span>Özel Hediye Not Kartı Ücretsiz</span>
-        </div>
-        <div class="trust-minimal-item">
-          <span class="trust-mark" aria-hidden="true">✦</span>
-          <span>Shopier 3D Secure Güvenli Ödeme</span>
-        </div>
-        <div class="trust-minimal-item">
-          <span class="trust-mark" aria-hidden="true">✦</span>
-          <span>Hediye Etmeye Hazır Sunum</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Collection Section -->
-    <section class="section collection-section" id="koleksiyon">
+    <!-- Products Immediately After 1-Page Hero (Compact, High-Converting) -->
+    <section class="section compact-section collection-section" id="koleksiyon">
       <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">İMZA KOLEKSİYON</span>
-          <h2 class="section-title">Kuğulu Kolye ve Kuğu Kolye Modelleri</h2>
-          <p class="section-subtitle">
-            Her biri LED ışıklı siyah kadife kutu ve kişisel hediye not kartı dahil gönderilen gümüş ve gold kuğu kolye tasarımlarımızı inceleyin.
-          </p>
+        <div class="compact-collection-head">
+          <h2 class="compact-title">Kuğu Kolyeler</h2>
+          <a href="/kugulu-kolye.html" class="compact-all-link">Tüm Koleksiyon →</a>
         </div>
 
-        <!-- Filter Pills -->
-        <div class="filter-bar" role="tablist" aria-label="Kuğu Kolye Filtreleri">
-          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">Tümü (4)</button>
-          <button class="filter-btn" data-filter="gumus" role="tab" aria-selected="false">Gümüş Seri</button>
-          <button class="filter-btn" data-filter="gold" role="tab" aria-selected="false">Gold Seri</button>
-          <button class="filter-btn" data-filter="pembe" role="tab" aria-selected="false">Pembe &amp; Lila Taşlı</button>
-          <button class="filter-btn" data-filter="beyaz" role="tab" aria-selected="false">Kristal Beyaz</button>
+        <!-- Easy, Clear Category Pills -->
+        <div class="filter-bar compact-filter-bar" role="tablist" aria-label="Kolye Kategorileri">
+          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">Tümü</button>
+          <button class="filter-btn" data-filter="gumus" role="tab" aria-selected="false">Gümüş</button>
+          <button class="filter-btn" data-filter="gold" role="tab" aria-selected="false">Altın</button>
+          <button class="filter-btn" data-filter="pembe" role="tab" aria-selected="false">Pembe Taşlı</button>
+          <button class="filter-btn" data-filter="beyaz" role="tab" aria-selected="false">Beyaz Taşlı</button>
         </div>
 
-        <!-- Product Grid (populated by JS) -->
+        <!-- Product Grid (2-col mobile, 4-col desktop) -->
         <div class="product-grid" id="product-grid"></div>
 
-        <div class="collection-footer-cta">
-          <p>Tüm kuğulu kolye modellerini, tasarım detaylarını ve fiyatları tek sayfada inceleyin.</p>
-          <div class="collection-cta-row">
-            <a href="/kugulu-kolye.html" class="btn btn-dark">
-              Kuğulu Kolye Koleksiyonu →
-            </a>
-            <a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
-              Shopier Mağazasını Gör
-            </a>
-          </div>
+        <div class="reviews-trigger-bar">
+          <button type="button" class="btn-reviews-pill" data-open-reviews>
+            <span>💬 Müşteri Yorumları</span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Editorial Lookbook Section -->
-    <section class="section editorial-section" aria-label="Kuğulu Kolye Editoryal Sunum">
+    <!-- Compact Gift Box & Live Note Card Customizer -->
+    <section class="section compact-section gift-section" id="hediye-konsepti">
       <div class="container">
-        <div class="editorial-grid">
-          <div class="editorial-portrait">
-            <img
-              src="/public/images/editorial-neck-model.jpg?v=2"
-              alt="Gümüş pembe markiz kuğulu kolye boyunda zarif duruşu"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div class="editorial-story">
-            <span class="section-kicker">ZARAFETİN SİMGESİ</span>
-            <h2 class="section-title">Bir Kuğunun Asaleti, Bir Mücevherin Işıltısı</h2>
-            <p class="editorial-text">
-              Sadelikten doğan şıklık ve ışığı her açıdan yakalayan markiz taş işçiliği. Kuğulu Takı koleksiyonu, günlük stilinize zamansız bir zarafet katmak ve sevdiklerinize anlamlı bir hediye sunmak için özenle hazırlandı.
-            </p>
-            <div class="editorial-macro-card">
-              <img
-                src="/public/images/editorial-swan-macro.jpg?v=2"
-                alt="Gümüş kristal beyaz kuğu kolye siyah kadife ve beyaz kuğu tüyü ile makro çekim"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Gift Box & Interactive Note Card Customizer -->
-    <section class="section gift-section" id="hediye-konsepti">
-      <div class="container">
-        <div class="gift-grid">
+        <div class="gift-grid compact-gift-grid">
           <div class="gift-visuals">
-            <div class="gift-main-photo">
+            <div class="gift-main-photo compact-gift-photo">
               <img id="gift-showcase-img" src="/public/images/silver-pink-note.jpg" alt="LED ışıklı siyah kadife kutu ve özel tasarım hediye not kartı ile kuğu kolye" loading="lazy" decoding="async" />
-              <div class="gift-photo-badge">✦ LED Işık &amp; Not Kartı Ücretsiz</div>
+              <div class="gift-photo-badge">✦ LED Kutu &amp; Not Kartı Dahil</div>
             </div>
             <div class="gift-thumbs" aria-label="Kutu Sunum Görselleri">
               <button class="gift-thumb active" data-src="/public/images/silver-pink-note.jpg" aria-label="Pembe Markiz Not Kartlı Sunum">
@@ -416,19 +355,10 @@
           </div>
 
           <div class="gift-customizer">
-            <span class="section-kicker light">UNUTULMAZ HEDİYE DENEYİMİ</span>
-            <h2 class="section-title light">Kutu Açıldığı An <em>Büyüleyen</em> Işıltı</h2>
-            <p class="gift-lead">
-              Kuğulu Takı'dan verdiğiniz her sipariş; kapağı açıldığında otomatik yanan <strong>LED ışıklı siyah kadife kutu</strong> ve iç kapağa özenle yerleştirilen <strong>kişisel hediye not kartı</strong> ile birlikte gelir.
-            </p>
+            <h2 class="section-title light compact-gift-title">Işıklı Kutu &amp; <em>Ücretsiz</em> Hediye Notu</h2>
 
             <!-- Live Gift Note Card Previewer -->
             <div class="note-builder">
-              <div class="note-builder-header">
-                <h3>Hediye Notunu Şimdi Önizle</h3>
-                <span class="note-badge">Ücretsiz</span>
-              </div>
-
               <div class="note-templates" id="note-templates"></div>
 
               <div class="note-card-preview" aria-live="polite">
@@ -436,12 +366,11 @@
                   <span class="note-heart top-left" aria-hidden="true">♡</span>
                   <span class="note-heart bottom-right" aria-hidden="true">♡</span>
                   <p id="note-preview-text">Seninle her an daha güzel...<br />İyi ki varsın, iyi ki benimlesin.<br />Seni çok seviyorum.</p>
-                  <div class="note-divider" aria-hidden="true"><span>♡</span></div>
                 </div>
               </div>
 
               <label for="note-input" class="sr-only">Kendi hediye notunuzu yazın</label>
-              <textarea id="note-input" rows="3" maxlength="160" placeholder="Kendi özel notunuzu buraya yazabilirsiniz...">Seninle her an daha güzel...
+              <textarea id="note-input" rows="2" maxlength="160" placeholder="Kendi özel notunuzu buraya yazabilirsiniz...">Seninle her an daha güzel...
 İyi ki varsın, iyi ki benimlesin.
 Seni çok seviyorum.</textarea>
 
@@ -453,7 +382,6 @@ Seni çok seviyorum.</textarea>
                 <button type="button" class="btn btn-gold" id="use-note-checkout-btn">
                   Bu Notla Ödemeye Geç →
                 </button>
-                <span class="note-helper">Notunuz seçtiğiniz kolyeye otomatik hazırlanır ve Shopier ödeme ekranına geçilir.</span>
               </div>
             </div>
           </div>
@@ -461,61 +389,19 @@ Seni çok seviyorum.</textarea>
       </div>
     </section>
 
-    <!-- Genuine SEO Buyer Guide (Replaces Non-Genuine Reviews) -->
-    <section class="section craft-section" id="rehber">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">KUĞULU KOLYE REHBERİ</span>
-          <h2 class="section-title">Neden Kuğulu Kolye Tercih Ediliyor?</h2>
-          <p class="section-subtitle">
-            Kuğu figürü; zarafetin, sadakatin ve zamansız şıklığın simgesi olarak hem günlük takı stilinde hem de özel gün hediyelerinde öne çıkar.
-          </p>
-        </div>
-
-        <div class="craft-grid">
-          <article class="craft-card">
-            <span class="craft-num">01</span>
-            <h3>Markiz ve Damla Kesim Seçenekleri</h3>
-            <p>
-              Kanat detayları markiz zirkon taşlarla işlenmiş gümüş ve gold kuğu kolyelerin yanı sıra, ikili kare ve damla taşlı modern tasarım seçenekleriyle her tarza uyum sağlar.
-            </p>
-          </article>
-
-          <article class="craft-card">
-            <span class="craft-num">02</span>
-            <h3>LED Işıklı Kutu ile Hazır Sunum</h3>
-            <p>
-              Doğum günü, yıldönümü veya sürpriz bir hediye için ekstra paketleme aramanıza gerek kalmaz; kapağı açıldığında yanan LED ışıklı siyah kadife kutu ve not kartı standart olarak dahildir.
-            </p>
-          </article>
-
-          <article class="craft-card">
-            <span class="craft-num">03</span>
-            <h3>Şeffaf Fiyat ve Shopier Güvencesi</h3>
-            <p>
-              Tüm özel tasarım kuğulu kolye modellerimiz lansmana özel 449 TL fiyatıyla, 256-Bit SSL şifreli Shopier 3D Secure ödeme altyapısı üzerinden güvenle sipariş edilir.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section class="section faq-section" id="sss">
+    <!-- Compact FAQ Section -->
+    <section class="section compact-section faq-section" id="sss">
       <div class="container faq-container">
-        <div class="section-header">
-          <span class="section-kicker">MERAK EDİLENLER</span>
-          <h2 class="section-title">Sıkça Sorulan Sorular</h2>
-        </div>
+        <h2 class="compact-title centered-title">Sıkça Sorulan Sorular</h2>
 
         <div class="faq-list" id="faq-list">
-          <div class="faq-item open">
-            <button class="faq-question" aria-expanded="true">
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
               <span>LED ışıklı kadife kutu ve hediye not kartı fiyata dahil mi?</span>
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-answer">
-              <p>Evet. Tüm kuğulu kolye siparişlerinizde açıldığı an yanan siyah LED ışıklı kadife kutu ve kişiselleştirilebilir hediye not kartı ekstra ücret olmadan fiyata dahildir.</p>
+              <p>Evet. Tüm kuğulu kolye siparişlerinizde siyah LED ışıklı kadife kutu ve özel hediye not kartı ücretsiz dahildir.</p>
             </div>
           </div>
 
@@ -525,7 +411,7 @@ Seni çok seviyorum.</textarea>
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-answer">
-              <p>Hediye notu bölümünden veya ürün detayından mesajınızı yazıp ödeme butonuna bastığınızda notunuz otomatik hazırlanır. Shopier ödeme ekranındaki "Sipariş Notu" alanına ekleyebilir veya @kugulutaki Instagram hesabımızdan bize iletebilirsiniz.</p>
+              <p>Yukarıdaki alandan veya ürün içinden notunuzu yazıp öde dediğinizde notunuz otomatik kopyalanır; Shopier sipariş notuna yapıştırabilir veya @kugulutaki Instagram hesabımızdan iletebilirsiniz.</p>
             </div>
           </div>
 
@@ -535,64 +421,19 @@ Seni çok seviyorum.</textarea>
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-answer">
-              <p>Tüm ödemeleriniz 256-Bit SSL sertifikalı Shopier altyapısı ve 3D Secure güvencesiyle gerçekleşir. Kredi kartına taksit veya banka kartı ile tek çekim ödeme yapabilirsiniz.</p>
+              <p>Tüm ödemeler 256-Bit SSL sertifikalı Shopier 3D Secure güvencesiyle gerçekleşir. Kredi kartına taksit veya banka kartı ile ödeyebilirsiniz.</p>
             </div>
           </div>
 
           <div class="faq-item">
             <button class="faq-question" aria-expanded="false">
-              <span>Kolyemin parlaklığını uzun süre koruması için nelere dikkat etmeliyim?</span>
+              <span>Bakımında nelere dikkat etmeliyim?</span>
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-answer">
-              <p>Parfüm, deodorant, çamaşır suyu ve yoğun kimyasallarla doğrudan temasından kaçınmanız, kullanmadığınız zamanlarda kendi kadife kutusunda muhafaza etmeniz ışıltısını uzun süre korumasını sağlar.</p>
+              <p>Parfüm ve kimyasallarla doğrudan temasından kaçınmanız, kullanmadığınızda kendi kadife kutusunda saklamanız parlaklığını korur.</p>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Instagram Community Strip -->
-    <section class="section social-section" id="instagram">
-      <div class="container">
-        <div class="social-header">
-          <div>
-            <span class="section-kicker">SOSYAL MEDYADA BİZ</span>
-            <h2 class="section-title">Instagram'da @kugulutaki</h2>
-          </div>
-          <div class="social-buttons">
-            <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="btn btn-dark">
-              Instagram'da Takip Et
-            </a>
-            <span class="tiktok-soon-pill" id="tiktok-status-pill">TikTok • Çok Yakında</span>
-          </div>
-        </div>
-
-        <div class="insta-grid">
-          <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="insta-tile">
-            <img src="/public/images/silver-pink-studio.jpg" alt="Kuğulu Takı gümüş pembe markiz kuğu kolye" loading="lazy" />
-            <span class="insta-overlay">@kugulutaki</span>
-          </a>
-          <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="insta-tile">
-            <img src="/public/images/silver-white-box.jpg" alt="Kuğulu Takı gümüş kristal beyaz kuğu kolye LED kutuda" loading="lazy" />
-            <span class="insta-overlay">@kugulutaki</span>
-          </a>
-          <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="insta-tile">
-            <img src="/public/images/silver-drop-studio.jpg" alt="Kuğulu Takı gümüş pembe damla taşlı kuğu kolye" loading="lazy" />
-            <span class="insta-overlay">@kugulutaki</span>
-          </a>
-          <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="insta-tile">
-            <img src="/public/images/gold-lilac-studio.jpg" alt="Kuğulu Takı gold lila markiz kuğu kolye" loading="lazy" />
-            <span class="insta-overlay">@kugulutaki</span>
-          </a>
-          <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="insta-tile">
-            <img src="/public/images/silver-drop-hand.jpg" alt="Kuğulu Takı pembe damla kuğu kolye ışıklı kutu" loading="lazy" />
-            <span class="insta-overlay">@kugulutaki</span>
-          </a>
-          <a href="https://www.instagram.com/kugulutaki/" target="_blank" rel="noopener noreferrer" class="insta-tile">
-            <img src="/public/images/gold-lilac-note.jpg" alt="Kuğulu Takı gold lila kuğu kolye hediye not kartı" loading="lazy" />
-            <span class="insta-overlay">@kugulutaki</span>
-          </a>
         </div>
       </div>
     </section>
@@ -787,11 +628,21 @@ Seni çok seviyorum.</textarea>
     <span>Hızlı Destek</span>
   </a>
 
+  <!-- Customer Reviews Modal (Click-to-Open, Zero Fake Reviews) -->
+  <div class="modal-backdrop" id="reviews-modal-backdrop" aria-hidden="true">
+    <div class="product-modal reviews-modal" role="dialog" aria-modal="true" aria-labelledby="reviews-modal-title">
+      <button class="modal-close-btn" id="reviews-modal-close" aria-label="Pencereyi Kapat">✕</button>
+      <span class="modal-kicker">GERÇEK DENEYİMLER</span>
+      <h2 class="modal-title" id="reviews-modal-title">Müşteri Yorumları</h2>
+      <div id="reviews-modal-body" class="reviews-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/js/config.js" defer></script>
-  <script src="/js/products.js" defer></script>
-  <script src="/js/app.js" defer></script>
+  <script src="/js/config.js?v=5" defer></script>
+  <script src="/js/products.js?v=5" defer></script>
+  <script src="/js/app.js?v=5" defer></script>
 </body>
 </html>

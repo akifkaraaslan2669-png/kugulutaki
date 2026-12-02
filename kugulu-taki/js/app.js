@@ -86,8 +86,75 @@
     initMobileNav();
     initScrollEffects();
     initStandalonePdp();
+    initReviewsModal();
     renderCart();
     checkPaymentReturnStatus();
+  }
+
+  function initReviewsModal() {
+    const backdrop = document.getElementById("reviews-modal-backdrop");
+    const closeBtn = document.getElementById("reviews-modal-close");
+    const bodyEl = document.getElementById("reviews-modal-body");
+    if (!backdrop || !bodyEl) return;
+
+    function renderReviews() {
+      const list = Array.isArray(window.CUSTOMER_REVIEWS) ? window.CUSTOMER_REVIEWS : [];
+      if (list.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="reviews-empty-state">
+            <p>Gerçek müşteri yorumlarımız siparişler teslim edildikçe burada yayınlanacaktır. Sipariş deneyiminizi bizimle paylaşabilir veya Shopier mağazamızı inceleyebilirsiniz.</p>
+            <div class="reviews-empty-actions">
+              <a href="${config.shopierStoreUrl || "https://www.shopier.com/kugulutaki"}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">
+                Shopier Mağazasını İncele
+              </a>
+              <a href="${config.instagramUrl || "https://www.instagram.com/kugulutaki/"}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-full">
+                Instagram'dan Yorum Paylaş (@kugulutaki)
+              </a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = list
+        .map(
+          (r) => `
+            <article class="real-review-item">
+              <p>"${r.text}"</p>
+              <div class="real-review-meta">
+                <strong>${r.name} • ${r.product}</strong>
+                <span>${r.date || ""}</span>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+    }
+
+    function openReviews() {
+      closeMobileNav();
+      renderReviews();
+      backdrop.classList.add("active");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeReviews() {
+      backdrop.classList.remove("active");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll("[data-open-reviews]").forEach((btn) => {
+      btn.addEventListener("click", openReviews);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeReviews);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeReviews();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeReviews();
+    });
   }
 
   function initStandalonePdp() {

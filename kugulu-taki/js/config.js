@@ -39,3 +39,11 @@ window.SITE_CONFIG = {
     }
   ]
 };
+
+/**
+ * Gerçek Müşteri Yorumları
+ * Shopier veya Instagram'dan gerçek müşteri yorumu geldikçe buraya ekleyebilirsin.
+ * Örnek format:
+ * { name: "Ayşe Y.", product: "Gümüş Pembe Markiz Kuğu Kolye", text: "Çok zarif ve parlak.", date: "Aralık 2026" }
+ */
+window.CUSTOMER_REVIEWS = [];
