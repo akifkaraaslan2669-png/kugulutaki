@@ -24,13 +24,27 @@ export function listDateKeys(fromStr, toStr) {
   return keys;
 }
 
+function getRedisCredentials() {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    process.env.STORAGE_REST_API_URL ||
+    "";
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    process.env.STORAGE_REST_API_TOKEN ||
+    "";
+  return { url, token };
+}
+
 export function isRedisConfigured() {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  const { url, token } = getRedisCredentials();
+  return Boolean(url && token);
 }
 
 export async function redisPipeline(commands) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { url, token } = getRedisCredentials();
   if (!url || !token) return null;
 
   const res = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
