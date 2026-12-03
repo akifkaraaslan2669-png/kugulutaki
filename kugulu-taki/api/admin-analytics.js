@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import {
   getIstanbulDateKey,
   isRedisConfigured,
@@ -81,6 +82,92 @@ async function fetchRealShopierOrders(fromKey, toKey) {
       orders: [],
       error: err.message || "Shopier API bağlantı hatası"
     };
+  }
+}
+
+async function fetchRealGscQueries(fromKey, toKey) {
+  const clientEmail = process.env.GSC_CLIENT_EMAIL;
+  const rawKey = process.env.GSC_PRIVATE_KEY;
+  if (!clientEmail || !rawKey) {
+    return { connected: false, rows: [], error: null };
+  }
+
+  try {
+    const privateKey = rawKey.replace(/\\n/g, "\n");
+    const now = Math.floor(Date.now() / 1000);
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const claim = Buffer.from(
+      JSON.stringify({
+        iss: clientEmail,
+        scope: "https://www.googleapis.com/auth/webmasters.readonly",
+        aud: "https://oauth2.googleapis.com/token",
+        exp: now + 3600,
+        iat: now
+      })
+    ).toString("base64url");
+
+    const sig = crypto
+      .createSign("RSA-SHA256")
+      .update(`${header}.${claim}`)
+      .sign(privateKey, "base64url");
+
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${header}.${claim}.${sig}`
+    });
+    if (!tokenRes.ok) {
+      return { connected: false, rows: [], error: `Google Token hatası: ${tokenRes.status}` };
+    }
+    const { access_token } = await tokenRes.json();
+
+    const candidates = [
+      process.env.GSC_SITE_URL,
+      "sc-domain:kugulutaki.com",
+      "https://www.kugulutaki.com/"
+    ].filter(Boolean);
+
+    let gscJson = null;
+    let lastStatus = 0;
+    for (const candidate of candidates) {
+      const siteUrl = encodeURIComponent(candidate);
+      const gscRes = await fetch(
+        `https://www.googleapis.com/webmasters/v3/sites/${siteUrl}/searchAnalytics/query`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${access_token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            startDate: fromKey,
+            endDate: toKey,
+            dimensions: ["query"],
+            rowLimit: 15
+          })
+        }
+      );
+      lastStatus = gscRes.status;
+      if (gscRes.ok) {
+        gscJson = await gscRes.json();
+        break;
+      }
+    }
+
+    if (!gscJson) {
+      return { connected: false, rows: [], error: `GSC API hatası: ${lastStatus}` };
+    }
+    const rows = (gscJson.rows || []).map((r) => ({
+      query: r.keys?.[0] || "",
+      clicks: Math.round(r.clicks || 0),
+      impressions: Math.round(r.impressions || 0),
+      ctr: Number(((r.ctr || 0) * 100).toFixed(1)),
+      position: Number((r.position || 0).toFixed(1))
+    }));
+
+    return { connected: true, rows, error: null };
+  } catch (err) {
+    return { connected: false, rows: [], error: err.message || "GSC bağlantı hatası" };
   }
 }
 
@@ -199,8 +286,11 @@ export default async function handler(req, res) {
     }
   }
 
-  // Gerçek Shopier siparişleri (SHOPIER_PAT bağlıysa)
-  const shopier = await fetchRealShopierOrders(fromKey, toKey);
+  // Gerçek Shopier siparişleri ve Google Search Console sorguları
+  const [shopier, gsc] = await Promise.all([
+    fetchRealShopierOrders(fromKey, toKey),
+    fetchRealGscQueries(fromKey, toKey)
+  ]);
   const dailyOrdersMap = Object.fromEntries(days.map((d) => [d, { orders: 0, revenue: 0 }]));
   const soldProductsMap = {};
   let totalOrders = 0;
@@ -252,7 +342,7 @@ export default async function handler(req, res) {
       shopierConnected: shopier.connected,
       shopierError: shopier.error,
       ga4Connected: Boolean(process.env.GA4_MEASUREMENT_ID),
-      gscConnected: Boolean(process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY)
+      gscConnected: gsc.connected
     },
     visitors: {
       activeNow,
@@ -288,8 +378,11 @@ export default async function handler(req, res) {
         "Kuğu Kolye Modelleri",
         "Kuğulu Kolye Modelleri"
       ],
-      gscNote:
-        "Google Search Console gösterim, tıklama ve ortalama sıralama verileri için Google Cloud Service Account (GSC_CLIENT_EMAIL & GSC_PRIVATE_KEY) bağlantısı gereklidir."
+      queries: gsc.rows,
+      gscError: gsc.error,
+      gscNote: gsc.connected
+        ? "Google Search Console canlı bağlı — gerçek gösterim, tıklama ve ortalama sıralama verileri aşağıda listelenir."
+        : "Google Search Console gösterim, tıklama ve ortalama sıralama verileri için Google Cloud Service Account (GSC_CLIENT_EMAIL & GSC_PRIVATE_KEY) bağlantısı gereklidir."
     }
   });
 }

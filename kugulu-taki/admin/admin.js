@@ -223,9 +223,19 @@
 
     // SEO panel
     document.getElementById("gsc-note").textContent = seo.gscNote;
-    document.getElementById("keyword-chips").innerHTML = (seo.targetKeywords || [])
-      .map((kw) => `<span class="keyword-chip">${escapeHtml(kw)}</span>`)
-      .join("");
+    const kwEl = document.getElementById("keyword-chips");
+    if (seo.queries && seo.queries.length > 0) {
+      kwEl.innerHTML = seo.queries
+        .map(
+          (q) =>
+            `<span class="keyword-chip">${escapeHtml(q.query)} • ${q.clicks} tık / ${q.impressions} gösterim (Sıra: ${q.position})</span>`
+        )
+        .join("");
+    } else {
+      kwEl.innerHTML = (seo.targetKeywords || [])
+        .map((kw) => `<span class="keyword-chip">${escapeHtml(kw)}</span>`)
+        .join("");
+    }
 
     renderCharts(visitors, sales);
   }
