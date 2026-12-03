@@ -8,8 +8,8 @@ window.SITE_CONFIG = {
   shopierStoreUrl: "https://www.shopier.com/kugulutaki",
   // Shopier Ödeme API açıldığında true yap; şimdilik false olduğu için adres iki kez sorulmaz
   shopierApiEnabled: false,
-  // Google Analytics 4 Ölçüm Kimliği (örn: "G-XXXXXXXXXX") — KVKK çerez onayı sonrası otomatik aktif olur
-  ga4MeasurementId: "",
+  // Google Analytics 4 / Google Tag Kimliği
+  ga4MeasurementId: "GTM-KQG8GFLL",
   // Ana kategori yapısı — ileride yeni takı türleri eklendiğinde buraya eklenebilir
   categories: [
     {

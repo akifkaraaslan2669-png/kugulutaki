@@ -70,7 +70,9 @@
 
     const s = document.createElement("script");
     s.async = true;
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    s.src = id.startsWith("GTM-")
+      ? `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`
+      : `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
     document.head.appendChild(s);
 
     window.dataLayer = window.dataLayer || [];
@@ -78,7 +80,9 @@
       window.dataLayer.push(arguments);
     };
     window.gtag("js", new Date());
-    window.gtag("config", id, { anonymize_ip: true });
+    if (!id.startsWith("GTM-")) {
+      window.gtag("config", id, { anonymize_ip: true });
+    }
   }
 
   function sendEvent(type, extra = {}) {
