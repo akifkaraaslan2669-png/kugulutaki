@@ -132,7 +132,7 @@ export default async function handler(req, res) {
   if (redisConnected) {
     const nowSec = Math.floor(Date.now() / 1000);
     const cmds = [
-      ["ZREMRANGEBYSCORE", "kgl:active_sessions", "-inf", String(nowSec - 300)],
+      ["ZREMRANGEBYSCORE", "kgl:active_sessions", "-inf", String(nowSec - 75)],
       ["ZCARD", "kgl:active_sessions"]
     ];
 

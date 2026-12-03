@@ -34,12 +34,17 @@ export default async function handler(req, res) {
 
   const day = getIstanbulDateKey();
   const nowSec = Math.floor(Date.now() / 1000);
+  const activeId = vid || sid;
   const cmds = [];
 
-  // Gerçek zamanlı aktif ziyaretçi (son 5 dakika)
-  if (sid) {
-    cmds.push(["ZADD", "kgl:active_sessions", String(nowSec), sid]);
-    cmds.push(["ZREMRANGEBYSCORE", "kgl:active_sessions", "-inf", String(nowSec - 300)]);
+  // Gerçek zamanlı aktif ziyaretçi: aynı kişi çık-gir yapsa da 1 sayılır, çıkınca anında düşer
+  if (activeId) {
+    if (type === "session_end") {
+      cmds.push(["ZREM", "kgl:active_sessions", activeId]);
+    } else {
+      cmds.push(["ZADD", "kgl:active_sessions", String(nowSec), activeId]);
+    }
+    cmds.push(["ZREMRANGEBYSCORE", "kgl:active_sessions", "-inf", String(nowSec - 75)]);
   }
 
   if (type === "pageview") {

@@ -1,18 +1,15 @@
 /**
- * Kuğulu Takı — KVKK Uyumlu Anonim Ziyaretçi Analizi & GA4 Entegrasyonu
- * Kişisel veri (ad, telefon, e-posta, IP) toplamaz; yalnızca çerez onayı sonrası anonim istatistik üretir.
+ * Kuğulu Takı — Çerezsiz, Kişisel Verisiz (Zero-PII) Anonim Ziyaretçi Analizi
+ * IP, ad, telefon veya kişisel bilgi toplamaz; rahatsız edici popup çıkarmadan toplulaştırılmış istatistik üretir.
  */
 (function () {
   "use strict";
 
-  const CONSENT_KEY = "kugulutaki_analytics_consent_v1";
   const VISITOR_KEY = "kugulutaki_vid_v1";
   const SESSION_KEY = "kugulutaki_sid_v1";
   const config = window.SITE_CONFIG || {};
 
-  let analyticsActive = false;
   let sessionStartMs = Date.now();
-  let heartbeatTimer = null;
 
   function randomId(prefix) {
     return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
@@ -85,7 +82,6 @@
   }
 
   function sendEvent(type, extra = {}) {
-    if (!analyticsActive) return;
     const meta = getVisitorMeta();
     const payload = {
       type,
@@ -112,10 +108,9 @@
         }).catch(() => {});
       }
     } catch {
-      // ignore network failures on local preview
+      // ignore local preview failures
     }
 
-    // Forward e-commerce events to GA4 if configured
     if (typeof window.gtag === "function") {
       if (type === "product_view" && extra.productName) {
         window.gtag("event", "view_item", {
@@ -139,14 +134,11 @@
     }
   }
 
-  function startTracking() {
-    if (analyticsActive) return;
-    analyticsActive = true;
+  function start() {
     sessionStartMs = Date.now();
     loadGA4();
     sendEvent("pageview");
 
-    // Detect standalone product pages automatically
     if (window.location.pathname.startsWith("/urunler/") && Array.isArray(window.PRODUCTS)) {
       const match = window.PRODUCTS.find((p) => p.url === window.location.pathname);
       if (match) {
@@ -154,74 +146,32 @@
       }
     }
 
-    heartbeatTimer = setInterval(() => {
+    setInterval(() => {
       if (document.visibilityState === "visible") {
         sendEvent("heartbeat");
       }
-    }, 30000);
+    }, 25000);
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         sendEvent("session_end");
+      } else if (document.visibilityState === "visible") {
+        sendEvent("heartbeat");
       }
     });
-  }
 
-  function renderConsentBanner() {
-    if (document.getElementById("kvkk-consent-bar")) return;
-    const bar = document.createElement("div");
-    bar.id = "kvkk-consent-bar";
-    bar.className = "kvkk-banner";
-    bar.setAttribute("role", "dialog");
-    bar.setAttribute("aria-label", "Çerez ve KVKK Bildirimi");
-    bar.innerHTML = `
-      <div class="kvkk-banner-inner">
-        <p>
-          Sitemizi geliştirmek için kişisel veri toplamayan anonim analiz çerezleri kullanıyoruz.
-          <a href="/gizlilik-politikasi.html">Gizlilik Politikası</a>
-        </p>
-        <div class="kvkk-banner-actions">
-          <button type="button" class="kvkk-btn-decline" id="kvkk-decline">Sadece Zorunlu</button>
-          <button type="button" class="kvkk-btn-accept" id="kvkk-accept">Kabul Et</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(bar);
-
-    document.getElementById("kvkk-accept").addEventListener("click", () => {
-      try {
-        localStorage.setItem(CONSENT_KEY, "accepted");
-      } catch {}
-      bar.remove();
-      startTracking();
-    });
-
-    document.getElementById("kvkk-decline").addEventListener("click", () => {
-      try {
-        localStorage.setItem(CONSENT_KEY, "declined");
-      } catch {}
-      bar.remove();
+    window.addEventListener("pagehide", () => {
+      sendEvent("session_end");
     });
   }
 
-  // Expose global tracker hook for app.js
   window.KuguluTrack = function (type, extra) {
     sendEvent(type, extra);
   };
 
-  // Init on load
-  let consent = null;
-  try {
-    consent = localStorage.getItem(CONSENT_KEY);
-  } catch {}
-
-  if (consent === "accepted") {
-    startTracking();
-  } else if (consent !== "declined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", renderConsentBanner);
-    } else {
-      renderConsentBanner();
-    }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
   }
 })();
