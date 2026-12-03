@@ -368,6 +368,9 @@
     const product = products.find((p) => p.id === productId);
     if (!product) return;
     currentModalProduct = product;
+    if (typeof window.KuguluTrack === "function") {
+      window.KuguluTrack("product_view", { productId: product.id, productName: product.name, price: product.price });
+    }
 
     modalMainImg.src = product.images[0];
     modalMainImg.alt = product.name;
@@ -683,6 +686,9 @@
     }
     saveCart();
     renderCart();
+    if (typeof window.KuguluTrack === "function") {
+      window.KuguluTrack("add_to_cart", { productId: product.id, productName: product.name, price: product.price });
+    }
     showToast(`${product.shortName} sepete eklendi.`);
   }
 

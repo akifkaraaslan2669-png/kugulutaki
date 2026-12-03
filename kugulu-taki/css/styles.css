@@ -2041,6 +2041,68 @@ button {
   transform: translateY(-3px);
 }
 
+/* KVKK Anonim Çerez Onay Çubuğu */
+.kvkk-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 160;
+  max-width: 680px;
+  margin-inline: auto;
+  background: rgba(14, 13, 17, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(216, 185, 121, 0.35);
+  border-radius: 14px;
+  padding: 14px 18px;
+  color: #efe8de;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.kvkk-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.kvkk-banner p {
+  font-size: 0.79rem;
+  color: #cfc8be;
+  line-height: 1.45;
+  flex: 1 1 280px;
+}
+
+.kvkk-banner a {
+  color: #e6c98a;
+  text-decoration: underline;
+}
+
+.kvkk-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kvkk-btn-decline {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #d6cfc5;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.kvkk-btn-accept {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #0b0b0e;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
 .product-stock-pill {
   font-size: 0.7rem;
   font-weight: 600;
