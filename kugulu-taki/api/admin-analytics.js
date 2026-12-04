@@ -87,6 +87,17 @@ async function fetchRealShopierOrders(fromKey, toKey) {
 
 function normalizePemPrivateKey(raw) {
   let k = String(raw || "").trim().replace(/^["']|["']$/g, "");
+  // Base64 olarak tek satırda yapıştırılmışsa otomatik çöz
+  if (k && !k.includes("BEGIN PRIVATE KEY")) {
+    try {
+      const decoded = Buffer.from(k, "base64").toString("utf8");
+      if (decoded.includes("BEGIN PRIVATE KEY")) {
+        k = decoded;
+      }
+    } catch {
+      // ignore
+    }
+  }
   k = k.replace(/\\n/g, "\n").replace(/\r/g, "");
   if (!k.includes("\n") && k.includes("BEGIN PRIVATE KEY")) {
     const body = k
