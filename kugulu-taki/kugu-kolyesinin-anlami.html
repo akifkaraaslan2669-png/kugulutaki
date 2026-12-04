@@ -31,29 +31,32 @@
     .meaning-photo-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin: 24px 0 18px;
+      gap: 18px;
+      max-width: 680px;
+      margin: 24px auto 20px;
     }
     .meaning-photo-card {
       margin: 0;
+      aspect-ratio: 1 / 1;
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(201, 169, 110, 0.28);
+      border: 1px solid rgba(201, 169, 110, 0.35);
       background: #141318;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
     }
     .meaning-photo-card img {
       display: block;
       width: 100%;
-      aspect-ratio: 1 / 1;
+      height: 100%;
       object-fit: cover;
+      object-position: center;
     }
     .meaning-shop-cta {
-      margin: 18px 0 30px;
+      margin: 20px 0 30px;
       padding: 22px 24px;
       border-radius: 16px;
       background: linear-gradient(135deg, #121116 0%, #1c1922 100%);
-      border: 1px solid rgba(201, 169, 110, 0.42);
+      border: 1px solid rgba(201, 169, 110, 0.45);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -61,18 +64,18 @@
       flex-wrap: wrap;
       color: #f8f5ef;
     }
-    .meaning-shop-cta-text h3 {
+    .prose-card .meaning-shop-cta-text h3 {
       margin: 0 0 6px;
       font-family: "Cormorant Garamond", serif;
       font-size: 1.55rem;
       font-weight: 600;
       color: #e6cfa0;
     }
-    .meaning-shop-cta-text p {
+    .prose-card .meaning-shop-cta-text p {
       margin: 0;
       font-size: 0.94rem;
-      color: rgba(248, 245, 239, 0.84);
-      line-height: 1.5;
+      color: rgba(248, 245, 239, 0.86);
+      line-height: 1.55;
     }
     .meaning-shop-cta .btn-gold {
       white-space: nowrap;
