@@ -2,14 +2,25 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "kugulutaki.com"
+        }
+      ],
+      "destination": "https://www.kugulutaki.com/:path*",
+      "statusCode": 301
+    },
+    {
       "source": "/urunler/:slug.html",
       "destination": "/urun/:slug",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/urunler/:slug",
       "destination": "/urun/:slug",
-      "permanent": true
+      "statusCode": 301
     }
   ],
   "rewrites": [
