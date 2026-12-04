@@ -85,15 +85,29 @@ async function fetchRealShopierOrders(fromKey, toKey) {
   }
 }
 
+function normalizePemPrivateKey(raw) {
+  let k = String(raw || "").trim().replace(/^["']|["']$/g, "");
+  k = k.replace(/\\n/g, "\n").replace(/\r/g, "");
+  if (!k.includes("\n") && k.includes("BEGIN PRIVATE KEY")) {
+    const body = k
+      .replace(/-----BEGIN PRIVATE KEY-----/, "")
+      .replace(/-----END PRIVATE KEY-----/, "")
+      .replace(/\s+/g, "");
+    const lines = body.match(/.{1,64}/g) || [];
+    k = `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
+  }
+  return k;
+}
+
 async function fetchRealGscQueries(fromKey, toKey) {
-  const clientEmail = process.env.GSC_CLIENT_EMAIL;
+  const clientEmail = (process.env.GSC_CLIENT_EMAIL || "").trim();
   const rawKey = process.env.GSC_PRIVATE_KEY;
   if (!clientEmail || !rawKey) {
     return { connected: false, rows: [], error: null };
   }
 
   try {
-    const privateKey = rawKey.replace(/\\n/g, "\n");
+    const privateKey = normalizePemPrivateKey(rawKey);
     const now = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
     const claim = Buffer.from(
@@ -124,7 +138,8 @@ async function fetchRealGscQueries(fromKey, toKey) {
     const candidates = [
       process.env.GSC_SITE_URL,
       "sc-domain:kugulutaki.com",
-      "https://www.kugulutaki.com/"
+      "https://www.kugulutaki.com/",
+      "https://kugulutaki.com/"
     ].filter(Boolean);
 
     let gscJson = null;

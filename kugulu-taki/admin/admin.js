@@ -222,7 +222,9 @@
     renderStatList("top-sold-products-list", sales.topSoldProducts, integrations.shopierConnected ? "Bu aralıkta onaylı satış yok" : "Shopier PAT bağlantısı bekleniyor");
 
     // SEO panel
-    document.getElementById("gsc-note").textContent = seo.gscNote;
+    document.getElementById("gsc-note").textContent = seo.gscError
+      ? `${seo.gscNote} (Hata detayı: ${seo.gscError})`
+      : seo.gscNote;
     const kwEl = document.getElementById("keyword-chips");
     if (seo.queries && seo.queries.length > 0) {
       kwEl.innerHTML = seo.queries
