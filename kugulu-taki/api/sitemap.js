@@ -8,12 +8,12 @@ export default async function handler(req, res) {
 
   const staticUrls = [
     { loc: `${SITE}/`, priority: "1.0", changefreq: "weekly" },
-    { loc: `${SITE}/kugulu-kolye.html`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/kugulu-kolye`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/kugu-kolyesinin-anlami`, priority: "0.85", changefreq: "monthly" },
-    { loc: `${SITE}/hakkimizda.html`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${SITE}/iletisim.html`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${SITE}/kargo-ve-iade.html`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${SITE}/gizlilik-politikasi.html`, priority: "0.5", changefreq: "monthly" }
+    { loc: `${SITE}/hakkimizda`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE}/iletisim`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE}/kargo-ve-iade`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE}/gizlilik-politikasi`, priority: "0.5", changefreq: "monthly" }
   ];
 
   const productUrls = (state.products || [])

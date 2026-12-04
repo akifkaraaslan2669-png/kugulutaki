@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   if (!product) {
     res.status(404).setHeader("Content-Type", "text/html; charset=utf-8");
     return res.send(
-      `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Ürün Bulunamadı | Kuğulu Takı</title><link rel="stylesheet" href="/css/styles.css?v=6"></head><body style="background:#0b0b0e;color:#f5efe6;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-family:Georgia,serif;margin-bottom:12px">Ürün Bulunamadı</h1><p style="margin-bottom:20px;color:#b8b3ab">Aradığınız ürün yayından kaldırılmış veya taşınmış olabilir.</p><a href="/" class="btn btn-gold">Ana Sayfaya Dön</a></div></body></html>`
+      `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><title>Ürün Bulunamadı | Kuğulu Takı</title><link rel="stylesheet" href="/css/styles.css?v=6"></head><body style="background:#0b0b0e;color:#f5efe6;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-family:Georgia,serif;margin-bottom:12px">Ürün Bulunamadı</h1><p style="margin-bottom:20px;color:#b8b3ab">Aradığınız ürün yayından kaldırılmış veya taşınmış olabilir.</p><a href="/" class="btn btn-gold">Ana Sayfaya Dön</a></div></body></html>`
     );
   }
 
@@ -47,16 +47,33 @@ export default async function handler(req, res) {
           url: canonical,
           priceCurrency: "TRY",
           price: Number(product.price || 449).toFixed(2),
+          priceValidUntil: "2027-12-31",
           availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           itemCondition: "https://schema.org/NewCondition",
-          seller: { "@type": "Organization", name: "Kuğulu Takı" }
+          seller: { "@type": "Organization", name: "Kuğulu Takı" },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "TR" },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+              transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" }
+            }
+          },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "TR",
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 14,
+            returnMethod: "https://schema.org/ReturnByMail"
+          }
         }
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: `${SITE}/` },
-          { "@type": "ListItem", position: 2, name: "Kuğulu Kolye", item: `${SITE}/kugulu-kolye.html` },
+          { "@type": "ListItem", position: 2, name: "Kuğulu Kolye", item: `${SITE}/kugulu-kolye` },
           { "@type": "ListItem", position: 3, name: product.name, item: canonical }
         ]
       }
@@ -66,7 +83,7 @@ export default async function handler(req, res) {
   const thumbsHtml = (product.images || [mainImg])
     .map((img, i) => {
       const alt = (product.imageAlts && product.imageAlts[i]) || `${product.name} görsel ${i + 1}`;
-      return `<button type="button" class="pdp-thumb ${i === 0 ? "active" : ""}" data-pdp-thumb="${esc(img)}" data-pdp-alt="${esc(alt)}" aria-label="Görsel ${i + 1}"><img src="${esc(img)}" alt="${esc(alt)}" loading="lazy" /></button>`;
+      return `<button type="button" class="pdp-thumb ${i === 0 ? "active" : ""}" data-pdp-thumb="${esc(img)}" data-pdp-alt="${esc(alt)}" aria-label="Görsel ${i + 1}"><img src="${esc(img)}" alt="${esc(alt)}" width="96" height="96" loading="lazy" decoding="async" /></button>`;
     })
     .join("");
 
@@ -76,7 +93,7 @@ export default async function handler(req, res) {
     .map(
       (r) => `<article class="product-card">
         <a href="/urun/${esc(r.slug)}" class="product-media">
-          <img src="${esc(r.images?.[0] || mainImg)}" alt="${esc(r.name)}" class="img-primary" loading="lazy" />
+          <img src="${esc(r.images?.[0] || mainImg)}" alt="${esc(r.name)}" class="img-primary" width="600" height="600" loading="lazy" decoding="async" />
         </a>
         <div class="product-body">
           <h3 class="product-title"><a href="/urun/${esc(r.slug)}">${esc(r.name)}</a></h3>
@@ -108,7 +125,11 @@ export default async function handler(req, res) {
   <meta property="og:title" content="${esc(seoTitle)}" />
   <meta property="og:description" content="${esc(seoDesc)}" />
   <meta property="og:image" content="${esc(ogImage)}" />
+  <meta property="og:image:alt" content="${esc(product.name)}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(seoTitle)}" />
+  <meta name="twitter:description" content="${esc(seoDesc)}" />
+  <meta name="twitter:image" content="${esc(ogImage)}" />
   <meta name="theme-color" content="#0b0b0e" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
@@ -116,7 +137,8 @@ export default async function handler(req, res) {
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=6" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
@@ -138,16 +160,16 @@ export default async function handler(req, res) {
   <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
   <aside class="mobile-nav-drawer dark-drawer" id="mobile-nav-drawer" aria-hidden="true">
     <div class="mobile-nav-header">
-      <div class="brand-logo"><img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı" class="brand-avatar-sm" /><span class="brand-name light">Kuğulu Takı</span></div>
+      <div class="brand-logo"><img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı" class="brand-avatar-sm" width="38" height="38" /><span class="brand-name light">Kuğulu Takı</span></div>
       <button class="icon-close-btn dark-close" id="mobile-nav-close" aria-label="Kapat">✕</button>
     </div>
     <nav class="mobile-nav-links">
       <a href="/" class="mobile-link">Ana Sayfa</a>
-      <a href="/kugulu-kolye.html" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
+      <a href="/kugulu-kolye" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
       <a href="/kugu-kolyesinin-anlami" class="mobile-link">Kuğu Kolyesinin Anlamı</a>
-      <a href="/hakkimizda.html" class="mobile-link subtle-link">Hakkımızda</a>
-      <a href="/kargo-ve-iade.html" class="mobile-link subtle-link">Kargo ve İade</a>
-      <a href="/iletisim.html" class="mobile-link subtle-link">İletişim</a>
+      <a href="/hakkimizda" class="mobile-link subtle-link">Hakkımızda</a>
+      <a href="/kargo-ve-iade" class="mobile-link subtle-link">Kargo ve İade</a>
+      <a href="/iletisim" class="mobile-link subtle-link">İletişim</a>
     </nav>
     <div class="mobile-nav-footer"><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">Shopier Mağazasına Git</a></div>
   </aside>
@@ -156,13 +178,13 @@ export default async function handler(req, res) {
     <section class="pdp-section">
       <div class="container">
         <nav class="breadcrumb-nav pdp-breadcrumb" aria-label="Sayfa Yolu">
-          <a href="/">Ana Sayfa</a><span>/</span><a href="/kugulu-kolye.html">Kuğulu Kolye</a><span>/</span><span aria-current="page">${esc(product.name)}</span>
+          <a href="/">Ana Sayfa</a><span>/</span><a href="/kugulu-kolye">Kuğulu Kolye</a><span>/</span><span aria-current="page">${esc(product.name)}</span>
         </nav>
 
         <div class="pdp-grid">
           <div>
             <div class="pdp-main-photo">
-              <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" fetchpriority="high" />
+              <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" width="800" height="800" fetchpriority="high" />
               ${discount > 0 ? `<span class="modal-discount-badge">%${discount} İndirim</span>` : ""}
             </div>
             <div class="pdp-thumbs">${thumbsHtml}</div>
@@ -213,7 +235,7 @@ export default async function handler(req, res) {
       <div class="container">
         <div class="compact-collection-head">
           <h2 class="compact-title">Diğer Kuğulu Kolye Modelleri</h2>
-          <a href="/kugulu-kolye.html" class="compact-all-link">Tüm Koleksiyon →</a>
+          <a href="/kugulu-kolye" class="compact-all-link">Tüm Koleksiyon →</a>
         </div>
         <div class="product-grid">${relatedHtml}</div>
       </div>
@@ -223,7 +245,7 @@ export default async function handler(req, res) {
   <footer class="site-footer">
     <div class="container footer-bottom-inner" style="padding:24px 0">
       <p>© 2026 Kuğulu Takı. Tüm hakları saklıdır.</p>
-      <p><a href="/">Ana Sayfa</a> • <a href="/kugulu-kolye.html">Kuğulu Kolye</a> • <a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a></p>
+      <p><a href="/">Ana Sayfa</a> • <a href="/kugulu-kolye">Kuğulu Kolye</a> • <a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a></p>
     </div>
   </footer>
 

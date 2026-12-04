@@ -30,8 +30,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <!-- Preload LCP Hero Image & Non-Blocking Fonts -->
-  <link rel="preload" as="image" href="/public/images/hero-swan-editorial.jpg" fetchpriority="high" />
+  <!-- Preload LCP Hero Image (Device-Matched) & Non-Blocking Fonts -->
+  <link rel="preload" as="image" href="/public/images/hero-swan-mobile.jpg" media="(max-width: 768px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/public/images/hero-swan-editorial.jpg" media="(min-width: 769px)" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
@@ -101,9 +102,20 @@
                 "@type": "Offer",
                 "priceCurrency": "TRY",
                 "price": "449.00",
+                "priceValidUntil": "2027-12-31",
                 "availability": "https://schema.org/InStock",
                 "itemCondition": "https://schema.org/NewCondition",
-                "url": "https://www.kugulutaki.com/urun/gumus-pembe-markiz-kugu-kolye"
+                "url": "https://www.kugulutaki.com/urun/gumus-pembe-markiz-kugu-kolye",
+                "shippingDetails": {
+                  "@type": "OfferShippingDetails",
+                  "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "TR" }
+                },
+                "hasMerchantReturnPolicy": {
+                  "@type": "MerchantReturnPolicy",
+                  "applicableCountry": "TR",
+                  "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                  "merchantReturnDays": 14
+                }
               }
             }
           },
@@ -121,9 +133,20 @@
                 "@type": "Offer",
                 "priceCurrency": "TRY",
                 "price": "449.00",
+                "priceValidUntil": "2027-12-31",
                 "availability": "https://schema.org/InStock",
                 "itemCondition": "https://schema.org/NewCondition",
-                "url": "https://www.kugulutaki.com/urun/gumus-kristal-beyaz-kugu-kolye"
+                "url": "https://www.kugulutaki.com/urun/gumus-kristal-beyaz-kugu-kolye",
+                "shippingDetails": {
+                  "@type": "OfferShippingDetails",
+                  "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "TR" }
+                },
+                "hasMerchantReturnPolicy": {
+                  "@type": "MerchantReturnPolicy",
+                  "applicableCountry": "TR",
+                  "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                  "merchantReturnDays": 14
+                }
               }
             }
           },
@@ -141,9 +164,20 @@
                 "@type": "Offer",
                 "priceCurrency": "TRY",
                 "price": "449.00",
+                "priceValidUntil": "2027-12-31",
                 "availability": "https://schema.org/InStock",
                 "itemCondition": "https://schema.org/NewCondition",
-                "url": "https://www.kugulutaki.com/urun/gumus-pembe-damla-kugu-kolye"
+                "url": "https://www.kugulutaki.com/urun/gumus-pembe-damla-kugu-kolye",
+                "shippingDetails": {
+                  "@type": "OfferShippingDetails",
+                  "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "TR" }
+                },
+                "hasMerchantReturnPolicy": {
+                  "@type": "MerchantReturnPolicy",
+                  "applicableCountry": "TR",
+                  "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                  "merchantReturnDays": 14
+                }
               }
             }
           },
@@ -161,9 +195,20 @@
                 "@type": "Offer",
                 "priceCurrency": "TRY",
                 "price": "449.00",
+                "priceValidUntil": "2027-12-31",
                 "availability": "https://schema.org/InStock",
                 "itemCondition": "https://schema.org/NewCondition",
-                "url": "https://www.kugulutaki.com/urun/gold-lila-markiz-kugu-kolye"
+                "url": "https://www.kugulutaki.com/urun/gold-lila-markiz-kugu-kolye",
+                "shippingDetails": {
+                  "@type": "OfferShippingDetails",
+                  "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "TR" }
+                },
+                "hasMerchantReturnPolicy": {
+                  "@type": "MerchantReturnPolicy",
+                  "applicableCountry": "TR",
+                  "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                  "merchantReturnDays": 14
+                }
               }
             }
           }
@@ -241,24 +286,24 @@
   <aside class="mobile-nav-drawer dark-drawer" id="mobile-nav-drawer" aria-hidden="true" aria-label="Site Menüsü">
     <div class="mobile-nav-header">
       <div class="brand-logo">
-        <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı Logosu" class="brand-avatar-sm" />
+        <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı Logosu" class="brand-avatar-sm" width="38" height="38" />
         <span class="brand-name light">Kuğulu Takı</span>
       </div>
       <button class="icon-close-btn dark-close" id="mobile-nav-close" aria-label="Menüyü Kapat">✕</button>
     </div>
     <nav class="mobile-nav-links">
       <a href="/" class="mobile-link">Ana Sayfa</a>
-      <a href="/kugulu-kolye.html" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
+      <a href="/kugulu-kolye" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
       <a href="/kugu-kolyesinin-anlami" class="mobile-link">Kuğu Kolyesinin Anlamı</a>
       <a href="#koleksiyon" class="mobile-link">Kuğu Kolye Modelleri</a>
       <a href="#hediye-konsepti" class="mobile-link">LED Işıklı Kutu &amp; Not Kartı</a>
       <button type="button" class="mobile-link drawer-action-btn" data-open-reviews>Müşteri Yorumları</button>
       <a href="#sss" class="mobile-link">Sıkça Sorulan Sorular</a>
       <div class="drawer-divider"></div>
-      <a href="/hakkimizda.html" class="mobile-link subtle-link">Hakkımızda</a>
-      <a href="/kargo-ve-iade.html" class="mobile-link subtle-link">Kargo ve İade</a>
-      <a href="/iletisim.html" class="mobile-link subtle-link">İletişim</a>
-      <a href="/gizlilik-politikasi.html" class="mobile-link subtle-link">Gizlilik Politikası</a>
+      <a href="/hakkimizda" class="mobile-link subtle-link">Hakkımızda</a>
+      <a href="/kargo-ve-iade" class="mobile-link subtle-link">Kargo ve İade</a>
+      <a href="/iletisim" class="mobile-link subtle-link">İletişim</a>
+      <a href="/gizlilik-politikasi" class="mobile-link subtle-link">Gizlilik Politikası</a>
     </nav>
     <div class="mobile-nav-footer">
       <a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">
@@ -323,7 +368,7 @@
       <div class="container">
         <div class="compact-collection-head">
           <h2 class="compact-title">Kuğu Kolyeler</h2>
-          <a href="/kugulu-kolye.html" class="compact-all-link">Tüm Koleksiyon →</a>
+          <a href="/kugulu-kolye" class="compact-all-link">Tüm Koleksiyon →</a>
         </div>
 
         <!-- Easy, Clear Category Pills -->
@@ -353,21 +398,21 @@
         <div class="gift-grid compact-gift-grid">
           <div class="gift-visuals">
             <div class="gift-main-photo compact-gift-photo">
-              <img id="gift-showcase-img" src="/public/images/silver-pink-note.jpg" alt="LED ışıklı siyah kadife kutu ve özel tasarım hediye not kartı ile kuğu kolye" loading="lazy" decoding="async" />
+              <img id="gift-showcase-img" src="/public/images/silver-pink-note.jpg" alt="LED ışıklı siyah kadife kutu ve özel tasarım hediye not kartı ile kuğu kolye" width="600" height="600" loading="lazy" decoding="async" />
               <div class="gift-photo-badge">✦ LED Kutu &amp; Not Kartı Dahil</div>
             </div>
             <div class="gift-thumbs" aria-label="Kutu Sunum Görselleri">
               <button class="gift-thumb active" data-src="/public/images/silver-pink-note.jpg" aria-label="Pembe Markiz Not Kartlı Sunum">
-                <img src="/public/images/silver-pink-note.jpg" alt="Gümüş pembe markiz kuğu kolye not kartlı kutu" loading="lazy" />
+                <img src="/public/images/silver-pink-note.jpg" alt="Gümüş pembe markiz kuğu kolye not kartlı kutu" width="120" height="120" loading="lazy" decoding="async" />
               </button>
               <button class="gift-thumb" data-src="/public/images/silver-white-note.jpg" aria-label="Kristal Beyaz Not Kartlı Sunum">
-                <img src="/public/images/silver-white-note.jpg" alt="Gümüş kristal beyaz kuğu kolye not kartlı kutu" loading="lazy" />
+                <img src="/public/images/silver-white-note.jpg" alt="Gümüş kristal beyaz kuğu kolye not kartlı kutu" width="120" height="120" loading="lazy" decoding="async" />
               </button>
               <button class="gift-thumb" data-src="/public/images/silver-drop-note.jpg" aria-label="Pembe Damla Not Kartlı Sunum">
-                <img src="/public/images/silver-drop-note.jpg" alt="Gümüş pembe damla taşlı kuğu kolye not kartlı kutu" loading="lazy" />
+                <img src="/public/images/silver-drop-note.jpg" alt="Gümüş pembe damla taşlı kuğu kolye not kartlı kutu" width="120" height="120" loading="lazy" decoding="async" />
               </button>
               <button class="gift-thumb" data-src="/public/images/gold-lilac-note.jpg" aria-label="Gold Lila Not Kartlı Sunum">
-                <img src="/public/images/gold-lilac-note.jpg" alt="Gold lila markiz kuğu kolye not kartlı kutu" loading="lazy" />
+                <img src="/public/images/gold-lilac-note.jpg" alt="Gold lila markiz kuğu kolye not kartlı kutu" width="120" height="120" loading="lazy" decoding="async" />
               </button>
             </div>
           </div>
@@ -462,7 +507,7 @@ Seni çok seviyorum.</textarea>
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand-logo">
-          <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı Logosu" class="brand-avatar" />
+          <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı Logosu" class="brand-avatar" width="44" height="44" />
           <div class="brand-text-wrap">
             <span class="brand-name light">Kuğulu Takı</span>
             <span class="brand-sub">FINE SWAN JEWELRY</span>
@@ -476,7 +521,7 @@ Seni çok seviyorum.</textarea>
       <div class="footer-col">
         <h4>Koleksiyon</h4>
         <ul>
-          <li><a href="/kugulu-kolye.html">Kuğulu Kolye Koleksiyonu</a></li>
+          <li><a href="/kugulu-kolye">Kuğulu Kolye Koleksiyonu</a></li>
           <li><a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a></li>
           <li><a href="/urun/gumus-pembe-markiz-kugu-kolye">Gümüş Pembe Markiz Kuğu Kolye</a></li>
           <li><a href="/urun/gumus-kristal-beyaz-kugu-kolye">Gümüş Kristal Beyaz Kuğu Kolye</a></li>
@@ -488,10 +533,10 @@ Seni çok seviyorum.</textarea>
       <div class="footer-col">
         <h4>Kurumsal &amp; Destek</h4>
         <ul>
-          <li><a href="/hakkimizda.html">Hakkımızda</a></li>
-          <li><a href="/kargo-ve-iade.html">Kargo ve İade Koşulları</a></li>
-          <li><a href="/gizlilik-politikasi.html">Gizlilik Politikası</a></li>
-          <li><a href="/iletisim.html">İletişim</a></li>
+          <li><a href="/hakkimizda">Hakkımızda</a></li>
+          <li><a href="/kargo-ve-iade">Kargo ve İade Koşulları</a></li>
+          <li><a href="/gizlilik-politikasi">Gizlilik Politikası</a></li>
+          <li><a href="/iletisim">İletişim</a></li>
           <li><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer">Shopier Mağazamız</a></li>
         </ul>
       </div>
@@ -524,7 +569,7 @@ Seni çok seviyorum.</textarea>
       <div class="modal-grid">
         <div class="modal-gallery">
           <div class="modal-main-image-wrap">
-            <img id="modal-main-img" src="" alt="" />
+            <img id="modal-main-img" src="/public/images/silver-pink-studio.jpg" alt="Kuğulu Takı kuğu kolye ürün görseli" width="800" height="800" />
             <span class="modal-discount-badge" id="modal-discount-badge">%18 İndirim</span>
           </div>
           <div class="modal-thumbs" id="modal-thumbs"></div>

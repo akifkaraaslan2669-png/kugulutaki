@@ -5,6 +5,11 @@
       "source": "/urunler/:slug.html",
       "destination": "/urun/:slug",
       "permanent": true
+    },
+    {
+      "source": "/urunler/:slug",
+      "destination": "/urun/:slug",
+      "permanent": true
     }
   ],
   "rewrites": [
