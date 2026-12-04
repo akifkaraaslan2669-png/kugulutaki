@@ -2,7 +2,7 @@
   "use strict";
 
   const config = window.SITE_CONFIG || {};
-  const products = window.PRODUCTS || [];
+  let products = Array.isArray(window.PRODUCTS) ? [...window.PRODUCTS] : [];
   const CART_KEY = "kugulu_taki_cart_v1";
 
   let cart = loadCart();
@@ -89,6 +89,65 @@
     initReviewsModal();
     renderCart();
     checkPaymentReturnStatus();
+    hydrateFromLiveCms();
+  }
+
+  async function hydrateFromLiveCms() {
+    try {
+      const res = await fetch("/api/public-cms");
+      if (!res.ok) return;
+      const cms = await res.json();
+
+      if (Array.isArray(cms.products) && cms.products.length > 0) {
+        products = cms.products;
+        window.PRODUCTS = cms.products;
+        renderProducts(activeFilter);
+        renderCart();
+        if (noteProductSelect) {
+          noteProductSelect.innerHTML = products
+            .map((p) => `<option value="${p.id}">${p.name} — ${formatPrice(p.price)}</option>`)
+            .join("");
+        }
+      }
+
+      if (cms.homepage) {
+        const hp = cms.homepage;
+        const kickerSpan = document.querySelector(".hero-kicker-lined span:nth-child(2)");
+        if (kickerSpan && hp.eyebrow) kickerSpan.textContent = hp.eyebrow;
+        const titleGold = document.querySelector(".title-line-gold");
+        if (titleGold && hp.titleGold) titleGold.textContent = hp.titleGold;
+        const heroDesc = document.querySelector(".hero-cinematic-desc");
+        if (heroDesc && hp.description) heroDesc.textContent = hp.description;
+        const ctaSpan = document.querySelector(".btn-hero-pill span:first-child");
+        if (ctaSpan && hp.ctaText) ctaSpan.textContent = hp.ctaText;
+        const colTitle = document.querySelector(".compact-collection-head .compact-title");
+        if (colTitle && hp.collectionTitle) colTitle.textContent = hp.collectionTitle;
+        const desktopHeroImg = document.querySelector(".hero-cinematic .hero-bg-media img");
+        if (desktopHeroImg && hp.heroDesktopImage) desktopHeroImg.src = hp.heroDesktopImage;
+        const mobileHeroSource = document.querySelector(".hero-cinematic .hero-bg-media source");
+        if (mobileHeroSource && hp.heroMobileImage) mobileHeroSource.srcset = hp.heroMobileImage;
+      }
+
+      if (cms.pages && window.location.pathname.includes("kugu-kolyesinin-anlami")) {
+        const h1 = document.querySelector(".subpage-title");
+        const lead = document.querySelector(".subpage-lead");
+        if (h1 && cms.pages.meaningTitle) h1.textContent = cms.pages.meaningTitle;
+        if (lead && cms.pages.meaningLead) lead.textContent = cms.pages.meaningLead;
+      }
+
+      if (cms.seo && window.location.pathname === "/") {
+        if (cms.seo.homeTitle) document.title = cms.seo.homeTitle;
+        const metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc && cms.seo.homeDescription) metaDesc.setAttribute("content", cms.seo.homeDescription);
+      }
+
+      if (cms.settings) {
+        Object.assign(config, cms.settings);
+        initSocialOverrides();
+      }
+    } catch {
+      // Yerel önizlemede statik dosyalarla sorunsuz devam eder
+    }
   }
 
   function initReviewsModal() {

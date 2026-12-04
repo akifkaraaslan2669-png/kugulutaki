@@ -1,0 +1,244 @@
+import { loadCmsState } from "./_lib/cms-defaults.js";
+
+const SITE = "https://www.kugulutaki.com";
+
+function esc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export default async function handler(req, res) {
+  const slug = String(req.query.slug || "").replace(/\.html$/, "").trim();
+  const state = await loadCmsState();
+  const published = (state.products || []).filter((p) => p.published !== false);
+  const product = published.find((p) => p.slug === slug || p.id === slug);
+
+  if (!product) {
+    res.status(404).setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.send(
+      `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Ürün Bulunamadı | Kuğulu Takı</title><link rel="stylesheet" href="/css/styles.css?v=6"></head><body style="background:#0b0b0e;color:#f5efe6;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-family:Georgia,serif;margin-bottom:12px">Ürün Bulunamadı</h1><p style="margin-bottom:20px;color:#b8b3ab">Aradığınız ürün yayından kaldırılmış veya taşınmış olabilir.</p><a href="/" class="btn btn-gold">Ana Sayfaya Dön</a></div></body></html>`
+    );
+  }
+
+  const canonical = `${SITE}/urun/${product.slug}`;
+  const mainImg = product.images?.[0] || "/public/images/silver-pink-studio.jpg";
+  const ogImage = mainImg.startsWith("http") ? mainImg : `${SITE}${mainImg}`;
+  const seoTitle = product.seoTitle || `${product.name} | Kuğulu Takı`;
+  const seoDesc = product.seoDescription || product.description || `${product.name} — Kuğulu Takı.`;
+  const inStock = product.inStock !== false && (product.stock ?? 1) > 0;
+  const discount = product.oldPrice > product.price ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.name,
+        sku: product.sku || product.id,
+        description: product.description || seoDesc,
+        image: (product.images || [mainImg]).map((img) => (img.startsWith("http") ? img : `${SITE}${img}`)),
+        brand: { "@type": "Brand", name: "Kuğulu Takı" },
+        category: "Kuğulu Kolye",
+        offers: {
+          "@type": "Offer",
+          url: canonical,
+          priceCurrency: "TRY",
+          price: Number(product.price || 449).toFixed(2),
+          availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+          seller: { "@type": "Organization", name: "Kuğulu Takı" }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Kuğulu Kolye", item: `${SITE}/kugulu-kolye.html` },
+          { "@type": "ListItem", position: 3, name: product.name, item: canonical }
+        ]
+      }
+    ]
+  };
+
+  const thumbsHtml = (product.images || [mainImg])
+    .map((img, i) => {
+      const alt = (product.imageAlts && product.imageAlts[i]) || `${product.name} görsel ${i + 1}`;
+      return `<button type="button" class="pdp-thumb ${i === 0 ? "active" : ""}" data-pdp-thumb="${esc(img)}" data-pdp-alt="${esc(alt)}" aria-label="Görsel ${i + 1}"><img src="${esc(img)}" alt="${esc(alt)}" loading="lazy" /></button>`;
+    })
+    .join("");
+
+  const relatedHtml = published
+    .filter((r) => r.id !== product.id)
+    .slice(0, 3)
+    .map(
+      (r) => `<article class="product-card">
+        <a href="/urun/${esc(r.slug)}" class="product-media">
+          <img src="${esc(r.images?.[0] || mainImg)}" alt="${esc(r.name)}" class="img-primary" loading="lazy" />
+        </a>
+        <div class="product-body">
+          <h3 class="product-title"><a href="/urun/${esc(r.slug)}">${esc(r.name)}</a></h3>
+          <div class="product-pricing">
+            <span class="price-current">${Number(r.price).toLocaleString("tr-TR")} TL</span>
+            ${r.oldPrice > r.price ? `<span class="price-old">${Number(r.oldPrice).toLocaleString("tr-TR")} TL</span>` : ""}
+          </div>
+          <a href="/urun/${esc(r.slug)}" class="btn-card-buy">Ürünü İncele</a>
+        </div>
+      </article>`
+    )
+    .join("");
+
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+  return res.status(200).send(`<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(seoTitle)}</title>
+  <meta name="description" content="${esc(seoDesc)}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="${esc(canonical)}" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:type" content="product" />
+  <meta property="og:site_name" content="Kuğulu Takı" />
+  <meta property="og:url" content="${esc(canonical)}" />
+  <meta property="og:title" content="${esc(seoTitle)}" />
+  <meta property="og:description" content="${esc(seoDesc)}" />
+  <meta property="og:image" content="${esc(ogImage)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0b0e" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=6" />
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+</head>
+<body>
+  <header class="site-header overlay-header solid-dark" id="site-header">
+    <div class="container overlay-header-inner">
+      <button class="overlay-menu-btn" id="mobile-menu-btn" aria-label="Menüyü Aç" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6.5" x2="21" y2="6.5"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17.5" x2="21" y2="17.5"></line></svg>
+      </button>
+      <a href="/" class="overlay-brand" aria-label="Kuğulu Takı Ana Sayfa">
+        <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı Logo" class="overlay-brand-logo" width="58" height="58" />
+      </a>
+      <button class="overlay-cart-btn" id="cart-open-btn" aria-label="Alışveriş Sepetini Aç">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7V5a3 3 0 0 1 6 0v2"></path></svg>
+        <span class="overlay-cart-badge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+  <aside class="mobile-nav-drawer dark-drawer" id="mobile-nav-drawer" aria-hidden="true">
+    <div class="mobile-nav-header">
+      <div class="brand-logo"><img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı" class="brand-avatar-sm" /><span class="brand-name light">Kuğulu Takı</span></div>
+      <button class="icon-close-btn dark-close" id="mobile-nav-close" aria-label="Kapat">✕</button>
+    </div>
+    <nav class="mobile-nav-links">
+      <a href="/" class="mobile-link">Ana Sayfa</a>
+      <a href="/kugulu-kolye.html" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
+      <a href="/kugu-kolyesinin-anlami" class="mobile-link">Kuğu Kolyesinin Anlamı</a>
+      <a href="/hakkimizda.html" class="mobile-link subtle-link">Hakkımızda</a>
+      <a href="/kargo-ve-iade.html" class="mobile-link subtle-link">Kargo ve İade</a>
+      <a href="/iletisim.html" class="mobile-link subtle-link">İletişim</a>
+    </nav>
+    <div class="mobile-nav-footer"><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">Shopier Mağazasına Git</a></div>
+  </aside>
+
+  <main>
+    <section class="pdp-section">
+      <div class="container">
+        <nav class="breadcrumb-nav pdp-breadcrumb" aria-label="Sayfa Yolu">
+          <a href="/">Ana Sayfa</a><span>/</span><a href="/kugulu-kolye.html">Kuğulu Kolye</a><span>/</span><span aria-current="page">${esc(product.name)}</span>
+        </nav>
+
+        <div class="pdp-grid">
+          <div>
+            <div class="pdp-main-photo">
+              <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" fetchpriority="high" />
+              ${discount > 0 ? `<span class="modal-discount-badge">%${discount} İndirim</span>` : ""}
+            </div>
+            <div class="pdp-thumbs">${thumbsHtml}</div>
+          </div>
+
+          <div class="pdp-info-card">
+            <span class="modal-kicker">${esc((product.metal || "KUĞULU TAKI").toUpperCase())} • ${inStock ? "STOKTA" : "TÜKENDİ"}</span>
+            <h1 class="pdp-title">${esc(product.name)}</h1>
+            <p class="modal-subtitle">${esc(product.subtitle || "")}</p>
+
+            <div class="modal-price-row">
+              <span class="modal-price-new">${Number(product.price).toLocaleString("tr-TR")} TL</span>
+              ${product.oldPrice > product.price ? `<span class="modal-price-old">${Number(product.oldPrice).toLocaleString("tr-TR")} TL</span><span class="modal-save-pill">${Number(product.oldPrice - product.price).toLocaleString("tr-TR")} TL İndirim</span>` : ""}
+            </div>
+
+            <div class="modal-included-box">
+              <strong>✦ Hediyeye Hazır Gönderim:</strong> LED ışıklı siyah kadife kutu + özel hediye not kartı fiyata dahildir.
+            </div>
+
+            <p class="modal-description">${esc(product.description || "")}</p>
+
+            <div class="pdp-specs">
+              <div><strong>Kaplama</strong>${esc(product.metal || "-")}</div>
+              <div><strong>Taş Detayı</strong>${esc(product.stoneColor || "-")}</div>
+              <div><strong>Stok Durumu</strong>${inStock ? `Stokta (${product.stock ?? 10} adet)` : "Tükendi"}</div>
+              <div><strong>Stok Kodu</strong>${esc(product.sku || product.id)}</div>
+            </div>
+
+            <div class="modal-note-box">
+              <label for="pdp-gift-note" class="modal-note-label">💌 Hediye Notunuz <span>(Ücretsiz • Kutu kapağına eklenir)</span></label>
+              <textarea id="pdp-gift-note" rows="2" maxlength="160" placeholder="Örn: Seninle her an daha güzel... Seni çok seviyorum."></textarea>
+            </div>
+
+            <div class="modal-cta-stack">
+              <button type="button" class="btn btn-gold btn-lg btn-full" data-pdp-buy="${esc(product.id)}" ${inStock ? "" : "disabled"}>
+                ${inStock ? `Shopier ile Güvenli Satın Al (${Number(product.price).toLocaleString("tr-TR")} TL)` : "Stokta Yok"}
+              </button>
+              <button type="button" class="btn btn-outline-dark btn-lg btn-full" data-pdp-add-cart="${esc(product.id)}" ${inStock ? "" : "disabled"}>
+                Sepete Ekle
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact-section">
+      <div class="container">
+        <div class="compact-collection-head">
+          <h2 class="compact-title">Diğer Kuğulu Kolye Modelleri</h2>
+          <a href="/kugulu-kolye.html" class="compact-all-link">Tüm Koleksiyon →</a>
+        </div>
+        <div class="product-grid">${relatedHtml}</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom-inner" style="padding:24px 0">
+      <p>© 2026 Kuğulu Takı. Tüm hakları saklıdır.</p>
+      <p><a href="/">Ana Sayfa</a> • <a href="/kugulu-kolye.html">Kuğulu Kolye</a> • <a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a></p>
+    </div>
+  </footer>
+
+  <div class="drawer-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+    <div class="cart-header"><div><h3>Sepetiniz</h3><span class="cart-header-sub">LED Işıklı Kutu &amp; Not Kartı Dahil</span></div><button class="icon-close-btn" id="cart-close-btn">✕</button></div>
+    <div class="cart-body" id="cart-items-container"></div>
+    <div class="cart-footer" id="cart-footer"><div class="cart-savings-bar" id="cart-savings-bar"></div><div class="cart-total-row"><span>Toplam Tutar</span><strong id="cart-total-price">0 TL</strong></div><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg btn-full" id="cart-checkout-btn">Shopier ile Güvenli Ödemeye Geç</a></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/config.js?v=6" defer></script>
+  <script src="/js/products.js?v=6" defer></script>
+  <script src="/js/app.js?v=6" defer></script>
+  <script src="/js/analytics.js?v=2" defer></script>
+</body>
+</html>`);
+}

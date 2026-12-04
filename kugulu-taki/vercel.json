@@ -1,0 +1,24 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/urunler/:slug.html",
+      "destination": "/urun/:slug",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/urun/:slug",
+      "destination": "/api/product-page?slug=:slug"
+    },
+    {
+      "source": "/kugu-kolyesinin-anlami",
+      "destination": "/kugu-kolyesinin-anlami.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
+  ]
+}

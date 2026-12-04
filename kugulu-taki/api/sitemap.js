@@ -1,0 +1,45 @@
+import { loadCmsState } from "./_lib/cms-defaults.js";
+
+const SITE = "https://www.kugulutaki.com";
+
+export default async function handler(req, res) {
+  const state = await loadCmsState();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const staticUrls = [
+    { loc: `${SITE}/`, priority: "1.0", changefreq: "weekly" },
+    { loc: `${SITE}/kugulu-kolye.html`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/kugu-kolyesinin-anlami`, priority: "0.85", changefreq: "monthly" },
+    { loc: `${SITE}/hakkimizda.html`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE}/iletisim.html`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE}/kargo-ve-iade.html`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE}/gizlilik-politikasi.html`, priority: "0.5", changefreq: "monthly" }
+  ];
+
+  const productUrls = (state.products || [])
+    .filter((p) => p.published !== false && p.slug)
+    .map((p) => ({
+      loc: `${SITE}/urun/${p.slug}`,
+      priority: "0.9",
+      changefreq: "weekly"
+    }));
+
+  const allUrls = [...staticUrls, ...productUrls];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allUrls
+  .map(
+    (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+  )
+  .join("\n")}
+</urlset>`;
+
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+  return res.status(200).send(xml);
+}

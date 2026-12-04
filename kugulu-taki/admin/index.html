@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/admin/admin.css?v=2" />
+  <link rel="stylesheet" href="/admin/admin.css?v=3" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
@@ -19,15 +19,13 @@
       <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı" class="login-logo" />
       <span class="kicker">KUĞULU TAKI • YETKİLİ GİRİŞİ</span>
       <h1>Yönetim &amp; İstatistik Paneli</h1>
-      <p class="login-sub">Ziyaretçi, trafik, SEO ve doğrulanmış Shopier satış verilerine erişmek için yönetici şifrenizi girin.</p>
-
+      <p class="login-sub">Ürün, SEO, tasarım ve canlı istatistik yönetimine erişmek için yönetici şifrenizi girin.</p>
       <form id="login-form" class="login-form">
         <label for="admin-password" class="sr-only">Yönetici Şifresi</label>
         <input type="password" id="admin-password" placeholder="Yönetici şifresi" autocomplete="current-password" required />
         <p class="login-error" id="login-error" hidden></p>
         <button type="submit" class="btn-gold-admin" id="login-submit-btn">Güvenli Giriş Yap</button>
       </form>
-
       <a href="/" class="back-site-link">← Mağazaya Dön (kugulutaki.com)</a>
     </div>
   </section>
@@ -35,19 +33,19 @@
   <!-- Main Authenticated Dashboard -->
   <div class="admin-shell" id="admin-shell" hidden>
     <header class="admin-header">
-      <div class="admin-container admin-header-inner">
+      <div class="admin-container-wide admin-header-inner">
         <div class="admin-brand">
+          <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Menü">☰</button>
           <img src="/public/images/logo.jpg?v=3" alt="Kuğulu Takı" class="admin-logo" />
           <div>
             <strong>Kuğulu Takı</strong>
-            <span>İstatistikler &amp; Analiz Paneli</span>
+            <span>Yönetim &amp; Analiz Paneli</span>
           </div>
         </div>
-
         <div class="admin-header-right">
-          <div class="live-pill" title="Son 5 dakikada aktif anonim oturum">
+          <div class="live-pill" title="Son 75 saniyede aktif ziyaretçi">
             <span class="live-dot"></span>
-            <span>Şu an aktif: <strong id="header-active-now">0</strong></span>
+            <span>Aktif: <strong id="header-active-now">0</strong></span>
           </div>
           <a href="/" target="_blank" class="btn-ghost-admin">Siteyi Gör</a>
           <button type="button" class="btn-ghost-admin" id="logout-btn">Çıkış</button>
@@ -55,156 +53,362 @@
       </div>
     </header>
 
-    <main class="admin-container admin-main">
-      <!-- Date Range Toolbar -->
-      <section class="toolbar">
-        <div class="range-tabs" role="tablist" aria-label="Tarih Filtresi">
-          <button type="button" class="range-btn" data-range="today">Bugün</button>
-          <button type="button" class="range-btn active" data-range="7d">Son 7 Gün</button>
-          <button type="button" class="range-btn" data-range="30d">Son 30 Gün</button>
-        </div>
+    <div class="admin-workspace">
+      <!-- 12-Module Sidebar -->
+      <aside class="admin-sidebar" id="admin-sidebar">
+        <nav class="sidebar-nav" aria-label="Panel Modülleri">
+          <button type="button" class="nav-item active" data-tab="overview">📊 Genel Bakış</button>
+          <button type="button" class="nav-item" data-tab="products">💎 Ürün Yönetimi</button>
+          <button type="button" class="nav-item" data-tab="categories">🗂️ Kategori Yönetimi</button>
+          <button type="button" class="nav-item" data-tab="orders">🛍️ Sipariş Yönetimi</button>
+          <button type="button" class="nav-item" data-tab="customers">👥 Müşteri Yönetimi</button>
+          <button type="button" class="nav-item" data-tab="stock">📦 Stok Yönetimi</button>
+          <button type="button" class="nav-item" data-tab="media">🖼️ Fotoğraf &amp; Medya</button>
+          <button type="button" class="nav-item" data-tab="seo">🔍 SEO Yönetimi</button>
+          <button type="button" class="nav-item" data-tab="ga4">📈 Google Analytics</button>
+          <button type="button" class="nav-item" data-tab="gsc">🌐 Search Console</button>
+          <button type="button" class="nav-item" data-tab="design">✨ Tasarım &amp; İçerik</button>
+          <button type="button" class="nav-item" data-tab="settings">⚙️ Ayarlar &amp; Yedek</button>
+        </nav>
+      </aside>
 
-        <form class="custom-range" id="custom-range-form">
-          <input type="date" id="date-from" aria-label="Başlangıç Tarihi" />
-          <span>—</span>
-          <input type="date" id="date-to" aria-label="Bitiş Tarihi" />
-          <button type="submit" class="btn-outline-gold">Uygula</button>
-          <button type="button" class="btn-ghost-admin" id="refresh-btn" title="Verileri Yenile">↻ Yenile</button>
-        </form>
-      </section>
-
-      <!-- Live Integration Status Strip -->
-      <section class="status-strip" id="integration-strip" aria-label="Veri Kaynağı Durumları"></section>
-
-      <!-- KPI Summary Cards -->
-      <section class="kpi-grid">
-        <article class="kpi-card highlight">
-          <span class="kpi-label">Anlık Aktif Ziyaretçi</span>
-          <strong class="kpi-value" id="kpi-active">0</strong>
-          <span class="kpi-sub">Son 5 dakika (otomatik yenilenir)</span>
-        </article>
-
-        <article class="kpi-card">
-          <span class="kpi-label">Toplam Ziyaretçi</span>
-          <strong class="kpi-value" id="kpi-visitors">0</strong>
-          <span class="kpi-sub" id="kpi-new-ret">Yeni: 0 • Geri Dönen: 0</span>
-        </article>
-
-        <article class="kpi-card">
-          <span class="kpi-label">Sayfa Görüntüleme</span>
-          <strong class="kpi-value" id="kpi-pageviews">0</strong>
-          <span class="kpi-sub" id="kpi-duration">Ort. Süre: 0 sn</span>
-        </article>
-
-        <article class="kpi-card">
-          <span class="kpi-label">Doğrulanmış Sipariş</span>
-          <strong class="kpi-value" id="kpi-orders">0</strong>
-          <span class="kpi-sub" id="kpi-conversion">Dönüşüm: %0</span>
-        </article>
-
-        <article class="kpi-card">
-          <span class="kpi-label">Toplam Satış Cirosu</span>
-          <strong class="kpi-value gold" id="kpi-revenue">0 TL</strong>
-          <span class="kpi-sub">Yalnızca onaylı Shopier siparişleri</span>
-        </article>
-
-        <article class="kpi-card">
-          <span class="kpi-label">Sepete Ekleme / Terk</span>
-          <strong class="kpi-value" id="kpi-cart">0</strong>
-          <span class="kpi-sub" id="kpi-abandon">Sepet Terk: %0 • Ürün→Al: %0</span>
-        </article>
-      </section>
-
-      <!-- Charts Row 1 -->
-      <section class="charts-grid">
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>Günlük Ziyaretçi &amp; Görüntüleme</h2>
-            <span class="panel-meta" id="chart-range-label"></span>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="visitors-chart"></canvas>
-          </div>
-        </article>
-
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>Satış (TL) &amp; Sipariş Grafiği</h2>
-            <span class="panel-meta">Shopier Onaylı</span>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="sales-chart"></canvas>
-          </div>
-        </article>
-      </section>
-
-      <!-- Charts Row 2: Sources & Devices -->
-      <section class="charts-grid two-asym">
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>Trafik Kaynakları</h2>
-            <span class="panel-meta">Google • Instagram • TikTok • Doğrudan</span>
-          </div>
-          <div class="chart-wrap chart-sm">
-            <canvas id="sources-chart"></canvas>
-          </div>
-        </article>
-
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>Cihaz Dağılımı &amp; Konum (Toplulaştırılmış)</h2>
-            <span class="panel-meta">Anonim KVKK Uyumlu</span>
-          </div>
-          <div class="device-bars" id="device-bars"></div>
-          <div class="geo-grid">
-            <div>
-              <h3>Ülkeler</h3>
-              <ul class="stat-list" id="countries-list"></ul>
+      <!-- Main Panel Views -->
+      <main class="admin-content">
+        <!-- 1. GENEL BAKIŞ -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="toolbar">
+            <div class="range-tabs" role="tablist">
+              <button type="button" class="range-btn" data-range="today">Bugün</button>
+              <button type="button" class="range-btn active" data-range="7d">Son 7 Gün</button>
+              <button type="button" class="range-btn" data-range="30d">Son 30 Gün</button>
             </div>
-            <div>
-              <h3>Şehirler</h3>
-              <ul class="stat-list" id="cities-list"></ul>
+            <form class="custom-range" id="custom-range-form">
+              <input type="date" id="date-from" aria-label="Başlangıç" />
+              <span>—</span>
+              <input type="date" id="date-to" aria-label="Bitiş" />
+              <button type="submit" class="btn-outline-gold">Uygula</button>
+              <button type="button" class="btn-ghost-admin" id="refresh-btn">↻ Yenile</button>
+            </form>
+          </div>
+
+          <div class="status-strip" id="integration-strip"></div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card highlight">
+              <span class="kpi-label">Anlık Aktif Ziyaretçi</span>
+              <strong class="kpi-value" id="kpi-active">0</strong>
+              <span class="kpi-sub">Anlık canlı oturum</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Toplam Ziyaretçi</span>
+              <strong class="kpi-value" id="kpi-visitors">0</strong>
+              <span class="kpi-sub" id="kpi-new-ret">Yeni: 0 • Geri Dönen: 0</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Sayfa Görüntüleme</span>
+              <strong class="kpi-value" id="kpi-pageviews">0</strong>
+              <span class="kpi-sub" id="kpi-duration">Ort. Süre: 0 sn</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Doğrulanmış Sipariş</span>
+              <strong class="kpi-value" id="kpi-orders">0</strong>
+              <span class="kpi-sub" id="kpi-conversion">Dönüşüm: %0</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Toplam Satış Cirosu</span>
+              <strong class="kpi-value gold" id="kpi-revenue">0 TL</strong>
+              <span class="kpi-sub">Onaylı Shopier siparişleri</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Sepete Ekleme / Terk</span>
+              <strong class="kpi-value" id="kpi-cart">0</strong>
+              <span class="kpi-sub" id="kpi-abandon">Sepet Terk: %0 • Ürün→Al: %0</span>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2>Günlük Ziyaretçi &amp; Görüntüleme</h2>
+                <span class="panel-meta" id="chart-range-label"></span>
+              </div>
+              <div class="chart-wrap"><canvas id="visitors-chart"></canvas></div>
+            </article>
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2>Satış (TL) &amp; Sipariş Grafiği</h2>
+                <span class="panel-meta">Shopier Onaylı</span>
+              </div>
+              <div class="chart-wrap"><canvas id="sales-chart"></canvas></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. ÜRÜN YÖNETİMİ -->
+        <section class="tab-panel" id="tab-products">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Ürün Yönetimi</h2>
+              <button type="button" class="btn-gold-admin btn-sm" id="new-product-btn">+ Yeni Ürün Ekle</button>
+            </div>
+            <div class="cms-products-list" id="cms-products-list"></div>
+          </div>
+
+          <!-- Product Add / Edit Form -->
+          <div class="panel-card" id="product-editor-card" hidden>
+            <div class="panel-head">
+              <h2 id="product-editor-title">Ürün Düzenle</h2>
+              <button type="button" class="btn-ghost-admin" id="cancel-product-btn">✕ Vazgeç</button>
+            </div>
+            <form id="product-editor-form" class="cms-form">
+              <input type="hidden" name="id" />
+              <div class="form-row-2">
+                <label>Ürün Adı *<input type="text" name="name" required /></label>
+                <label>URL Slug (/urun/...) *<input type="text" name="slug" placeholder="gumus-pembe-markiz-kugu-kolye" required /></label>
+              </div>
+              <div class="form-row-2">
+                <label>Alt Başlık<input type="text" name="subtitle" /></label>
+                <label>Shopier Satın Alma Linki<input type="url" name="shopierUrl" placeholder="https://www.shopier.com/kugulutaki/..." /></label>
+              </div>
+              <div class="form-row-4">
+                <label>Satış Fiyatı (TL) *<input type="number" name="price" min="0" required /></label>
+                <label>Eski Fiyat (TL)<input type="number" name="oldPrice" min="0" /></label>
+                <label>Stok Adedi<input type="number" name="stock" min="0" value="10" /></label>
+                <label>Kaplama / Renk
+                  <select name="category">
+                    <option value="gumus">Gümüş</option>
+                    <option value="gold">Altın (Gold)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-3">
+                <label>Taş Filtresi
+                  <select name="stoneFilter">
+                    <option value="pembe">Pembe / Lila Taşlı</option>
+                    <option value="beyaz">Beyaz Taşlı</option>
+                  </select>
+                </label>
+                <label>Ana Kategori<select name="mainCategory" id="product-category-select"></select></label>
+                <label class="checkbox-inline"><input type="checkbox" name="published" checked /> Sitede Yayında Olsun</label>
+              </div>
+              <label>Ürün Açıklaması<textarea name="description" rows="3"></textarea></label>
+              <div class="form-row-2">
+                <label>SEO Başlığı (&lt;title&gt;)<input type="text" name="seoTitle" /></label>
+                <label>SEO Meta Açıklaması<input type="text" name="seoDescription" /></label>
+              </div>
+
+              <!-- Product Gallery Manager -->
+              <div class="gallery-manager">
+                <div class="panel-head">
+                  <h3>Ürün Fotoğrafları (Sıralama &amp; Yükleme)</h3>
+                  <label class="btn-outline-gold file-upload-label">
+                    + Fotoğraf Yükle
+                    <input type="file" id="product-photo-upload" accept="image/*" hidden />
+                  </label>
+                </div>
+                <div class="gallery-url-row">
+                  <input type="text" id="product-photo-url-input" placeholder="Veya görsel URL'si yapıştır (/public/images/...)" />
+                  <button type="button" class="btn-ghost-admin" id="add-product-photo-url-btn">URL Ekle</button>
+                </div>
+                <div class="product-photo-list" id="product-photo-list"></div>
+              </div>
+
+              <button type="submit" class="btn-gold-admin">Ürünü Kaydet ve Canlıya Yansıt</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. KATEGORİ YÖNETİMİ -->
+        <section class="tab-panel" id="tab-categories">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Kategori Yönetimi</h2>
+              <button type="button" class="btn-gold-admin btn-sm" id="add-category-btn">+ Kategori Ekle</button>
+            </div>
+            <div id="categories-list" class="cms-stack"></div>
+            <button type="button" class="btn-gold-admin" id="save-categories-btn" style="margin-top:14px">Kategorileri Kaydet</button>
+          </div>
+        </section>
+
+        <!-- 4. SİPARİŞ YÖNETİMİ -->
+        <section class="tab-panel" id="tab-orders">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Sipariş Yönetimi (Shopier Gerçek Siparişler)</h2>
+              <a href="https://www.shopier.com/m/orders.php" target="_blank" rel="noopener noreferrer" class="btn-outline-gold">Shopier Paneli →</a>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Sipariş No</th><th>Tarih</th><th>Müşteri</th><th>Şehir</th><th>Ürün</th><th>Tutar</th><th>Durum</th></tr></thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
             </div>
           </div>
-        </article>
-      </section>
+        </section>
 
-      <!-- Product & Page Performance Tables -->
-      <section class="tables-grid">
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>En Çok Ziyaret Edilen Sayfalar</h2>
+        <!-- 5. MÜŞTERİ YÖNETİMİ -->
+        <section class="tab-panel" id="tab-customers">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Müşteri Yönetimi (Onaylı Siparişlerden)</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Müşteri</th><th>Şehir</th><th>Sipariş Sayısı</th><th>Toplam Harcama</th><th>Son Sipariş</th></tr></thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
           </div>
-          <ul class="stat-list" id="top-pages-list"></ul>
-        </article>
+        </section>
 
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>En Çok Görüntülenen Ürünler</h2>
+        <!-- 6. STOK YÖNETİMİ -->
+        <section class="tab-panel" id="tab-stock">
+          <div class="panel-card">
+            <div class="panel-head"><h2>Hızlı Stok Yönetimi</h2></div>
+            <div id="stock-list" class="cms-stack"></div>
           </div>
-          <ul class="stat-list" id="top-viewed-products-list"></ul>
-        </article>
+        </section>
 
-        <article class="panel-card">
-          <div class="panel-head">
-            <h2>En Çok Satılan Ürünler</h2>
+        <!-- 7. FOTOĞRAF & MEDYA YÖNETİMİ -->
+        <section class="tab-panel" id="tab-media">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Fotoğraf ve Medya Kütüphanesi</h2>
+              <label class="btn-gold-admin btn-sm file-upload-label">
+                + Yeni Fotoğraf Yükle
+                <input type="file" id="media-file-upload" accept="image/*" hidden />
+              </label>
+            </div>
+            <div class="media-grid" id="media-grid"></div>
           </div>
-          <ul class="stat-list" id="top-sold-products-list"></ul>
-        </article>
-      </section>
+        </section>
 
-      <!-- Google SEO & Search Console Readiness -->
-      <section class="panel-card seo-panel">
-        <div class="panel-head">
-          <h2>Google SEO &amp; Arama Performansı</h2>
-          <span class="panel-meta">www.kugulutaki.com</span>
-        </div>
-        <p class="seo-panel-note" id="gsc-note"></p>
-        <div class="keyword-chips" id="keyword-chips"></div>
-      </section>
-    </main>
+        <!-- 8. SEO YÖNETİMİ -->
+        <section class="tab-panel" id="tab-seo">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>SEO &amp; Google Arama Görseli Yönetimi</h2>
+              <div style="display:flex;gap:8px">
+                <a href="/sitemap.xml" target="_blank" class="btn-ghost-admin">sitemap.xml</a>
+                <a href="/robots.txt" target="_blank" class="btn-ghost-admin">robots.txt</a>
+              </div>
+            </div>
+            <form id="seo-form" class="cms-form">
+              <label>Ana Sayfa SEO Başlığı<input type="text" name="homeTitle" /></label>
+              <label>Ana Sayfa Meta Açıklaması<textarea name="homeDescription" rows="2"></textarea></label>
+              <label>Ana SEO Anahtar Kelimesi<input type="text" name="primaryKeyword" /></label>
+              <label>Google Arama / Open Graph Vitrin Görseli URL'si<input type="text" name="ogImage" /></label>
+              <div class="og-preview-box">
+                <img id="seo-og-preview" src="/public/images/kugulu-kolye-koleksiyon-vitrin.jpg" alt="Google Arama Vitrin Önizleme" />
+              </div>
+              <button type="submit" class="btn-gold-admin">SEO Ayarlarını Kaydet</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 9. GOOGLE ANALYTICS -->
+        <section class="tab-panel" id="tab-ga4">
+          <div class="charts-grid two-asym">
+            <article class="panel-card">
+              <div class="panel-head"><h2>Trafik Kaynakları</h2><span class="panel-meta">Google • Instagram • TikTok • Doğrudan</span></div>
+              <div class="chart-wrap chart-sm"><canvas id="sources-chart"></canvas></div>
+            </article>
+            <article class="panel-card">
+              <div class="panel-head"><h2>Cihaz &amp; Konum Dağılımı</h2></div>
+              <div class="device-bars" id="device-bars"></div>
+              <div class="geo-grid">
+                <div><h3>Ülkeler</h3><ul class="stat-list" id="countries-list"></ul></div>
+                <div><h3>Şehirler</h3><ul class="stat-list" id="cities-list"></ul></div>
+              </div>
+            </article>
+          </div>
+          <div class="tables-grid" style="margin-top:16px">
+            <article class="panel-card"><div class="panel-head"><h2>En Çok Ziyaret Edilen Sayfalar</h2></div><ul class="stat-list" id="top-pages-list"></ul></article>
+            <article class="panel-card"><div class="panel-head"><h2>En Çok Görüntülenen Ürünler</h2></div><ul class="stat-list" id="top-viewed-products-list"></ul></article>
+            <article class="panel-card"><div class="panel-head"><h2>En Çok Satılan Ürünler</h2></div><ul class="stat-list" id="top-sold-products-list"></ul></article>
+          </div>
+        </section>
+
+        <!-- 10. GOOGLE SEARCH CONSOLE -->
+        <section class="tab-panel" id="tab-gsc">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Google Search Console Arama Performansı</h2>
+              <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" class="btn-outline-gold">Search Console →</a>
+            </div>
+            <p class="seo-panel-note" id="gsc-note"></p>
+            <div class="keyword-chips" id="keyword-chips"></div>
+          </div>
+        </section>
+
+        <!-- 11. SİTE TASARIMI VE İÇERİK YÖNETİMİ -->
+        <section class="tab-panel" id="tab-design">
+          <div class="panel-card">
+            <div class="panel-head"><h2>Ana Sayfa &amp; Bilgilendirme Sayfaları İçerik Yönetimi</h2></div>
+            <form id="homepage-form" class="cms-form">
+              <div class="form-row-3">
+                <label>Üst Küçük Başlık<input type="text" name="eyebrow" /></label>
+                <label>Ana Başlık (Beyaz)<input type="text" name="titleWhite" /></label>
+                <label>Ana Başlık (Altın)<input type="text" name="titleGold" /></label>
+              </div>
+              <label>Ana Ekran Açıklaması<textarea name="description" rows="2"></textarea></label>
+              <div class="form-row-2">
+                <label>Buton Yazısı<input type="text" name="ctaText" /></label>
+                <label>Ürün Bölümü Başlığı<input type="text" name="collectionTitle" /></label>
+              </div>
+              <div class="form-row-2">
+                <label>Masaüstü Kapak Görseli URL<input type="text" name="heroDesktopImage" /></label>
+                <label>Mobil Kapak Görseli URL<input type="text" name="heroMobileImage" /></label>
+              </div>
+              <hr class="form-divider" />
+              <div class="form-row-2">
+                <label>"Kuğu Kolyesinin Anlamı" Sayfa Başlığı<input type="text" name="meaningTitle" /></label>
+                <label>"Kuğu Kolyesinin Anlamı" Giriş Yazısı<input type="text" name="meaningLead" /></label>
+              </div>
+              <button type="submit" class="btn-gold-admin">Tasarım ve İçerikleri Canlıya Kaydet</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 12. SİTE AYARLARI & YEDEKLEME -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="panel-card">
+            <div class="panel-head"><h2>Genel Site Ayarları</h2></div>
+            <form id="settings-form" class="cms-form">
+              <div class="form-row-2">
+                <label>Marka Adı<input type="text" name="brandName" /></label>
+                <label>Shopier Mağaza URL<input type="url" name="shopierStoreUrl" /></label>
+              </div>
+              <div class="form-row-2">
+                <label>Instagram Kullanıcı Adı<input type="text" name="instagramHandle" /></label>
+                <label>Instagram URL<input type="url" name="instagramUrl" /></label>
+              </div>
+              <div class="form-row-3">
+                <label>TikTok URL<input type="url" name="tiktokUrl" /></label>
+                <label>WhatsApp Numarası (905...)<input type="text" name="whatsappNumber" /></label>
+                <label>Google Analytics / Tag ID<input type="text" name="ga4MeasurementId" /></label>
+              </div>
+              <button type="submit" class="btn-gold-admin">Ayarları Kaydet</button>
+            </form>
+          </div>
+
+          <div class="panel-card" style="margin-top:16px">
+            <div class="panel-head"><h2>Veritabanı Yedekleme &amp; Geri Yükleme</h2></div>
+            <p class="seo-panel-note">Tüm ürünler, kategoriler, medya, SEO ve site ayarlarının tam JSON yedeğini indirebilir veya daha önce aldığınız bir yedekten tek tıkla geri yükleyebilirsiniz.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button type="button" class="btn-gold-admin" id="download-backup-btn">⬇ Tam Yedek İndir (.json)</button>
+              <label class="btn-outline-gold file-upload-label">
+                ⬆ Yedekten Geri Yükle (.json)
+                <input type="file" id="restore-backup-input" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <script src="/admin/admin.js" defer></script>
+  <div class="admin-toast" id="admin-toast"></div>
+  <script src="/admin/admin.js?v=3" defer></script>
 </body>
 </html>
