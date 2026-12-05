@@ -1,4 +1,5 @@
 import { loadCmsState } from "./_lib/cms-defaults.js";
+import { loadReviews } from "./reviews.js";
 
 const SITE = "https://www.kugulutaki.com";
 
@@ -45,6 +46,63 @@ export default async function handler(req, res) {
   }
   const primaryCat = productCategories[0] || { name: "Kuğulu Kolye", href: "/kugulu-kolye" };
 
+  const allReviews = await loadReviews();
+  const approvedReviews = allReviews.filter(
+    (r) => r.approved === true && (!r.productSlug || r.productSlug === product.slug || r.productSlug === product.id)
+  );
+  const productSchema = {
+    "@type": "Product",
+    name: product.name,
+    sku: product.sku || product.id,
+    description: product.description || seoDesc,
+    image: (product.images || [mainImg]).map((img) => (img.startsWith("http") ? img : `${SITE}${img}`)),
+    brand: { "@type": "Brand", name: "Kuğulu Takı" },
+    category: primaryCat.name,
+    material: product.metal || "Kaplama & Zirkon Taş",
+    offers: {
+      "@type": "Offer",
+      url: canonical,
+      priceCurrency: "TRY",
+      price: Number(product.price || 449).toFixed(2),
+      priceValidUntil: "2027-12-31",
+      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: "Kuğulu Takı" },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "TR" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" }
+        }
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "TR",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
+        returnMethod: "https://schema.org/ReturnByMail"
+      }
+    }
+  };
+  if (approvedReviews.length > 0) {
+    const avg =
+      approvedReviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / approvedReviews.length;
+    productSchema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: avg.toFixed(1),
+      reviewCount: approvedReviews.length
+    };
+    productSchema.review = approvedReviews.slice(0, 10).map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.name },
+      datePublished: r.date || "2026-12-06",
+      reviewBody: r.comment,
+      reviewRating: { "@type": "Rating", ratingValue: Number(r.rating) || 5, bestRating: 5 }
+    }));
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -56,42 +114,7 @@ export default async function handler(req, res) {
         logo: { "@type": "ImageObject", url: `${SITE}/public/images/logo.jpg?v=3` },
         sameAs: ["https://www.instagram.com/kugulutaki/", "https://www.shopier.com/kugulutaki"]
       },
-      {
-        "@type": "Product",
-        name: product.name,
-        sku: product.sku || product.id,
-        description: product.description || seoDesc,
-        image: (product.images || [mainImg]).map((img) => (img.startsWith("http") ? img : `${SITE}${img}`)),
-        brand: { "@type": "Brand", name: "Kuğulu Takı" },
-        category: primaryCat.name,
-        material: product.metal || "Kaplama & Zirkon Taş",
-        offers: {
-          "@type": "Offer",
-          url: canonical,
-          priceCurrency: "TRY",
-          price: Number(product.price || 449).toFixed(2),
-          priceValidUntil: "2027-12-31",
-          availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-          itemCondition: "https://schema.org/NewCondition",
-          seller: { "@type": "Organization", name: "Kuğulu Takı" },
-          shippingDetails: {
-            "@type": "OfferShippingDetails",
-            shippingDestination: { "@type": "DefinedRegion", addressCountry: "TR" },
-            deliveryTime: {
-              "@type": "ShippingDeliveryTime",
-              handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
-              transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" }
-            }
-          },
-          hasMerchantReturnPolicy: {
-            "@type": "MerchantReturnPolicy",
-            applicableCountry: "TR",
-            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-            merchantReturnDays: 14,
-            returnMethod: "https://schema.org/ReturnByMail"
-          }
-        }
-      },
+      productSchema,
       {
         "@type": "BreadcrumbList",
         itemListElement: [

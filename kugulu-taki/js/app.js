@@ -7,6 +7,7 @@
 
   let cart = loadCart();
   let activeFilter = "all";
+  let searchQuery = "";
   let currentModalProduct = null;
 
   // DOM Elements
@@ -87,6 +88,7 @@
     initScrollEffects();
     initStandalonePdp();
     initReviewsModal();
+    initPwaSupport();
     renderCart();
     checkPaymentReturnStatus();
     hydrateFromLiveCms();
@@ -123,9 +125,19 @@
         const colTitle = document.querySelector(".compact-collection-head .compact-title");
         if (colTitle && hp.collectionTitle) colTitle.textContent = hp.collectionTitle;
         const desktopHeroImg = document.querySelector(".hero-cinematic .hero-bg-media img");
-        if (desktopHeroImg && hp.heroDesktopImage) desktopHeroImg.src = hp.heroDesktopImage;
+        if (desktopHeroImg && hp.heroDesktopImage) {
+          desktopHeroImg.src =
+            hp.heroDesktopImage === "/public/images/hero-swan-editorial.jpg"
+              ? "/public/images/hero-swan-editorial.jpg?v=2"
+              : hp.heroDesktopImage;
+        }
         const mobileHeroSource = document.querySelector(".hero-cinematic .hero-bg-media source");
-        if (mobileHeroSource && hp.heroMobileImage) mobileHeroSource.srcset = hp.heroMobileImage;
+        if (mobileHeroSource && hp.heroMobileImage) {
+          mobileHeroSource.srcset =
+            hp.heroMobileImage === "/public/images/hero-swan-mobile.jpg"
+              ? "/public/images/hero-swan-mobile.jpg?v=2"
+              : hp.heroMobileImage;
+        }
       }
 
       if (cms.pages && window.location.pathname.includes("kugu-kolyesinin-anlami")) {
@@ -150,44 +162,132 @@
     }
   }
 
+  function initPwaSupport() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("pwa-install-btn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+    }
+  }
+
   function initReviewsModal() {
     const backdrop = document.getElementById("reviews-modal-backdrop");
     const closeBtn = document.getElementById("reviews-modal-close");
     const bodyEl = document.getElementById("reviews-modal-body");
     if (!backdrop || !bodyEl) return;
 
-    function renderReviews() {
-      const list = Array.isArray(window.CUSTOMER_REVIEWS) ? window.CUSTOMER_REVIEWS : [];
-      if (list.length === 0) {
-        bodyEl.innerHTML = `
-          <div class="reviews-empty-state">
-            <p>Gerçek müşteri yorumlarımız siparişler teslim edildikçe burada yayınlanacaktır. Sipariş deneyiminizi bizimle paylaşabilir veya Shopier mağazamızı inceleyebilirsiniz.</p>
-            <div class="reviews-empty-actions">
-              <a href="${config.shopierStoreUrl || "https://www.shopier.com/kugulutaki"}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">
-                Shopier Mağazasını İncele
-              </a>
-              <a href="${config.instagramUrl || "https://www.instagram.com/kugulutaki/"}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-full">
-                Instagram'dan Yorum Paylaş (@kugulutaki)
-              </a>
-            </div>
-          </div>
-        `;
-        return;
-      }
+    function escHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      bodyEl.innerHTML = list
-        .map(
-          (r) => `
-            <article class="real-review-item">
-              <p>"${r.text}"</p>
-              <div class="real-review-meta">
-                <strong>${r.name} • ${r.product}</strong>
-                <span>${r.date || ""}</span>
-              </div>
-            </article>
-          `
-        )
+    async function renderReviews() {
+      let list = Array.isArray(window.CUSTOMER_REVIEWS) ? [...window.CUSTOMER_REVIEWS] : [];
+      try {
+        const res = await fetch("/api/reviews");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.reviews)) list = data.reviews;
+        }
+      } catch {}
+
+      const listHtml =
+        list.length === 0
+          ? `<div class="reviews-empty-state">
+              <p>Henüz onaylı yorum bulunmuyor. İlk gerçek müşteri yorumunu aşağıdan paylaşabilirsiniz.</p>
+            </div>`
+          : list
+              .map(
+                (r) => `
+                  <article class="real-review-item">
+                    <div class="real-review-stars">${"★".repeat(Number(r.rating) || 5)}${"☆".repeat(5 - (Number(r.rating) || 5))}</div>
+                    <p>"${escHtml(r.comment || r.text)}"</p>
+                    <div class="real-review-meta">
+                      <strong>${escHtml(r.name)} • ${escHtml(r.productName || r.product || "Kuğulu Kolye")}</strong>
+                      <span>${escHtml(r.date || "")}</span>
+                    </div>
+                  </article>
+                `
+              )
+              .join("");
+
+      const prodOptions = products
+        .map((p) => `<option value="${escHtml(p.slug || p.id)}" data-name="${escHtml(p.name)}">${escHtml(p.name)}</option>`)
         .join("");
+
+      bodyEl.innerHTML = `
+        ${listHtml}
+        <form id="customer-review-form" class="review-submit-form">
+          <h3>Yorum Bırak</h3>
+          <div class="review-submit-row">
+            <input type="text" name="name" placeholder="Adınız Soyadınız *" minlength="2" maxlength="60" required />
+            <select name="rating" aria-label="Puan">
+              <option value="5">★★★★★ (5 Yıldız)</option>
+              <option value="4">★★★★☆ (4 Yıldız)</option>
+              <option value="3">★★★☆☆ (3 Yıldız)</option>
+              <option value="2">★★☆☆☆ (2 Yıldız)</option>
+              <option value="1">★☆☆☆☆ (1 Yıldız)</option>
+            </select>
+          </div>
+          <select name="productSlug" aria-label="Ürün">${prodOptions}</select>
+          <textarea name="comment" rows="3" placeholder="Kolye, kutu ve hediye deneyiminizi paylaşın... *" minlength="8" maxlength="400" required></textarea>
+          <button type="submit" class="btn btn-gold btn-full" id="review-submit-btn">Yorumu Gönder</button>
+        </form>
+      `;
+
+      const form = document.getElementById("customer-review-form");
+      if (form) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("review-submit-btn");
+          const sel = form.productSlug;
+          const productName = sel.options[sel.selectedIndex]?.getAttribute("data-name") || "Kuğulu Kolye";
+          btn.disabled = true;
+          btn.textContent = "Gönderiliyor...";
+          try {
+            const res = await fetch("/api/reviews", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: form.name.value.trim(),
+                rating: Number(form.rating.value),
+                productSlug: sel.value,
+                productName,
+                comment: form.comment.value.trim()
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              showToast(data.error || "Yorum gönderilemedi.");
+            } else {
+              form.reset();
+              showToast(data.message || "Yorumunuz alındı! Onay sonrası yayınlanacaktır.");
+            }
+          } catch {
+            showToast("Bağlantı hatası, lütfen tekrar deneyin.");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Yorumu Gönder";
+          }
+        });
+      }
     }
 
     function openReviews() {
@@ -293,6 +393,21 @@
   /* --------------------------------------------------------------------------
      Optional TikTok & WhatsApp Overrides from config.js
      -------------------------------------------------------------------------- */
+  function normalizeWhatsappNumber(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("0") && digits.length === 11) digits = "90" + digits.slice(1);
+    else if (digits.startsWith("5") && digits.length === 10) digits = "90" + digits;
+    return digits;
+  }
+
+  function formatPhoneTR(digits) {
+    if (digits.length === 12 && digits.startsWith("90")) {
+      return `+90 ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8, 10)} ${digits.slice(10, 12)}`;
+    }
+    return `+${digits}`;
+  }
+
   function initSocialOverrides() {
     const tiktokPill = document.getElementById("tiktok-status-pill");
     if (tiktokPill && config.tiktokUrl) {
@@ -305,14 +420,45 @@
       tiktokPill.replaceWith(a);
     }
 
+    const waDigits = normalizeWhatsappNumber(config.whatsappNumber);
+    const waHref = waDigits
+      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+          "Merhaba Kuğulu Takı, kuğu kolyeler hakkında bilgi almak istiyorum."
+        )}`
+      : "";
+
     const supportBtn = document.getElementById("floating-support-btn");
-    if (supportBtn && config.whatsappNumber) {
-      supportBtn.href = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(
-        "Merhaba Kuğulu Takı, kuğu kolyeler hakkında bilgi almak istiyorum."
-      )}`;
+    if (supportBtn && waHref) {
+      supportBtn.href = waHref;
       supportBtn.setAttribute("aria-label", "WhatsApp Destek");
       const span = supportBtn.querySelector("span");
       if (span) span.textContent = "WhatsApp Destek";
+    }
+
+    // İletişim sayfasındaki WhatsApp, Instagram ve Shopier bilgilerini canlı CMS ayarlarından doldur
+    const contactWaRow = document.getElementById("contact-whatsapp-row");
+    const contactWaLink = document.getElementById("contact-whatsapp-link");
+    const contactWaCta = document.getElementById("contact-whatsapp-cta");
+    const contactWaBtn = document.getElementById("contact-whatsapp-btn");
+    if (waDigits && contactWaRow && contactWaLink) {
+      contactWaRow.hidden = false;
+      contactWaLink.href = waHref;
+      contactWaLink.textContent = formatPhoneTR(waDigits);
+      if (contactWaCta && contactWaBtn) {
+        contactWaCta.hidden = false;
+        contactWaBtn.href = waHref;
+      }
+    }
+
+    const contactIg = document.getElementById("contact-instagram-link");
+    if (contactIg && config.instagramUrl) {
+      contactIg.href = config.instagramUrl;
+      if (config.instagramHandle) contactIg.textContent = config.instagramHandle;
+    }
+
+    const contactShopier = document.getElementById("contact-shopier-link");
+    if (contactShopier && config.shopierStoreUrl) {
+      contactShopier.href = config.shopierStoreUrl;
     }
   }
 
@@ -320,10 +466,19 @@
      Products Rendering & Filtering
      -------------------------------------------------------------------------- */
   function getFilteredProducts(filter) {
-    if (filter === "all") return products;
-    return products.filter(
-      (p) => p.category === filter || p.stoneFilter === filter
-    );
+    let list =
+      filter === "all"
+        ? products
+        : products.filter((p) => p.category === filter || p.stoneFilter === filter);
+    if (searchQuery) {
+      const q = searchQuery.toLocaleLowerCase("tr-TR");
+      list = list.filter((p) =>
+        `${p.name || ""} ${p.subtitle || ""} ${p.metal || ""} ${p.stoneColor || ""} ${p.description || ""}`
+          .toLocaleLowerCase("tr-TR")
+          .includes(q)
+      );
+    }
+    return list;
   }
 
   function renderProducts(filter) {
@@ -409,6 +564,13 @@
   }
 
   function initFilters() {
+    const searchInput = document.getElementById("product-search-input");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.trim();
+        renderProducts(activeFilter);
+      });
+    }
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         filterButtons.forEach((b) => {
@@ -768,6 +930,25 @@
   function renderCart() {
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
     if (cartBadge) cartBadge.textContent = String(totalCount);
+
+    const promoBar = document.getElementById("cart-promo-bar");
+    if (promoBar) {
+      if (totalCount === 0) {
+        promoBar.hidden = true;
+      } else if (totalCount === 1) {
+        promoBar.hidden = false;
+        promoBar.innerHTML = `
+          <div>✦ <strong>2+ kolye</strong> seçiminde tüm ürünler ayrı LED ışıklı kadife kutu ve kişisel hediye not kartıyla hazır gönderilir!</div>
+          <div class="cart-promo-track"><div class="cart-promo-fill" style="width:50%"></div></div>
+        `;
+      } else {
+        promoBar.hidden = false;
+        promoBar.innerHTML = `
+          <div>✦ Harika! <strong>${totalCount} kolye</strong> seçtiniz — her biri ayrı LED ışıklı kadife kutu + not kartıyla paketlenecek.</div>
+          <div class="cart-promo-track"><div class="cart-promo-fill" style="width:100%"></div></div>
+        `;
+      }
+    }
 
     if (!cartItemsContainer || !cartFooter) return;
 

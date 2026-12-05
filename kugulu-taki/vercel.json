@@ -45,6 +45,10 @@
       "destination": "/kugulu-kolye-secim-rehberi.html"
     },
     {
+      "source": "/siparis-takip",
+      "destination": "/siparis-takip.html"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     }

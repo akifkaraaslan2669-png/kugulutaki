@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     { loc: `${SITE}/kugu-kolyesinin-anlami`, priority: "0.85", changefreq: "monthly" },
     { loc: `${SITE}/kugulu-kolye-hediye-rehberi`, priority: "0.85", changefreq: "monthly" },
     { loc: `${SITE}/kugulu-kolye-secim-rehberi`, priority: "0.85", changefreq: "monthly" },
+    { loc: `${SITE}/siparis-takip`, priority: "0.75", changefreq: "monthly" },
     { loc: `${SITE}/hakkimizda`, priority: "0.6", changefreq: "monthly" },
     { loc: `${SITE}/iletisim`, priority: "0.6", changefreq: "monthly" },
     { loc: `${SITE}/kargo-ve-iade`, priority: "0.6", changefreq: "monthly" },

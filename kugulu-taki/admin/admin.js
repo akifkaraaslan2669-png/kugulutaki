@@ -708,7 +708,63 @@
       stForm.ga4MeasurementId.value = cmsState.settings.ga4MeasurementId || "";
     }
     runSeoHealthCheck();
+    loadAdminReviews();
   }
+
+  async function loadAdminReviews() {
+    const el = document.getElementById("admin-reviews-list");
+    if (!el) return;
+    try {
+      const res = await fetch("/api/reviews?all=1", { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = Array.isArray(data.reviews) ? data.reviews : [];
+      if (list.length === 0) {
+        el.innerHTML = `<p class="seo-panel-note">Henüz müşteri yorumu gönderilmedi. Müşteriler siteden yorum bıraktığında burada onayınıza düşer.</p>`;
+        return;
+      }
+      el.innerHTML = list
+        .map(
+          (r) => `
+          <div class="cms-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
+            <div>
+              <strong>${esc(r.name)}</strong> • <span style="color:#d8b979">${"★".repeat(Number(r.rating) || 5)}</span> • <small style="color:#a69f96">${esc(r.productName || "")} (${esc(r.date || "")})</small>
+              <p style="margin:6px 0 0;color:#e5e0d8;font-size:0.9rem;">${esc(r.comment)}</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="status-pill ${r.approved ? "connected" : ""}" style="font-size:0.78rem;">${r.approved ? "Yayında" : "Onay Bekliyor"}</span>
+              ${
+                r.approved
+                  ? `<button type="button" class="btn-ghost-admin" data-rev-action="hide" data-rev-id="${esc(r.id)}">Gizle</button>`
+                  : `<button type="button" class="btn-gold-admin" data-rev-action="approve" data-rev-id="${esc(r.id)}">Onayla</button>`
+              }
+              <button type="button" class="btn-ghost-admin" data-rev-action="delete" data-rev-id="${esc(r.id)}">Sil</button>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      el.querySelectorAll("[data-rev-action]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const action = btn.getAttribute("data-rev-action");
+          const id = btn.getAttribute("data-rev-id");
+          const r2 = await fetch("/api/reviews", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action, id })
+          });
+          if (r2.ok) {
+            showToast(action === "approve" ? "Yorum yayınlandı!" : action === "hide" ? "Yorum gizlendi." : "Yorum silindi.");
+            loadAdminReviews();
+          }
+        })
+      );
+    } catch {}
+  }
+
+  const refreshReviewsBtn = document.getElementById("refresh-reviews-btn");
+  if (refreshReviewsBtn) refreshReviewsBtn.addEventListener("click", loadAdminReviews);
 
   async function runSeoHealthCheck() {
     const sumEl = document.getElementById("seo-audit-summary");
