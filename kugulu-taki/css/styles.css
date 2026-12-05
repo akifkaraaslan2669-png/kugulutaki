@@ -348,8 +348,13 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 20px;
-  flex: 1;
+  margin-top: 16px;
+  padding-bottom: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .mobile-nav-links a {
