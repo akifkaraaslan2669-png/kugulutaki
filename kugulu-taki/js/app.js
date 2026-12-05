@@ -128,14 +128,14 @@
         if (desktopHeroImg && hp.heroDesktopImage) {
           desktopHeroImg.src =
             hp.heroDesktopImage === "/public/images/hero-swan-editorial.jpg"
-              ? "/public/images/hero-swan-editorial.jpg?v=2"
+              ? "/public/images/hero-swan-editorial.jpg?v=4"
               : hp.heroDesktopImage;
         }
         const mobileHeroSource = document.querySelector(".hero-cinematic .hero-bg-media source");
         if (mobileHeroSource && hp.heroMobileImage) {
           mobileHeroSource.srcset =
             hp.heroMobileImage === "/public/images/hero-swan-mobile.jpg"
-              ? "/public/images/hero-swan-mobile.jpg?v=2"
+              ? "/public/images/hero-swan-mobile.jpg?v=4"
               : hp.heroMobileImage;
         }
       }
@@ -166,6 +166,34 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+
+    // Uygulama (PWA standalone) modunda açıldığında özel lüks karşılama ekranı
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    if (isStandalone && !sessionStorage.getItem("kugulu_pwa_welcomed")) {
+      sessionStorage.setItem("kugulu_pwa_welcomed", "1");
+      const splash = document.createElement("div");
+      splash.className = "pwa-splash";
+      splash.setAttribute("role", "dialog");
+      splash.setAttribute("aria-label", "Kuğulu Takı'ya Hoş Geldiniz");
+      splash.innerHTML = `
+        <img src="/public/images/pwa-icon-192.png?v=9" alt="Kuğulu Takı" class="pwa-splash-logo" width="108" height="108" />
+        <span class="pwa-splash-kicker">FINE SWAN JEWELRY</span>
+        <h2 class="pwa-splash-title">Kuğulu Takı'ya<br />Hoş Geldiniz</h2>
+        <p class="pwa-splash-sub">Zarafetin en ışıltılı hali — özel tasarım kuğulu kolyelerle tanışın.</p>
+        <div class="pwa-splash-bar"><span></span></div>
+      `;
+      document.body.appendChild(splash);
+      const dismiss = () => {
+        if (splash.classList.contains("closing")) return;
+        splash.classList.add("closing");
+        setTimeout(() => splash.remove(), 560);
+      };
+      splash.addEventListener("click", dismiss);
+      setTimeout(dismiss, 2200);
+    }
+
     let deferredPrompt = null;
     const installBtn = document.getElementById("pwa-install-btn");
     window.addEventListener("beforeinstallprompt", (e) => {
