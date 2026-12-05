@@ -31,9 +31,31 @@ export default async function handler(req, res) {
   const inStock = product.inStock !== false && (product.stock ?? 1) > 0;
   const discount = product.oldPrice > product.price ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
 
+  const productCategories = [];
+  if (product.category === "gold") {
+    productCategories.push({ name: "Gold Kuğu Kolyeler", href: "/kategori/gold-kugu-kolyeler" });
+  } else {
+    productCategories.push({ name: "Gümüş Kuğu Kolyeler", href: "/kategori/gumus-kugu-kolyeler" });
+  }
+  if (product.stoneFilter === "pembe") {
+    productCategories.push({ name: "Pembe Taşlı Kuğu Kolyeler", href: "/kategori/pembe-tasli-kugu-kolyeler" });
+  }
+  if ((product.name || "").toLowerCase().includes("markiz") || (product.subtitle || "").toLowerCase().includes("markiz")) {
+    productCategories.push({ name: "Markiz Taşlı Kuğu Kolyeler", href: "/kategori/markiz-tasli-kugu-kolyeler" });
+  }
+  const primaryCat = productCategories[0] || { name: "Kuğulu Kolye", href: "/kugulu-kolye" };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE}/#organization`,
+        name: "Kuğulu Takı",
+        url: `${SITE}/`,
+        logo: { "@type": "ImageObject", url: `${SITE}/public/images/logo.jpg?v=3` },
+        sameAs: ["https://www.instagram.com/kugulutaki/", "https://www.shopier.com/kugulutaki"]
+      },
       {
         "@type": "Product",
         name: product.name,
@@ -41,7 +63,8 @@ export default async function handler(req, res) {
         description: product.description || seoDesc,
         image: (product.images || [mainImg]).map((img) => (img.startsWith("http") ? img : `${SITE}${img}`)),
         brand: { "@type": "Brand", name: "Kuğulu Takı" },
-        category: "Kuğulu Kolye",
+        category: primaryCat.name,
+        material: product.metal || "Kaplama & Zirkon Taş",
         offers: {
           "@type": "Offer",
           url: canonical,
@@ -74,11 +97,19 @@ export default async function handler(req, res) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: `${SITE}/` },
           { "@type": "ListItem", position: 2, name: "Kuğulu Kolye", item: `${SITE}/kugulu-kolye` },
-          { "@type": "ListItem", position: 3, name: product.name, item: canonical }
+          { "@type": "ListItem", position: 3, name: primaryCat.name, item: `${SITE}${primaryCat.href}` },
+          { "@type": "ListItem", position: 4, name: product.name, item: canonical }
         ]
       }
     ]
   };
+
+  const highlightsHtml = (Array.isArray(product.highlights) ? product.highlights : [])
+    .map((h) => `<li>${esc(h)}</li>`)
+    .join("");
+  const catPillsHtml = productCategories
+    .map((c) => `<a href="${esc(c.href)}" style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,169,110,0.45);font-size:0.82rem;color:#8a6c2f;text-decoration:none;margin:0 6px 6px 0;">${esc(c.name)}</a>`)
+    .join("");
 
   const thumbsHtml = (product.images || [mainImg])
     .map((img, i) => {
@@ -178,7 +209,7 @@ export default async function handler(req, res) {
     <section class="pdp-section">
       <div class="container">
         <nav class="breadcrumb-nav pdp-breadcrumb" aria-label="Sayfa Yolu">
-          <a href="/">Ana Sayfa</a><span>/</span><a href="/kugulu-kolye">Kuğulu Kolye</a><span>/</span><span aria-current="page">${esc(product.name)}</span>
+          <a href="/">Ana Sayfa</a><span>/</span><a href="/kugulu-kolye">Kuğulu Kolye</a><span>/</span><a href="${esc(primaryCat.href)}">${esc(primaryCat.name)}</a><span>/</span><span aria-current="page">${esc(product.name)}</span>
         </nav>
 
         <div class="pdp-grid">
@@ -205,12 +236,19 @@ export default async function handler(req, res) {
             </div>
 
             <p class="modal-description">${esc(product.description || "")}</p>
+            ${highlightsHtml ? `<ul style="margin:0 0 16px 18px;font-size:0.9rem;color:#4a4640;line-height:1.65;">${highlightsHtml}</ul>` : ""}
 
             <div class="pdp-specs">
               <div><strong>Kaplama</strong>${esc(product.metal || "-")}</div>
               <div><strong>Taş Detayı</strong>${esc(product.stoneColor || "-")}</div>
               <div><strong>Stok Durumu</strong>${inStock ? `Stokta (${product.stock ?? 10} adet)` : "Tükendi"}</div>
               <div><strong>Stok Kodu</strong>${esc(product.sku || product.id)}</div>
+            </div>
+
+            <div style="margin:12px 0 16px;">
+              ${catPillsHtml}
+              <a href="/kugu-kolyesinin-anlami" style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.12);font-size:0.82rem;color:#4a4640;text-decoration:none;margin:0 6px 6px 0;">Kuğu Kolyesinin Anlamı →</a>
+              <a href="/kugulu-kolye-secim-rehberi" style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.12);font-size:0.82rem;color:#4a4640;text-decoration:none;margin:0 6px 6px 0;">Bakım &amp; Seçim Rehberi →</a>
             </div>
 
             <div class="modal-note-box">

@@ -29,8 +29,20 @@
       "destination": "/api/product-page?slug=:slug"
     },
     {
+      "source": "/kategori/:slug",
+      "destination": "/api/category-page?slug=:slug"
+    },
+    {
       "source": "/kugu-kolyesinin-anlami",
       "destination": "/kugu-kolyesinin-anlami.html"
+    },
+    {
+      "source": "/kugulu-kolye-hediye-rehberi",
+      "destination": "/kugulu-kolye-hediye-rehberi.html"
+    },
+    {
+      "source": "/kugulu-kolye-secim-rehberi",
+      "destination": "/kugulu-kolye-secim-rehberi.html"
     },
     {
       "source": "/sitemap.xml",

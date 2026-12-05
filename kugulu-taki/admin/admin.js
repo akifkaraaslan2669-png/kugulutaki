@@ -707,7 +707,89 @@
       stForm.whatsappNumber.value = cmsState.settings.whatsappNumber || "";
       stForm.ga4MeasurementId.value = cmsState.settings.ga4MeasurementId || "";
     }
+    runSeoHealthCheck();
   }
+
+  async function runSeoHealthCheck() {
+    const sumEl = document.getElementById("seo-audit-summary");
+    const listEl = document.getElementById("seo-audit-list");
+    if (!sumEl || !listEl || !cmsState) return;
+
+    const checks = [];
+    const products = cmsState.products || [];
+    const seo = cmsState.seo || {};
+
+    if (!seo.homeTitle || seo.homeTitle.length > 65) {
+      checks.push({ ok: false, label: "Ana sayfa SEO başlığı eksik veya 65 karakterden uzun", detail: `${(seo.homeTitle || "").length} kar.` });
+    } else {
+      checks.push({ ok: true, label: "Ana sayfa SEO başlığı ideal uzunlukta", detail: `${seo.homeTitle.length} kar.` });
+    }
+
+    if (!seo.homeDescription || seo.homeDescription.length > 165) {
+      checks.push({ ok: false, label: "Ana sayfa meta açıklaması eksik veya 165 karakterden uzun", detail: `${(seo.homeDescription || "").length} kar.` });
+    } else {
+      checks.push({ ok: true, label: "Ana sayfa meta açıklaması ideal", detail: `${seo.homeDescription.length} kar.` });
+    }
+
+    const slugSet = new Set();
+    const titleSet = new Set();
+    let productIssues = 0;
+    for (const p of products.filter((x) => x.published !== false)) {
+      if (!p.slug) {
+        checks.push({ ok: false, label: `${p.name}: URL slug eksik`, detail: "Ürün Yönetimi" });
+        productIssues++;
+      } else if (slugSet.has(p.slug)) {
+        checks.push({ ok: false, label: `Kopya ürün URL slug tespit edildi: /urun/${p.slug}`, detail: "Hata" });
+        productIssues++;
+      } else {
+        slugSet.add(p.slug);
+      }
+
+      const t = (p.seoTitle || p.name || "").trim();
+      if (titleSet.has(t)) {
+        checks.push({ ok: false, label: `Kopya ürün SEO başlığı: ${t}`, detail: "Benzersiz yapın" });
+        productIssues++;
+      } else {
+        titleSet.add(t);
+      }
+
+      if (!p.images || p.images.length === 0) {
+        checks.push({ ok: false, label: `${p.name}: Ürün fotoğrafı eksik`, detail: "Görsel ekleyin" });
+        productIssues++;
+      }
+      if (!p.shopierUrl) {
+        checks.push({ ok: false, label: `${p.name}: Shopier satın alma bağlantısı eksik`, detail: "Link ekleyin" });
+        productIssues++;
+      }
+    }
+
+    if (productIssues === 0) {
+      checks.push({ ok: true, label: `Tüm yayındaki ürünler (${slugSet.size} adet) benzersiz URL, başlık, görsel ve Shopier linkine sahip`, detail: "Kusursuz" });
+    }
+
+    try {
+      const [smRes, rbRes] = await Promise.all([fetch("/sitemap.xml"), fetch("/robots.txt")]);
+      checks.push({ ok: smRes.ok, label: "Dinamik /sitemap.xml erişimi", detail: smRes.ok ? "200 OK" : `Hata ${smRes.status}` });
+      checks.push({ ok: rbRes.ok, label: "/robots.txt erişimi", detail: rbRes.ok ? "200 OK" : `Hata ${rbRes.status}` });
+    } catch {
+      checks.push({ ok: false, label: "sitemap.xml / robots.txt kontrol edilemedi", detail: "Bağlantı hatası" });
+    }
+
+    const errors = checks.filter((c) => !c.ok).length;
+    sumEl.textContent =
+      errors === 0
+        ? `Tüm teknik SEO kontrolleri başarılı (${checks.length}/${checks.length} sağlıklı).`
+        : `${errors} adet SEO uyarısı tespit edildi — aşağıdan inceleyip düzeltebilirsiniz.`;
+
+    listEl.innerHTML = checks
+      .map(
+        (c) => `<li><span>${c.ok ? "🟢" : "🔴"} ${esc(c.label)}</span><strong style="color:${c.ok ? "#4ade80" : "#f87171"}">${esc(c.detail)}</strong></li>`
+      )
+      .join("");
+  }
+
+  const runSeoAuditBtn = document.getElementById("run-seo-audit-btn");
+  if (runSeoAuditBtn) runSeoAuditBtn.addEventListener("click", runSeoHealthCheck);
 
   document.getElementById("seo-form").addEventListener("submit", async (e) => {
     e.preventDefault();

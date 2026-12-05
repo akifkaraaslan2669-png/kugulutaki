@@ -336,11 +336,14 @@
         const secondaryImg = product.images[1] || product.images[0];
         const primaryAlt = (product.imageAlts && product.imageAlts[0]) || product.name;
         const secondaryAlt = (product.imageAlts && product.imageAlts[1]) || `${product.name} LED ışıklı kutu`;
+        const productUrl = product.slug ? `/urun/${product.slug}` : (product.url || "/kugulu-kolye");
         return `
           <article class="product-card" data-id="${product.id}">
-            <div class="product-media" data-open-modal="${product.id}">
-              <img src="${primaryImg}" alt="${primaryAlt}" class="img-primary" loading="lazy" decoding="async" />
-              <img src="${secondaryImg}" alt="${secondaryAlt}" class="img-secondary" loading="lazy" decoding="async" />
+            <div class="product-media">
+              <a href="${productUrl}" aria-label="${product.name} ürün sayfasına git" style="display:block;width:100%;height:100%;">
+                <img src="${primaryImg}" alt="${primaryAlt}" class="img-primary" width="600" height="600" loading="lazy" decoding="async" />
+                <img src="${secondaryImg}" alt="${secondaryAlt}" class="img-secondary" width="600" height="600" loading="lazy" decoding="async" />
+              </a>
               <div class="card-badges">
                 <span class="badge-discount">%${product.discountPercent} İndirim</span>
                 <span class="badge-box">LED Kutu Dahil</span>
@@ -356,11 +359,11 @@
                   <span class="swatch-dot" style="background:${product.swatchHex}"></span>
                   <span>${product.metal}</span>
                 </span>
-                <span class="product-stock-pill">Stokta</span>
+                <span class="product-stock-pill">${product.inStock === false ? "Tükendi" : "Stokta"}</span>
               </div>
 
               <h3 class="product-title">
-                <a href="${product.url}">${product.name}</a>
+                <a href="${productUrl}">${product.name}</a>
               </h3>
               <p class="product-subtitle">${product.subtitle}</p>
 
