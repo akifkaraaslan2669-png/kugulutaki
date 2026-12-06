@@ -893,3 +893,5 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .admin-sidebar.open { transform: translateX(0); }
   .form-row-2, .form-row-3, .form-row-4 { grid-template-columns: 1fr; }
 }
+
+.admin-logo, .login-logo { border-radius: 0 !important; border: none !important; box-shadow: none !important; mix-blend-mode: lighten; object-fit: contain !important; }

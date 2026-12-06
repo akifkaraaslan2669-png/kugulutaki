@@ -158,18 +158,21 @@ button {
 .brand-avatar {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 4px 12px rgba(201, 164, 92, 0.24);
+  border-radius: 0;
+  object-fit: contain;
+  border: none;
+  box-shadow: none;
+  mix-blend-mode: lighten;
 }
 
 .brand-avatar-sm {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--gold);
+  border-radius: 0;
+  object-fit: contain;
+  border: none;
+  box-shadow: none;
+  mix-blend-mode: lighten;
 }
 
 .brand-text-wrap {
@@ -2184,16 +2187,16 @@ button {
 .overlay-brand-logo {
   width: 58px;
   height: 58px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid rgba(216, 185, 121, 0.55);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
-  transition: transform var(--transition), border-color var(--transition);
+  border-radius: 0;
+  object-fit: contain;
+  border: none;
+  box-shadow: none;
+  mix-blend-mode: lighten;
+  transition: transform var(--transition);
 }
 
 .overlay-brand:hover .overlay-brand-logo {
-  transform: scale(1.04);
-  border-color: #e6c98a;
+  transform: scale(1.06);
 }
 
 .overlay-cart-badge {
@@ -3462,12 +3465,13 @@ button {
   pointer-events: none;
 }
 .pwa-splash-logo {
-  width: 108px;
-  height: 108px;
-  border-radius: 50%;
-  border: 2px solid rgba(216, 185, 121, 0.72);
-  box-shadow: 0 0 38px rgba(216, 185, 121, 0.28);
-  object-fit: cover;
+  width: 112px;
+  height: 112px;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  mix-blend-mode: lighten;
+  object-fit: contain;
   margin-bottom: 22px;
   animation: pwaLogoRise 0.7s ease both;
 }
