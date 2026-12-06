@@ -19,16 +19,16 @@ export const SEO_CATEGORIES = {
   },
   "gumus-kugu-kolyeler": {
     slug: "gumus-kugu-kolyeler",
-    name: "Gümüş Kuğu Kolyeler",
-    h1: "Gümüş Kuğu Kolye Modelleri",
-    seoTitle: "Gümüş Kuğu Kolye Modelleri ve Fiyatları | Kuğulu Takı",
+    name: "Gümüş Renk Kuğu Kolyeler",
+    h1: "Gümüş Renk Kuğu Kolye Modelleri",
+    seoTitle: "Gümüş Renk Kuğu Kolye Modelleri ve Fiyatları | Kuğulu Takı",
     seoDescription:
-      "Gümüş renk kaplama taşlı gümüş kuğulu kolye modelleri: pembe markiz, kristal beyaz ve pembe damla kuğu kolyeler LED ışıklı kutu dahil 449 TL.",
-    lead: "Parlak gümüş renk kaplama zincir ve zirkon taş detaylarıyla zamansız bir duruş sunan gümüş kuğulu kolye koleksiyonunu keşfedin.",
+      "Parlak gümüş renk kaplama taşlı kuğulu kolye modelleri: pembe markiz, kristal beyaz, siyah-beyaz çift kuğu ve pembe damla kolyeler LED kutu dahil 449 TL.",
+    lead: "Parlak gümüş renk kaplama zincir ve zirkon taş detaylarıyla zamansız bir duruş sunan gümüş renk kuğulu kolye koleksiyonunu keşfedin.",
     ogImage: "/public/images/silver-white-studio.jpg",
-    introHeading: "Gümüş Renk Kuğulu Kolye Tasarımları",
+    introHeading: "Gümüş Renk Kaplama Kuğulu Kolye Tasarımları",
     introHtml:
-      "<p><strong>Gümüş kuğulu kolye</strong> modellerimiz, parlak gümüş tonlu kaplama ve 45 cm zarif zincir yapısıyla boyunda hafif ve dengeli bir duruş sergiler. Pembe markiz, saf kristal beyaz ve pembe damla kesim taş seçenekleriyle farklı tarzlara hitap eder.</p><p>Günlük kullanımda sade bir şıklık, doğum günü ve yıldönümü gibi özel günlerde ise LED ışıklı kadife kutusuyla unutulmaz bir hediye alternatifi sunar.</p>",
+      "<p><strong>Gümüş renk kuğulu kolye</strong> modellerimiz, parlak <strong>gümüş renk kaplama</strong> (gerçek 925 ayar gümüş değildir) ve 45 cm zarif zincir yapısıyla boyunda hafif ve dengeli bir duruş sergiler. Pembe markiz, saf kristal beyaz, siyah-beyaz çift kuğu ve pembe damla kesim taş seçenekleriyle farklı tarzlara hitap eder.</p><p>Günlük kullanımda sade bir şıklık, doğum günü ve yıldönümü gibi özel günlerde ise LED ışıklı kadife kutusuyla unutulmaz bir hediye alternatifi sunar.</p>",
     filter: (p) => p.category === "gumus"
   },
   "pembe-tasli-kugu-kolyeler": {
