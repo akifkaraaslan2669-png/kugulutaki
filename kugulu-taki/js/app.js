@@ -242,7 +242,7 @@
       splash.setAttribute("role", "dialog");
       splash.setAttribute("aria-label", "Kuğulu Takı'ya Hoş Geldiniz");
       splash.innerHTML = `
-        <img src="/public/images/pwa-icon-192.png?v=9" alt="Kuğulu Takı" class="pwa-splash-logo" width="108" height="108" />
+        <img src="/public/images/logo.png?v=5" alt="Kuğulu Takı" class="pwa-splash-logo" width="108" height="108" />
         <span class="pwa-splash-kicker">FINE SWAN JEWELRY</span>
         <h2 class="pwa-splash-title">Kuğulu Takı'ya<br />Hoş Geldiniz</h2>
         <p class="pwa-splash-sub">Zarafetin en ışıltılı hali — özel tasarım kuğulu kolyelerle tanışın.</p>
