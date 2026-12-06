@@ -3538,7 +3538,7 @@ button {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: inherit;
+  color: #faf6f0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
