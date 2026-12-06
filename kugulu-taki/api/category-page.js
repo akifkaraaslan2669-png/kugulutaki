@@ -155,13 +155,15 @@ export default async function handler(req, res) {
       const alt1 = (p.imageAlts && p.imageAlts[0]) || p.name;
       const alt2 = (p.imageAlts && p.imageAlts[1]) || `${p.name} LED ışıklı kutu`;
       const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+      const outOfStock = p.inStock === false || (typeof p.stock === "number" && p.stock <= 0);
       return `
-        <article class="product-card" data-id="${esc(p.id)}">
+        <article class="product-card ${outOfStock ? "is-out-of-stock" : ""}" data-id="${esc(p.id)}">
           <div class="product-media">
             <a href="/urun/${esc(p.slug)}" aria-label="${esc(p.name)} ürün sayfasına git" style="display:block;width:100%;height:100%;">
               <img src="${esc(img1)}" alt="${esc(alt1)}" class="img-primary" width="600" height="600" loading="eager" decoding="async" />
               <img src="${esc(img2)}" alt="${esc(alt2)}" class="img-secondary" width="600" height="600" loading="lazy" decoding="async" />
             </a>
+            ${outOfStock ? `<div class="out-of-stock-ribbon">STOKTA YOK</div>` : ""}
             <div class="card-badges">
               ${disc > 0 ? `<span class="badge-discount">%${disc} İndirim</span>` : ""}
               <span class="badge-box">LED Kutu Dahil</span>
@@ -173,7 +175,7 @@ export default async function handler(req, res) {
                 <span class="swatch-dot" style="background:${esc(p.swatchHex || "#C9A45C")}"></span>
                 <span>${esc(p.metal || "Kuğulu Takı")}</span>
               </span>
-              <span class="product-stock-pill">${p.inStock === false ? "Tükendi" : "Stokta"}</span>
+              <span class="product-stock-pill ${outOfStock ? "out-of-stock" : ""}">${outOfStock ? "Stokta Yok" : "Stokta"}</span>
             </div>
             <h2 class="product-title"><a href="/urun/${esc(p.slug)}">${esc(p.name)}</a></h2>
             <p class="product-subtitle">${esc(p.subtitle || "")}</p>

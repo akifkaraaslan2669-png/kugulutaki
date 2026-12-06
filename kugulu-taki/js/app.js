@@ -591,13 +591,15 @@
         const primaryAlt = (product.imageAlts && product.imageAlts[0]) || product.name;
         const secondaryAlt = (product.imageAlts && product.imageAlts[1]) || `${product.name} LED ışıklı kutu`;
         const productUrl = product.slug ? `/urun/${product.slug}` : (product.url || "/kugulu-kolye");
+        const outOfStock = product.inStock === false || (typeof product.stock === "number" && product.stock <= 0);
         return `
-          <article class="product-card" data-id="${product.id}">
+          <article class="product-card ${outOfStock ? "is-out-of-stock" : ""}" data-id="${product.id}">
             <div class="product-media">
               <a href="${productUrl}" aria-label="${product.name} ürün sayfasına git" style="display:block;width:100%;height:100%;">
                 <img src="${primaryImg}" alt="${primaryAlt}" class="img-primary" width="600" height="600" loading="lazy" decoding="async" />
                 <img src="${secondaryImg}" alt="${secondaryAlt}" class="img-secondary" width="600" height="600" loading="lazy" decoding="async" />
               </a>
+              ${outOfStock ? `<div class="out-of-stock-ribbon">STOKTA YOK</div>` : ""}
               <div class="card-badges">
                 <span class="badge-discount">%${product.discountPercent} İndirim</span>
                 <span class="badge-box">LED Kutu Dahil</span>
@@ -613,7 +615,7 @@
                   <span class="swatch-dot" style="background:${product.swatchHex}"></span>
                   <span>${product.metal}</span>
                 </span>
-                <span class="product-stock-pill">${product.inStock === false ? "Tükendi" : "Stokta"}</span>
+                <span class="product-stock-pill ${outOfStock ? "out-of-stock" : ""}">${outOfStock ? "Stokta Yok" : "Stokta"}</span>
               </div>
 
               <h3 class="product-title">
@@ -627,10 +629,12 @@
               </div>
 
               <div class="product-actions">
-                <a href="${product.shopierUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-buy">
-                  Shopier ile Hemen Al
-                </a>
-                <button type="button" class="btn-card-cart" data-add-cart="${product.id}" aria-label="${product.name} sepete ekle" title="Sepete Ekle">
+                ${
+                  outOfStock
+                    ? `<span class="btn-card-buy is-disabled">Stokta Yok</span>`
+                    : `<a href="${product.shopierUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-buy">Shopier ile Hemen Al</a>`
+                }
+                <button type="button" class="btn-card-cart" data-add-cart="${product.id}" aria-label="${product.name} sepete ekle" title="Sepete Ekle" ${outOfStock ? "disabled" : ""}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                     <line x1="3" y1="6" x2="21" y2="6"></line>

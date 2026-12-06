@@ -3891,3 +3891,44 @@ button {
     padding: 54px 0;
   }
 }
+
+
+/* ==========================================================================
+   Out of Stock Ribbon Across Product Photo
+   ========================================================================== */
+.product-card.is-out-of-stock .product-media img,
+.pdp-main-photo.is-out-of-stock img {
+  opacity: 0.72;
+  filter: grayscale(22%);
+}
+.out-of-stock-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  background: rgba(10, 10, 13, 0.9);
+  color: #f8f5ef;
+  text-align: center;
+  padding: 10px 8px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-top: 1px solid rgba(216, 185, 121, 0.45);
+  border-bottom: 1px solid rgba(216, 185, 121, 0.45);
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.product-stock-pill.out-of-stock {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+.btn-card-buy.is-disabled {
+  background: #2b2930;
+  color: #a8a29e;
+  pointer-events: none;
+  cursor: not-allowed;
+}

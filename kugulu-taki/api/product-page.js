@@ -237,8 +237,9 @@ export default async function handler(req, res) {
 
         <div class="pdp-grid">
           <div>
-            <div class="pdp-main-photo">
+            <div class="pdp-main-photo ${inStock ? "" : "is-out-of-stock"}">
               <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" width="800" height="800" fetchpriority="high" />
+              ${inStock ? "" : `<div class="out-of-stock-ribbon">STOKTA YOK</div>`}
               ${discount > 0 ? `<span class="modal-discount-badge">%${discount} İndirim</span>` : ""}
             </div>
             <div class="pdp-thumbs">${thumbsHtml}</div>
