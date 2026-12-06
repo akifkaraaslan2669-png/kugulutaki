@@ -8,6 +8,7 @@
   let cart = loadCart();
   let activeFilter = "all";
   let searchQuery = "";
+  let activeSort = "featured";
   let currentModalProduct = null;
 
   // DOM Elements
@@ -88,6 +89,7 @@
     initScrollEffects();
     initStandalonePdp();
     initReviewsModal();
+    initHeaderSearch();
     initPwaSupport();
     renderCart();
     checkPaymentReturnStatus();
@@ -128,7 +130,7 @@
         if (desktopHeroImg && hp.heroDesktopImage) {
           desktopHeroImg.src =
             hp.heroDesktopImage === "/public/images/hero-swan-editorial.jpg"
-              ? "/public/images/hero-swan-editorial.jpg?v=4"
+              ? "/public/images/hero-swan-editorial.jpg?v=5"
               : hp.heroDesktopImage;
         }
         const mobileHeroSource = document.querySelector(".hero-cinematic .hero-bg-media source");
@@ -160,6 +162,68 @@
     } catch {
       // Yerel önizlemede statik dosyalarla sorunsuz devam eder
     }
+  }
+
+  function initHeaderSearch() {
+    const openBtn = document.getElementById("header-search-btn");
+    const overlay = document.getElementById("header-search-overlay");
+    const closeBtn = document.getElementById("header-search-close");
+    const input = document.getElementById("header-search-input");
+    const resultsEl = document.getElementById("header-search-results");
+    if (!openBtn || !overlay || !input || !resultsEl) return;
+
+    function renderOverlayResults(q) {
+      const term = (q || "").trim().toLocaleLowerCase("tr-TR");
+      const matched = term
+        ? products.filter((p) =>
+            `${p.name || ""} ${p.subtitle || ""} ${p.metal || ""} ${p.stoneColor || ""}`
+              .toLocaleLowerCase("tr-TR")
+              .includes(term)
+          )
+        : products.slice(0, 4);
+
+      if (matched.length === 0) {
+        resultsEl.innerHTML = `<p class="header-search-empty">"${term}" için ürün bulunamadı.</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matched
+        .slice(0, 4)
+        .map((p) => {
+          const href = p.slug ? `/urun/${p.slug}` : p.url || "/kugulu-kolye";
+          return `
+            <a href="${href}" class="header-search-card">
+              <img src="${p.images?.[0] || ""}" alt="${p.name}" width="72" height="72" />
+              <div>
+                <strong>${p.name}</strong>
+                <span>${formatPrice(p.price)}</span>
+              </div>
+            </a>`;
+        })
+        .join("");
+    }
+
+    function openSearch() {
+      overlay.classList.add("active");
+      overlay.setAttribute("aria-hidden", "false");
+      renderOverlayResults(input.value);
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function closeSearch() {
+      overlay.classList.remove("active");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+
+    openBtn.addEventListener("click", openSearch);
+    if (closeBtn) closeBtn.addEventListener("click", closeSearch);
+    input.addEventListener("input", () => renderOverlayResults(input.value));
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeSearch();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("active")) closeSearch();
+    });
   }
 
   function initPwaSupport() {
@@ -506,6 +570,13 @@
           .includes(q)
       );
     }
+    if (activeSort === "price-asc") {
+      list = [...list].sort((a, b) => (a.price || 0) - (b.price || 0));
+    } else if (activeSort === "price-desc") {
+      list = [...list].sort((a, b) => (b.price || 0) - (a.price || 0));
+    } else if (activeSort === "discount") {
+      list = [...list].sort((a, b) => (b.discountPercent || 0) - (a.discountPercent || 0));
+    }
     return list;
   }
 
@@ -596,6 +667,13 @@
     if (searchInput) {
       searchInput.addEventListener("input", () => {
         searchQuery = searchInput.value.trim();
+        renderProducts(activeFilter);
+      });
+    }
+    const sortSelect = document.getElementById("product-sort-select");
+    if (sortSelect) {
+      sortSelect.addEventListener("change", () => {
+        activeSort = sortSelect.value || "featured";
         renderProducts(activeFilter);
       });
     }
@@ -975,6 +1053,38 @@
           <div>✦ Harika! <strong>${totalCount} kolye</strong> seçtiniz — her biri ayrı LED ışıklı kadife kutu + not kartıyla paketlenecek.</div>
           <div class="cart-promo-track"><div class="cart-promo-fill" style="width:100%"></div></div>
         `;
+      }
+    }
+
+    const upsellWrap = document.getElementById("cart-upsell-wrap");
+    if (upsellWrap) {
+      const inCartIds = new Set(cart.map((c) => c.id));
+      const suggestions = products.filter((p) => !inCartIds.has(p.id)).slice(0, 2);
+      if (cart.length > 0 && suggestions.length > 0) {
+        upsellWrap.hidden = false;
+        upsellWrap.innerHTML = `
+          <div class="cart-upsell-title">Bunları da Beğenebilirsiniz</div>
+          <div class="cart-upsell-grid">
+            ${suggestions
+              .map(
+                (p) => `
+                <div class="cart-upsell-card">
+                  <img src="${p.images?.[0] || ""}" alt="${p.name}" width="48" height="48" />
+                  <div class="cart-upsell-info">
+                    <strong>${p.shortName || p.name}</strong>
+                    <span>${formatPrice(p.price)}</span>
+                  </div>
+                  <button type="button" class="cart-upsell-add" data-upsell-add="${p.id}">+ Ekle</button>
+                </div>`
+              )
+              .join("")}
+          </div>
+        `;
+        upsellWrap.querySelectorAll("[data-upsell-add]").forEach((btn) =>
+          btn.addEventListener("click", () => addToCart(btn.getAttribute("data-upsell-add")))
+        );
+      } else {
+        upsellWrap.hidden = true;
       }
     }
 
