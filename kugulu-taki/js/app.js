@@ -1171,7 +1171,12 @@
       }
     }
 
-    renderDedicatedCartPage();
+    cartItemsContainer.querySelectorAll("[data-qty-minus]").forEach((btn) => {
+      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-minus"), -1));
+    });
+    cartItemsContainer.querySelectorAll("[data-qty-plus]").forEach((btn) => {
+      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-plus"), 1));
+    });
   }
 
   function renderDedicatedCartPage() {
@@ -1323,14 +1328,6 @@
         window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       });
     }
-  }
-
-    cartItemsContainer.querySelectorAll("[data-qty-minus]").forEach((btn) => {
-      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-minus"), -1));
-    });
-    cartItemsContainer.querySelectorAll("[data-qty-plus]").forEach((btn) => {
-      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-plus"), 1));
-    });
   }
 
   function openCart() {
