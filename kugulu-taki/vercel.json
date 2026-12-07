@@ -49,6 +49,10 @@
       "destination": "/siparis-takip.html"
     },
     {
+      "source": "/sepet",
+      "destination": "/sepet.html"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     }

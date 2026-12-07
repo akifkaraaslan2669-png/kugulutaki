@@ -1092,6 +1092,7 @@
       }
     }
 
+    renderDedicatedCartPage();
     if (!cartItemsContainer || !cartFooter) return;
 
     if (cart.length === 0) {
@@ -1160,10 +1161,169 @@
       if (cart.length === 1) {
         const onlyProduct = products.find((p) => p.id === cart[0].id);
         cartCheckoutBtn.href = onlyProduct ? onlyProduct.shopierUrl : config.shopierStoreUrl;
+        cartCheckoutBtn.target = "_blank";
+        cartCheckoutBtn.textContent = "Shopier ile Güvenli Ödemeye Geç";
       } else {
-        cartCheckoutBtn.href = config.shopierStoreUrl || "https://www.shopier.com/kugulutaki";
+        // 2+ üründe özel /sepet sayfasına yönlendir (her ürünün Shopier sepet adımı + WhatsApp toplu sipariş)
+        cartCheckoutBtn.href = "/sepet";
+        cartCheckoutBtn.removeAttribute("target");
+        cartCheckoutBtn.textContent = `Sepete Git & ${totalCount} Ürünü Öde →`;
       }
     }
+
+    renderDedicatedCartPage();
+  }
+
+  function renderDedicatedCartPage() {
+    const root = document.getElementById("sepet-page-root");
+    if (!root) return;
+
+    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+    if (cart.length === 0) {
+      root.innerHTML = `
+        <div class="cart-page-card" style="max-width:560px;margin:0 auto;text-align:center;padding:42px 24px;">
+          <h2 style="font-family:var(--font-serif);font-size:2rem;margin:0 0 10px;">Sepetiniz Şu An Boş</h2>
+          <p style="color:#57534e;margin:0 0 22px;">LED ışıklı siyah kadife kutu ve ücretsiz not kartı dahil kuğulu kolye koleksiyonumuzu inceleyin.</p>
+          <a href="/kugulu-kolye" class="btn btn-gold btn-lg">Koleksiyonu Keşfet →</a>
+        </div>
+      `;
+      return;
+    }
+
+    let totalPrice = 0;
+    let totalOldPrice = 0;
+    const isMulti = cart.length > 1;
+
+    const itemsHtml = cart
+      .map((entry, idx) => {
+        const p = products.find((item) => item.id === entry.id);
+        if (!p) return "";
+        totalPrice += p.price * entry.qty;
+        totalOldPrice += (p.oldPrice || p.price) * entry.qty;
+        const pUrl = p.slug ? `/urun/${p.slug}` : "/kugulu-kolye";
+        return `
+          <div class="cart-page-item">
+            <a href="${pUrl}"><img src="${p.images?.[0] || ""}" alt="${p.name}" width="88" height="88" /></a>
+            <div>
+              <div class="cart-page-item-head">
+                <a href="${pUrl}" class="cart-page-item-title">${p.name}</a>
+                <button type="button" class="cart-page-remove" data-page-remove="${p.id}">Kaldır ✕</button>
+              </div>
+              <div class="cart-item-meta">${p.metal || ""} • LED Kutu &amp; Not Kartı Dahil</div>
+              <div class="cart-item-controls" style="margin-top:8px;">
+                <div class="qty-control">
+                  <button type="button" data-page-minus="${p.id}" aria-label="Azalt">−</button>
+                  <span>${entry.qty}</span>
+                  <button type="button" data-page-plus="${p.id}" aria-label="Artır">+</button>
+                </div>
+                <span class="cart-item-price">${formatPrice(p.price * entry.qty)}</span>
+              </div>
+              ${
+                isMulti
+                  ? `<a href="${p.shopierUrl}" target="_blank" rel="noopener noreferrer" class="cart-page-step-btn" data-step-shopier="${idx + 1}">
+                      ${idx + 1}. Ürünü Shopier Sepetine Ekle (${entry.qty} adet) →
+                    </a>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const savings = Math.max(0, totalOldPrice - totalPrice);
+    const onlyProduct = cart.length === 1 ? products.find((p) => p.id === cart[0].id) : null;
+    const waDigits = normalizeWhatsappNumber(config.whatsappNumber);
+
+    const buildOrderSummaryText = () => {
+      const noteVal = (document.getElementById("sepet-gift-note")?.value || "").trim();
+      const lines = cart
+        .map((entry, i) => {
+          const p = products.find((x) => x.id === entry.id);
+          return p ? `${i + 1}) ${p.name} x${entry.qty} (${formatPrice(p.price * entry.qty)})` : "";
+        })
+        .filter(Boolean);
+      return `Merhaba Kuğulu Takı, sepetimdeki ürünler için sipariş vermek istiyorum:\n${lines.join("\n")}\nToplam: ${formatPrice(totalPrice)}${noteVal ? `\nHediye Notum: ${noteVal}` : ""}`;
+    };
+
+    root.innerHTML = `
+      <div class="cart-page-grid">
+        <div class="cart-page-card">
+          ${
+            isMulti
+              ? `<div class="cart-multi-notice">
+                  <strong>Çoklu Ürün Shopier Ödeme Rehberi:</strong> Shopier güvenlik gereği harici sitelerden otomatik toplu sepet aktarımına izin vermez. Aşağıdaki <strong>1., 2. ... butonlara</strong> sırayla tıklayıp ürünlerinizi tek tıkla Shopier sepetinize ekleyebilir ve tek kargoda ödeyebilirsiniz — ya da sağdan <strong>tek tıkla WhatsApp'tan toplu ödeme linki</strong> isteyebilirsiniz.
+                </div>`
+              : ""
+          }
+          ${itemsHtml}
+        </div>
+
+        <aside class="cart-page-card">
+          <h2 style="font-family:var(--font-serif);font-size:1.75rem;margin:0 0 14px;">Sipariş Özeti</h2>
+          <div class="cart-summary-row"><span>Ürün Adedi</span><strong>${totalCount} adet</strong></div>
+          <div class="cart-summary-row"><span>LED Işıklı Kutu &amp; Not Kartı</span><strong style="color:#15803d;">Ücretsiz</strong></div>
+          ${savings > 0 ? `<div class="cart-summary-row"><span>Lansman İndirimi</span><strong style="color:#b45309;">-${formatPrice(savings)}</strong></div>` : ""}
+          <div class="cart-summary-total"><span>Toplam</span><span>${formatPrice(totalPrice)}</span></div>
+
+          <label for="sepet-gift-note" style="display:block;font-size:0.84rem;font-weight:600;color:#1c1917;">💌 Hediye Notunuz (Ücretsiz)</label>
+          <textarea id="sepet-gift-note" class="cart-page-note" rows="2" maxlength="160" placeholder="Kutu kapağına eklenecek notunuzu yazın..."></textarea>
+
+          ${
+            onlyProduct
+              ? `<a href="${onlyProduct.shopierUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg btn-full" id="sepet-single-pay">Shopier ile Güvenli Ödemeye Geç →</a>`
+              : `<button type="button" class="btn btn-gold btn-lg btn-full" id="sepet-open-all-shopier">Seçili Ürünleri Shopier'da Aç →</button>`
+          }
+
+          ${
+            waDigits
+              ? `<button type="button" class="btn btn-outline-dark btn-full" id="sepet-wa-order" style="margin-top:10px;">💬 WhatsApp ile Toplu Sipariş / Tek Link İste</button>`
+              : `<a href="${config.instagramUrl || "https://www.instagram.com/kugulutaki/"}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-full" style="margin-top:10px;">Instagram'dan Hızlı Destek Al</a>`
+          }
+        </aside>
+      </div>
+    `;
+
+    root.querySelectorAll("[data-page-minus]").forEach((b) =>
+      b.addEventListener("click", () => updateQty(b.getAttribute("data-page-minus"), -1))
+    );
+    root.querySelectorAll("[data-page-plus]").forEach((b) =>
+      b.addEventListener("click", () => updateQty(b.getAttribute("data-page-plus"), 1))
+    );
+    root.querySelectorAll("[data-page-remove]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const id = b.getAttribute("data-page-remove");
+        cart = cart.filter((x) => x.id !== id);
+        saveCart();
+        renderCart();
+      })
+    );
+    root.querySelectorAll("[data-step-shopier]").forEach((a) =>
+      a.addEventListener("click", () => {
+        a.classList.add("done");
+        a.textContent = "✓ Shopier'da Açıldı — Sepete Ekleyin";
+      })
+    );
+
+    const openAllBtn = document.getElementById("sepet-open-all-shopier");
+    if (openAllBtn) {
+      openAllBtn.addEventListener("click", () => {
+        const firstLink = root.querySelector("[data-step-shopier]");
+        if (firstLink) {
+          firstLink.scrollIntoView({ behavior: "smooth", block: "center" });
+          showToast("Soldaki 1., 2. butonlara tıklayarak her ürünü tek tıkla Shopier sepetinize ekleyin!");
+        }
+      });
+    }
+
+    const waBtn = document.getElementById("sepet-wa-order");
+    if (waBtn && waDigits) {
+      waBtn.addEventListener("click", () => {
+        const msg = buildOrderSummaryText();
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      });
+    }
+  }
 
     cartItemsContainer.querySelectorAll("[data-qty-minus]").forEach((btn) => {
       btn.addEventListener("click", () => updateQty(btn.getAttribute("data-qty-minus"), -1));
