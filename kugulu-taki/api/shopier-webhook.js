@@ -21,31 +21,58 @@ async function saveSentSet(set) {
   await redisPipeline([["SET", SENT_KEY, JSON.stringify(arr)]]);
 }
 
+function hasCertificateOption(order) {
+  const haystack = JSON.stringify({
+    title: order.productTitle || "",
+    note: order.note || order.orderNote || order.buyerNote || "",
+    items: order.lineItems || []
+  }).toLocaleLowerCase("tr-TR");
+  return haystack.includes("sertifika");
+}
+
 function buildCertificateEmailHtml({ customerName, orderId }) {
   const formUrl = `https://www.kugulutaki.com/sertifika-olustur?siparis=${encodeURIComponent(orderId)}&ad=${encodeURIComponent(customerName)}`;
+  const logoUrl = "https://www.kugulutaki.com/public/images/logo.png?v=5";
   return `<!DOCTYPE html>
 <html lang="tr">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;padding:24px;background:#0c0c0f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f6efe2;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#141317;border:1px solid #c9a45c;border-radius:18px;overflow:hidden;">
+<body style="margin:0;padding:28px 16px;background-color:#f4f0e8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1f1d1a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background-color:#ffffff;border:1px solid #e2d5bd;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.06);">
     <tr>
-      <td style="padding:32px 28px;text-align:center;">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:#d8b979;font-weight:700;">KUĞULU TAKI • ÖMÜRLÜK SADAKAT</p>
-        <h1 style="margin:0 0 12px;font-size:26px;font-weight:600;color:#ffffff;font-family:Georgia,serif;">Kuğu Sadakat Sertifikanız Hazır 🦢</h1>
-        <p style="margin:0 0 18px;font-size:15px;line-height:1.7;color:#d8d0c4;">
+      <td style="background-color:#111114;padding:30px 28px 24px;text-align:center;border-bottom:2px solid #c9a45c;">
+        <img src="${logoUrl}" alt="Kuğulu Takı" width="60" height="60" style="display:block;margin:0 auto 12px;border:0;outline:none;" />
+        <p style="margin:0;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#d8b979;font-weight:700;">KUĞULU TAKI &bull; FINE SWAN JEWELRY</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:36px 32px 32px;text-align:center;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#a58240;font-weight:700;">ÖMÜRLÜK SADAKAT SERTİFİKASI</p>
+        <h1 style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:normal;line-height:1.25;color:#141311;">
+          Sertifikanızı Kişiselleştirin
+        </h1>
+        <p style="margin:0 0 16px;font-size:15px;line-height:1.75;color:#3d3832;">
           Merhaba <strong>${customerName}</strong>,<br/>
-          <strong>#${orderId}</strong> numaralı Kuğulu Takı siparişiniz için çok teşekkür ederiz!
+          <strong>#${orderId}</strong> numaralı Kuğulu Takı siparişiniz ve Kuğu Sadakat Sertifikası seçiminiz için teşekkür ederiz.
         </p>
-        <p style="margin:0 0 24px;font-size:14px;line-height:1.7;color:#bfb7ab;">
-          Kargonuza özel kalın kağıda basılacak <strong>Kuğu Sadakat Sertifikanızı</strong>, aşk notunuzu ve QR kod okutulduğunda açılacak <strong>size özel şarkıyı</strong> 15 saniyede aşağıdaki butondan oluşturabilirsiniz:
+        <p style="margin:0 0 28px;font-size:14px;line-height:1.75;color:#665e54;">
+          Kargonuza özel kalın kağıda basılacak <strong>Kuğu Sadakat Sertifikanız</strong>, kişisel aşk notunuz ve QR kod okutulduğunda açılacak <strong>size özel şarkı</strong> için 15 saniyede bilgilerinizi girebilirsiniz:
         </p>
-        <a href="${formUrl}" style="display:inline-block;padding:15px 28px;border-radius:999px;background:#d8b979;color:#111111;font-weight:700;font-size:15px;text-decoration:none;">
+        <a href="${formUrl}" style="display:inline-block;padding:15px 34px;border-radius:999px;background-color:#111114;color:#e6c989;font-size:14px;font-weight:700;letter-spacing:0.4px;text-decoration:none;border:1px solid #c9a45c;">
           ✦ Sertifikamı &amp; Şarkımı Oluştur →
         </a>
-        <p style="margin:24px 0 0;font-size:12px;color:#8e877c;line-height:1.6;">
-          Buton açılmazsa bu bağlantıyı kopyalayabilirsiniz:<br/>
-          <a href="${formUrl}" style="color:#d8b979;word-break:break-all;">${formUrl}</a>
-        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:28px;border-top:1px solid #ece5d8;">
+          <tr>
+            <td style="padding-top:18px;font-size:12px;line-height:1.65;color:#8c8275;text-align:center;">
+              Buton açılmazsa bu bağlantıyı tarayıcınıza yapıştırabilirsiniz:<br/>
+              <a href="${formUrl}" style="color:#9e7a36;word-break:break-all;text-decoration:underline;">${formUrl}</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color:#faf7f1;padding:16px 24px;text-align:center;font-size:11px;color:#948a7d;border-top:1px solid #eee6d9;">
+        Kuğulu Takı &bull; <a href="https://www.kugulutaki.com" style="color:#8c6d32;text-decoration:none;">www.kugulutaki.com</a> &bull; @kugulutaki
       </td>
     </tr>
   </table>
@@ -53,7 +80,57 @@ function buildCertificateEmailHtml({ customerName, orderId }) {
 </html>`;
 }
 
-async function sendCertificateEmail({ to, customerName, orderId }) {
+function buildReviewEmailHtml({ customerName, orderId, productName }) {
+  const safeProd = productName || "Kuğu Kolye";
+  const baseUrl = `https://www.kugulutaki.com/?yorum=1&urun=${encodeURIComponent(safeProd)}`;
+  const logoUrl = "https://www.kugulutaki.com/public/images/logo.png?v=5";
+  return `<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:28px 16px;background-color:#f4f0e8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1f1d1a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background-color:#ffffff;border:1px solid #e2d5bd;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.06);">
+    <tr>
+      <td style="background-color:#111114;padding:30px 28px 24px;text-align:center;border-bottom:2px solid #c9a45c;">
+        <img src="${logoUrl}" alt="Kuğulu Takı" width="60" height="60" style="display:block;margin:0 auto 12px;border:0;outline:none;" />
+        <p style="margin:0;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#d8b979;font-weight:700;">KUĞULU TAKI &bull; MÜŞTERİ DENEYİMİ</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:36px 32px 32px;text-align:center;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#a58240;font-weight:700;">GÖRÜŞÜNÜZ BİZİM İÇİN ÇOK DEĞERLİ</p>
+        <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:normal;line-height:1.25;color:#141311;">
+          Siparişinizi Nasıl Buldunuz?
+        </h1>
+        <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#3d3832;">
+          Merhaba <strong>${customerName}</strong>,<br/>
+          <strong>${safeProd}</strong> (#${orderId}) siparişinizi güzel günlerde kullanmanızı dileriz.
+        </p>
+        <p style="margin:0 0 22px;font-size:14px;line-height:1.7;color:#665e54;">
+          Kuğulu Takı deneyiminize kaç yıldız verirsiniz? Yıldızlara tıklayıp kısa yorumunuzu paylaşabilirsiniz:
+        </p>
+        <div style="margin:0 0 26px;font-size:32px;letter-spacing:6px;">
+          <a href="${baseUrl}&puan=1" style="color:#d4af37;text-decoration:none;">★</a>
+          <a href="${baseUrl}&puan=2" style="color:#d4af37;text-decoration:none;">★</a>
+          <a href="${baseUrl}&puan=3" style="color:#d4af37;text-decoration:none;">★</a>
+          <a href="${baseUrl}&puan=4" style="color:#d4af37;text-decoration:none;">★</a>
+          <a href="${baseUrl}&puan=5" style="color:#d4af37;text-decoration:none;">★</a>
+        </div>
+        <a href="${baseUrl}&puan=5" style="display:inline-block;padding:15px 34px;border-radius:999px;background-color:#111114;color:#e6c989;font-size:14px;font-weight:700;letter-spacing:0.4px;text-decoration:none;border:1px solid #c9a45c;">
+          ★ Puan Ver &amp; Yorum Yaz →
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color:#faf7f1;padding:16px 24px;text-align:center;font-size:11px;color:#948a7d;border-top:1px solid #eee6d9;">
+        Kuğulu Takı &bull; <a href="https://www.kugulutaki.com" style="color:#8c6d32;text-decoration:none;">www.kugulutaki.com</a> &bull; @kugulutaki
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendResendEmail({ to, subject, html }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     return { ok: false, error: "RESEND_API_KEY henüz Vercel ortam değişkenlerine eklenmemiş." };
@@ -65,12 +142,7 @@ async function sendCertificateEmail({ to, customerName, orderId }) {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject: "🦢 Kuğu Sadakat Sertifikanızı Hazırlayın — Kuğulu Takı",
-      html: buildCertificateEmailHtml({ customerName, orderId })
-    })
+    body: JSON.stringify({ from, to: [to], subject, html })
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
@@ -82,7 +154,7 @@ async function sendCertificateEmail({ to, customerName, orderId }) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
-  /* GET ?action=sync — Vercel Cron or Admin trigger to email any new Shopier orders automatically */
+  /* GET ?action=sync — ONLY emails orders that selected the +50 TL Sertifika option */
   if (req.method === "GET") {
     const cronSecret = process.env.CRON_SECRET;
     const isCron = cronSecret && req.headers.authorization === `Bearer ${cronSecret}`;
@@ -105,6 +177,8 @@ export default async function handler(req, res) {
     const results = [];
 
     for (const o of list) {
+      if (!hasCertificateOption(o)) continue;
+
       const orderId = String(o.id || o.orderId || "").trim();
       const email = String(
         o.shippingInfo?.email ||
@@ -122,7 +196,11 @@ export default async function handler(req, res) {
 
       if (!orderId || !email || sentSet.has(orderId)) continue;
 
-      const sent = await sendCertificateEmail({ to: email, customerName, orderId });
+      const sent = await sendResendEmail({
+        to: email,
+        subject: "Kuğu Sadakat Sertifikanızı Hazırlayın — Kuğulu Takı",
+        html: buildCertificateEmailHtml({ customerName, orderId })
+      });
       if (sent.ok) {
         sentSet.add(orderId);
         results.push({ orderId, email, status: "sent" });
@@ -137,7 +215,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, processed: results.length, results });
   }
 
-  /* POST — either Admin manual send OR Shopier Webhook push */
+  /* POST — Admin manual send (certificate OR review) OR Shopier Webhook push */
   if (req.method === "POST") {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
 
@@ -147,24 +225,47 @@ export default async function handler(req, res) {
         return res.status(401).json({ ok: false, error: "Yetkisiz erişim." });
       }
       const to = String(body.email || "").trim();
-      const orderId = String(body.orderId || "").trim();
+      const orderId = String(body.orderId || "TEST01").trim();
       const customerName = String(body.customerName || "Değerli Müşterimiz").trim();
+      const productName = String(body.productName || "Siyah & Beyaz Çift Kuğu Kalp Kolye").trim();
+      const emailType = body.type === "review" ? "review" : "certificate";
+
       if (!to || !to.includes("@")) {
         return res.status(400).json({ ok: false, error: "Bu siparişte geçerli e-posta adresi bulunamadı." });
       }
-      const sent = await sendCertificateEmail({ to, customerName, orderId });
+
+      const subject =
+        emailType === "review"
+          ? "Siparişinizi Nasıl Buldunuz? ★ — Kuğulu Takı"
+          : "Kuğu Sadakat Sertifikanızı Hazırlayın — Kuğulu Takı";
+      const html =
+        emailType === "review"
+          ? buildReviewEmailHtml({ customerName, orderId, productName })
+          : buildCertificateEmailHtml({ customerName, orderId });
+
+      const sent = await sendResendEmail({ to, subject, html });
       if (!sent.ok) return res.status(400).json(sent);
 
-      const sentSet = await loadSentSet();
-      if (orderId) {
+      if (emailType === "certificate" && orderId && orderId !== "TEST01") {
+        const sentSet = await loadSentSet();
         sentSet.add(orderId);
         await saveSentSet(sentSet);
       }
-      return res.status(200).json({ ok: true, message: `${to} adresine sertifika maili gönderildi!` });
+      return res.status(200).json({
+        ok: true,
+        message:
+          emailType === "review"
+            ? `${to} adresine yıldızlı yorum anketi maili gönderildi!`
+            : `${to} adresine sertifika maili gönderildi!`
+      });
     }
 
-    /* 2. Shopier Webhook (order.created) */
+    /* 2. Shopier Webhook (order.created) — ONLY sends certificate mail if +50 TL Sertifika option is present */
     const order = body.data || body.order || body;
+    if (!hasCertificateOption(order)) {
+      return res.status(200).json({ ok: true, skipped: true, reason: "Normal sipariş (sertifika opsiyonu yok)." });
+    }
+
     const orderId = String(order.id || order.orderId || order.platform_order_id || "").trim();
     const email = String(
       order.shippingInfo?.email ||
@@ -189,7 +290,11 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, skipped: true, reason: "Bu sipariş için e-posta zaten gönderildi." });
     }
 
-    const sent = await sendCertificateEmail({ to: email, customerName, orderId });
+    const sent = await sendResendEmail({
+      to: email,
+      subject: "Kuğu Sadakat Sertifikanızı Hazırlayın — Kuğulu Takı",
+      html: buildCertificateEmailHtml({ customerName, orderId })
+    });
     if (sent.ok) {
       sentSet.add(orderId);
       await saveSentSet(sentSet);

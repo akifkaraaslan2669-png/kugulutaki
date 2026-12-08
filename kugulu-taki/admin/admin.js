@@ -579,7 +579,7 @@
     } else {
       ordEl.innerHTML = shopierData.orders
         .map(
-          (o, idx) => `<tr><td>#${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.city)}</td><td>${esc(o.product)} (x${o.qty})</td><td><strong>${o.total.toLocaleString("tr-TR")} TL</strong></td><td>${esc(o.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-outline-gold" data-order-mail="${idx}" style="padding:5px 9px;font-size:0.74rem;white-space:nowrap;" title="Müşteriye sertifika formu maili gönder">📧 Mail</button><button type="button" class="btn-outline-gold" data-order-wa="${idx}" style="padding:5px 9px;font-size:0.74rem;white-space:nowrap;" title="WhatsApp ile sertifika formu linki at">💬 WP</button><button type="button" class="btn-outline-gold" data-order-cert="${idx}" style="padding:5px 9px;font-size:0.74rem;white-space:nowrap;">📄 PDF</button></div></td></tr>`
+          (o, idx) => `<tr><td>#${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.city)}</td><td>${esc(o.product)} (x${o.qty})</td><td><strong>${o.total.toLocaleString("tr-TR")} TL</strong></td><td>${esc(o.status)}</td><td><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn-outline-gold" data-order-mail="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="Sertifika formu maili gönder">📧 Sertifika</button><button type="button" class="btn-outline-gold" data-order-review="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="Yıldızlı yorum anketi maili gönder">⭐ Yorum</button><button type="button" class="btn-outline-gold" data-order-wa="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="WhatsApp ile sertifika formu linki at">💬 WP</button><button type="button" class="btn-outline-gold" data-order-cert="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;">📄 PDF</button></div></td></tr>`
         )
         .join("");
 
@@ -598,14 +598,44 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "send_email",
+              type: "certificate",
               orderId: order.id,
               email: order.email,
-              customerName: order.customer
+              customerName: order.customer,
+              productName: order.product
             })
           });
           const d = await r.json().catch(() => ({}));
           btn.disabled = false;
           showToast(r.ok && d.ok ? (d.message || "Sertifika e-postası gönderildi!") : (d.error || "E-posta gönderilemedi."));
+        })
+      );
+
+      ordEl.querySelectorAll("[data-order-review]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const order = shopierData.orders[Number(btn.getAttribute("data-order-review"))];
+          if (!order) return;
+          if (!order.email) {
+            showToast("Bu siparişte e-posta adresi bulunamadı.");
+            return;
+          }
+          btn.disabled = true;
+          const r = await fetch("/api/shopier-webhook", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "send_email",
+              type: "review",
+              orderId: order.id,
+              email: order.email,
+              customerName: order.customer,
+              productName: order.product
+            })
+          });
+          const d = await r.json().catch(() => ({}));
+          btn.disabled = false;
+          showToast(r.ok && d.ok ? (d.message || "Yıldızlı yorum anketi maili gönderildi!") : (d.error || "E-posta gönderilemedi."));
         })
       );
 
@@ -687,37 +717,44 @@
   }
 
   const sendTestEmailBtn = document.getElementById("send-test-email-btn");
+  const sendTestReviewBtn = document.getElementById("send-test-review-btn");
+  async function triggerTestEmail(type, btnEl, defaultLabel) {
+    const inp = document.getElementById("test-email-input");
+    const to = String(inp?.value || "").trim();
+    if (!to || !to.includes("@")) {
+      showToast("Lütfen geçerli bir e-posta adresi yazın.");
+      return;
+    }
+    btnEl.disabled = true;
+    btnEl.textContent = "Gönderiliyor...";
+    try {
+      const res = await fetch("/api/shopier-webhook", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "send_email",
+          type,
+          orderId: "TEST01",
+          email: to,
+          customerName: "Akif",
+          productName: "Siyah & Beyaz Çift Kuğu Kalp Kolye"
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(res.ok && data.ok ? (data.message || "Test maili gönderildi!") : (data.error || "Test maili gönderilemedi."));
+    } catch {
+      showToast("Bağlantı hatası.");
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = defaultLabel;
+    }
+  }
   if (sendTestEmailBtn) {
-    sendTestEmailBtn.addEventListener("click", async () => {
-      const inp = document.getElementById("test-email-input");
-      const to = String(inp?.value || "").trim();
-      if (!to || !to.includes("@")) {
-        showToast("Lütfen geçerli bir e-posta adresi yazın.");
-        return;
-      }
-      sendTestEmailBtn.disabled = true;
-      sendTestEmailBtn.textContent = "Gönderiliyor...";
-      try {
-        const res = await fetch("/api/shopier-webhook", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "send_email",
-            orderId: "TEST01",
-            email: to,
-            customerName: "Akif"
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        showToast(res.ok && data.ok ? (data.message || "Test maili gönderildi! Gmail'inizi kontrol edin.") : (data.error || "Test maili gönderilemedi."));
-      } catch {
-        showToast("Bağlantı hatası.");
-      } finally {
-        sendTestEmailBtn.disabled = false;
-        sendTestEmailBtn.textContent = "✉️ Kendi Mailime Test Gönder";
-      }
-    });
+    sendTestEmailBtn.addEventListener("click", () => triggerTestEmail("certificate", sendTestEmailBtn, "✉️ Sertifika Maili Test"));
+  }
+  if (sendTestReviewBtn) {
+    sendTestReviewBtn.addEventListener("click", () => triggerTestEmail("review", sendTestReviewBtn, "⭐ Yorum Anketi Test"));
   }
 
   /* Stock */

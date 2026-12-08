@@ -1547,4 +1547,18 @@
   }
 
   init();
+
+  /* E-posta anketinden ?yorum=1 ile gelen müşteriye yorum penceresini otomatik aç */
+  try {
+    const uParams = new URLSearchParams(window.location.search);
+    if (uParams.get("yorum") === "1") {
+      setTimeout(() => {
+        const trigger = document.querySelector("[data-open-reviews]");
+        if (trigger) trigger.click();
+        const puan = uParams.get("puan");
+        const ratingSel = document.querySelector('#review-form select[name="rating"], #review-rating');
+        if (puan && ratingSel) ratingSel.value = puan;
+      }, 450);
+    }
+  } catch {}
 })();
