@@ -269,100 +269,135 @@
       }
     }
 
-    function downloadStoryCard(c) {
+    async function downloadStoryCard(c) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch {}
+      }
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext("2d");
 
-      const grad = ctx.createRadialGradient(540, 420, 80, 540, 960, 1250);
-      grad.addColorStop(0, "#1f1b16");
-      grad.addColorStop(1, "#09090c");
-      ctx.fillStyle = grad;
+      const loadImg = (src) =>
+        new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+
+      const [bgImg, logoImg] = await Promise.all([
+        loadImg("/public/images/hero-swan-mobile.jpg?v=4"),
+        loadImg("/public/images/logo.png?v=5")
+      ]);
+
+      /* 1. Cinematic obsidian background with real white & black swans forming a heart */
+      ctx.fillStyle = "#08080b";
       ctx.fillRect(0, 0, 1080, 1920);
-
-      ctx.strokeStyle = "#c9a45c";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(56, 56, 968, 1808);
-      ctx.strokeStyle = "rgba(201,164,92,0.45)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(76, 76, 928, 1768);
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#d8b979";
-      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("KUĞULU TAKI  •  ÖMÜRLÜK SADAKAT", 540, 290);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "600 84px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText("Sadece Tek Bir Kalbe", 540, 410);
-
-      ctx.strokeStyle = "#c9a45c";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(390, 470);
-      ctx.lineTo(690, 470);
-      ctx.stroke();
-
-      ctx.fillStyle = "#e8cc8d";
-      ctx.font = "600 72px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(`${c.buyerName || ""}  ♥  ${c.recipientName || ""}`, 540, 620);
-
-      ctx.fillStyle = "#d8d0c4";
-      ctx.font = "400 32px 'Plus Jakarta Sans', sans-serif";
-      const lines = [
-        "Kuğular doğada yaşamları boyunca",
-        "yalnızca tek bir eş seçer.",
-        "Bu özel kuğu kolye ömür boyu",
-        "sadece tek bir kalp adına tescillenmiştir."
-      ];
-      lines.forEach((line, i) => ctx.fillText(line, 540, 760 + i * 54));
-
-      if (c.message) {
-        ctx.fillStyle = "#f6efe2";
-        ctx.font = "italic 46px 'Cormorant Garamond', Georgia, serif";
-        const words = (`“${c.message}”`).split(" ");
-        let cur = "";
-        const qLines = [];
-        for (const w of words) {
-          if ((cur + " " + w).length > 34) {
-            qLines.push(cur.trim());
-            cur = w;
-          } else {
-            cur += " " + w;
-          }
-        }
-        if (cur.trim()) qLines.push(cur.trim());
-        qLines.slice(0, 4).forEach((ql, idx) => ctx.fillText(ql, 540, 1080 + idx * 62));
+      if (bgImg) {
+        const scale = Math.max(1080 / bgImg.width, 1320 / bgImg.height);
+        const dw = bgImg.width * scale;
+        const dh = bgImg.height * scale;
+        const dx = (1080 - dw) / 2;
+        const dy = 110;
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        ctx.drawImage(bgImg, dx, dy, dw, dh);
+        ctx.restore();
       }
 
-      ctx.fillStyle = "#d8b979";
-      ctx.font = "700 34px monospace";
-      ctx.fillText(`TESCİL NO: ${c.code || ""}`, 540, 1540);
+      /* 2. Soft editorial vignette top & bottom so swans glow in the middle */
+      const topFade = ctx.createLinearGradient(0, 0, 0, 420);
+      topFade.addColorStop(0, "rgba(8,8,11,0.94)");
+      topFade.addColorStop(1, "rgba(8,8,11,0)");
+      ctx.fillStyle = topFade;
+      ctx.fillRect(0, 0, 1080, 420);
 
-      ctx.fillStyle = "#a69e92";
-      ctx.font = "500 28px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(`${c.productName || "Siyah & Beyaz Çift Kuğu Kalp Kolye"}  •  ${c.date || ""}`, 540, 1610);
+      const bottomFade = ctx.createLinearGradient(0, 980, 0, 1920);
+      bottomFade.addColorStop(0, "rgba(8,8,11,0)");
+      bottomFade.addColorStop(0.42, "rgba(8,8,11,0.84)");
+      bottomFade.addColorStop(0.75, "rgba(8,8,11,0.98)");
+      bottomFade.addColorStop(1, "#08080b");
+      ctx.fillStyle = bottomFade;
+      ctx.fillRect(0, 980, 1080, 940);
 
-      ctx.fillStyle = "#d8b979";
-      ctx.font = "700 30px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("@KUGULUTAKI  •  WWW.KUGULUTAKI.COM", 540, 1740);
+      /* 3. Top whisper brand header */
+      ctx.textAlign = "center";
+      if (logoImg) {
+        ctx.drawImage(logoImg, 496, 118, 88, 88);
+      }
+      ctx.fillStyle = "rgba(232,204,141,0.88)";
+      ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("K U Ğ U L U   T A K I", 540, 250);
 
-      const finish = () => {
-        const a = document.createElement("a");
-        a.download = `kugulutaki-story-${(c.code || "sertifika").toLowerCase()}.png`;
-        a.href = canvas.toDataURL("image/png");
-        a.click();
-      };
+      /* 4. Minimal Vogue / Cartier-style lower editorial typography */
+      ctx.fillStyle = "rgba(216,185,121,0.85)";
+      ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("✦   F O R E V E R   O N E   ✦", 540, 1295);
 
-      const logo = new Image();
-      logo.crossOrigin = "anonymous";
-      logo.onload = () => {
-        ctx.drawImage(logo, 470, 125, 140, 140);
-        finish();
-      };
-      logo.onerror = finish;
-      logo.src = "/public/images/logo.png?v=5";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "italic 600 94px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(`${c.buyerName || ""}  &  ${c.recipientName || ""}`, 540, 1410);
+
+      /* Subtle golden hairline */
+      const lineGrad = ctx.createLinearGradient(360, 0, 720, 0);
+      lineGrad.addColorStop(0, "rgba(216,185,121,0)");
+      lineGrad.addColorStop(0.5, "rgba(216,185,121,0.85)");
+      lineGrad.addColorStop(1, "rgba(216,185,121,0)");
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(360, 1455);
+      ctx.lineTo(720, 1455);
+      ctx.stroke();
+
+      /* Short poetic whisper (personal message or timeless 1-liner) */
+      const quoteText = c.message ? `“${c.message}”` : "“Kuğular gibi, ömür boyu tek bir kalp.”";
+      ctx.fillStyle = "rgba(246,239,226,0.9)";
+      ctx.font = "italic 44px 'Cormorant Garamond', Georgia, serif";
+      const words = quoteText.split(" ");
+      let cur = "";
+      const qLines = [];
+      for (const w of words) {
+        if ((cur + " " + w).length > 36) {
+          qLines.push(cur.trim());
+          cur = w;
+        } else {
+          cur += " " + w;
+        }
+      }
+      if (cur.trim()) qLines.push(cur.trim());
+      qLines.slice(0, 2).forEach((ql, idx) => ctx.fillText(ql, 540, 1528 + idx * 56));
+
+      /* 5. Frosted glass limited-edition pill (like a luxury watch / jewelry serial tag) */
+      const pillW = 540;
+      const pillH = 68;
+      const pillX = (1080 - pillW) / 2;
+      const pillY = 1665;
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.strokeStyle = "rgba(216,185,121,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, pillW, pillH, 34);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#e8cc8d";
+      ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`NO. ${c.code || "KGL-26-0001"}   •   ${c.date || ""}`, 540, pillY + 42);
+
+      /* 6. Minimal bottom Instagram tag */
+      ctx.fillStyle = "rgba(255,255,255,0.52)";
+      ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("@kugulutaki", 540, 1815);
+
+      const a = document.createElement("a");
+      a.download = `kugulutaki-story-${(c.code || "sertifika").toLowerCase()}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
     }
 
     document.getElementById("cert-lookup-form").addEventListener("submit", (e) => {

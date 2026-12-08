@@ -37,8 +37,22 @@ async function fetchShopierOrdersFull() {
         id: String(o.id || o.orderId || "-"),
         date: String(o.dateCreated || o.createdAt || "").slice(0, 10),
         customer: buyerName,
-        email: o.shippingInfo?.email || o.billingInfo?.email || o.buyerEmail || "",
-        phone: o.shippingInfo?.phone || o.billingInfo?.phone || o.buyerPhone || "",
+        email:
+          o.shippingInfo?.email ||
+          o.billingInfo?.email ||
+          o.buyer?.email ||
+          o.customer?.email ||
+          o.buyerEmail ||
+          o.email ||
+          "",
+        phone:
+          o.shippingInfo?.phone ||
+          o.billingInfo?.phone ||
+          o.buyer?.phone ||
+          o.customer?.phone ||
+          o.buyerPhone ||
+          o.phone ||
+          "",
         city: o.shippingInfo?.city || o.billingInfo?.city || "-",
         product: firstItem?.title || o.productTitle || "Kuğu Kolye",
         qty: Number(firstItem?.quantity || 1) || 1,

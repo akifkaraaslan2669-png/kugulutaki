@@ -666,7 +666,14 @@
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
           const sentCount = (data.results || []).filter((r) => r.status === "sent").length;
-          showToast(sentCount > 0 ? `${sentCount} yeni siparişe sertifika maili gönderildi!` : "Tüm güncel siparişlere zaten mail gönderilmiş.");
+          const failItem = (data.results || []).find((r) => r.status === "failed");
+          if (sentCount > 0) {
+            showToast(`${sentCount} yeni siparişe sertifika maili gönderildi!`);
+          } else if (failItem) {
+            showToast(`Mail hatası: ${failItem.error || "Gönderilemedi"}`);
+          } else {
+            showToast("Yeni gönderilecek e-postalı sipariş bulunamadı.");
+          }
         } else {
           showToast(data.error || "Otomatik mail senkronizasyonu başarısız.");
         }
@@ -675,6 +682,40 @@
       } finally {
         syncOrderEmailsBtn.disabled = false;
         syncOrderEmailsBtn.textContent = "📧 Yeni Siparişlere Otomatik Mail At";
+      }
+    });
+  }
+
+  const sendTestEmailBtn = document.getElementById("send-test-email-btn");
+  if (sendTestEmailBtn) {
+    sendTestEmailBtn.addEventListener("click", async () => {
+      const inp = document.getElementById("test-email-input");
+      const to = String(inp?.value || "").trim();
+      if (!to || !to.includes("@")) {
+        showToast("Lütfen geçerli bir e-posta adresi yazın.");
+        return;
+      }
+      sendTestEmailBtn.disabled = true;
+      sendTestEmailBtn.textContent = "Gönderiliyor...";
+      try {
+        const res = await fetch("/api/shopier-webhook", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "send_email",
+            orderId: "TEST01",
+            email: to,
+            customerName: "Akif"
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        showToast(res.ok && data.ok ? (data.message || "Test maili gönderildi! Gmail'inizi kontrol edin.") : (data.error || "Test maili gönderilemedi."));
+      } catch {
+        showToast("Bağlantı hatası.");
+      } finally {
+        sendTestEmailBtn.disabled = false;
+        sendTestEmailBtn.textContent = "✉️ Kendi Mailime Test Gönder";
       }
     });
   }

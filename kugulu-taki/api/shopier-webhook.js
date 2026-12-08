@@ -106,7 +106,15 @@ export default async function handler(req, res) {
 
     for (const o of list) {
       const orderId = String(o.id || o.orderId || "").trim();
-      const email = String(o.shippingInfo?.email || o.billingInfo?.email || o.buyerEmail || "").trim();
+      const email = String(
+        o.shippingInfo?.email ||
+          o.billingInfo?.email ||
+          o.buyer?.email ||
+          o.customer?.email ||
+          o.buyerEmail ||
+          o.email ||
+          ""
+      ).trim();
       const customerName =
         [o.shippingInfo?.firstName, o.shippingInfo?.lastName].filter(Boolean).join(" ") ||
         o.buyerName ||
@@ -159,7 +167,13 @@ export default async function handler(req, res) {
     const order = body.data || body.order || body;
     const orderId = String(order.id || order.orderId || order.platform_order_id || "").trim();
     const email = String(
-      order.shippingInfo?.email || order.billingInfo?.email || order.buyerEmail || order.email || ""
+      order.shippingInfo?.email ||
+        order.billingInfo?.email ||
+        order.buyer?.email ||
+        order.customer?.email ||
+        order.buyerEmail ||
+        order.email ||
+        ""
     ).trim();
     const customerName =
       [order.shippingInfo?.firstName, order.shippingInfo?.lastName].filter(Boolean).join(" ") ||
