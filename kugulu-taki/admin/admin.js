@@ -575,13 +575,75 @@
     const ordEl = document.getElementById("orders-tbody");
     const custEl = document.getElementById("customers-tbody");
     if (!shopierData.orders.length) {
-      ordEl.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#a69f96">Henüz doğrulanmış Shopier siparişi yok.</td></tr>`;
+      ordEl.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#a69f96">Henüz doğrulanmış Shopier siparişi yok.</td></tr>`;
     } else {
       ordEl.innerHTML = shopierData.orders
         .map(
-          (o) => `<tr><td>#${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.city)}</td><td>${esc(o.product)} (x${o.qty})</td><td><strong>${o.total.toLocaleString("tr-TR")} TL</strong></td><td>${esc(o.status)}</td></tr>`
+          (o, idx) => `<tr><td>#${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.city)}</td><td>${esc(o.product)} (x${o.qty})</td><td><strong>${o.total.toLocaleString("tr-TR")} TL</strong></td><td>${esc(o.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-outline-gold" data-order-mail="${idx}" style="padding:5px 9px;font-size:0.74rem;white-space:nowrap;" title="Müşteriye sertifika formu maili gönder">📧 Mail</button><button type="button" class="btn-outline-gold" data-order-wa="${idx}" style="padding:5px 9px;font-size:0.74rem;white-space:nowrap;" title="WhatsApp ile sertifika formu linki at">💬 WP</button><button type="button" class="btn-outline-gold" data-order-cert="${idx}" style="padding:5px 9px;font-size:0.74rem;white-space:nowrap;">📄 PDF</button></div></td></tr>`
         )
         .join("");
+
+      ordEl.querySelectorAll("[data-order-mail]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const order = shopierData.orders[Number(btn.getAttribute("data-order-mail"))];
+          if (!order) return;
+          if (!order.email) {
+            showToast("Bu siparişte e-posta adresi bulunamadı — WP butonunu kullanabilirsiniz.");
+            return;
+          }
+          btn.disabled = true;
+          const r = await fetch("/api/shopier-webhook", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "send_email",
+              orderId: order.id,
+              email: order.email,
+              customerName: order.customer
+            })
+          });
+          const d = await r.json().catch(() => ({}));
+          btn.disabled = false;
+          showToast(r.ok && d.ok ? (d.message || "Sertifika e-postası gönderildi!") : (d.error || "E-posta gönderilemedi."));
+        })
+      );
+
+      ordEl.querySelectorAll("[data-order-wa]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const order = shopierData.orders[Number(btn.getAttribute("data-order-wa"))];
+          if (!order) return;
+          const formUrl = `https://www.kugulutaki.com/sertifika-olustur?siparis=${encodeURIComponent(order.id)}&ad=${encodeURIComponent(order.customer || "")}`;
+          const msg = `Merhaba ${order.customer || ""}, Kuğulu Takı siparişiniz (#${order.id}) için çok teşekkürler! 🦢✨\n\nKargonuza eklenecek Kuğu Sadakat Sertifikanızı ve QR kodlu özel şarkınızı 15 saniyede bu linkten oluşturabilirsiniz:\n${formUrl}`;
+          let phone = String(order.phone || "").replace(/\D/g, "");
+          if (phone.startsWith("0") && phone.length === 11) phone = "9" + phone;
+          else if (phone.length === 10 && phone.startsWith("5")) phone = "90" + phone;
+          const waUrl = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        })
+      );
+
+      ordEl.querySelectorAll("[data-order-cert]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const order = shopierData.orders[Number(btn.getAttribute("data-order-cert"))];
+          if (!order) return;
+          const custTabBtn = document.querySelector('.nav-item[data-tab="customers"]');
+          if (custTabBtn) custTabBtn.click();
+          const form = document.getElementById("certificate-form");
+          if (form) {
+            form.buyerName.value = order.customer || "";
+            form.productName.value = order.product || "Siyah & Beyaz Çift Kuğu Kalp Kolye";
+            if (order.date && /^\d{4}-\d{2}-\d{2}/.test(order.date)) {
+              form.date.value = order.date.slice(0, 10);
+            }
+            form.scrollIntoView({ behavior: "smooth", block: "center" });
+            form.recipientName.focus();
+            showToast(`#${order.id} siparişi dolduruldu — hediye edilen kişinin adını yazıp A5/A4 PDF oluşturabilirsiniz.`);
+          }
+        })
+      );
     }
     if (!shopierData.customers.length) {
       custEl.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#a69f96">Henüz müşteri kaydı yok.</td></tr>`;
@@ -592,6 +654,29 @@
         )
         .join("");
     }
+  }
+
+  const syncOrderEmailsBtn = document.getElementById("sync-order-emails-btn");
+  if (syncOrderEmailsBtn) {
+    syncOrderEmailsBtn.addEventListener("click", async () => {
+      syncOrderEmailsBtn.disabled = true;
+      syncOrderEmailsBtn.textContent = "Gönderiliyor...";
+      try {
+        const res = await fetch("/api/shopier-webhook?action=sync", { credentials: "same-origin" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          const sentCount = (data.results || []).filter((r) => r.status === "sent").length;
+          showToast(sentCount > 0 ? `${sentCount} yeni siparişe sertifika maili gönderildi!` : "Tüm güncel siparişlere zaten mail gönderilmiş.");
+        } else {
+          showToast(data.error || "Otomatik mail senkronizasyonu başarısız.");
+        }
+      } catch {
+        showToast("Bağlantı hatası.");
+      } finally {
+        syncOrderEmailsBtn.disabled = false;
+        syncOrderEmailsBtn.textContent = "📧 Yeni Siparişlere Otomatik Mail At";
+      }
+    });
   }
 
   /* Stock */
@@ -709,6 +794,7 @@
     }
     runSeoHealthCheck();
     loadAdminReviews();
+    loadAdminCertificates();
   }
 
   async function loadAdminReviews() {
@@ -765,6 +851,332 @@
 
   const refreshReviewsBtn = document.getElementById("refresh-reviews-btn");
   if (refreshReviewsBtn) refreshReviewsBtn.addEventListener("click", loadAdminReviews);
+
+  /* --- Kuğu Sadakat Sertifikası & QR Kart Yönetimi --- */
+  function buildCertUrl(code) {
+    return `https://www.kugulutaki.com/sertifika?kod=${encodeURIComponent(code)}`;
+  }
+
+  function buildQrUrl(url) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=${encodeURIComponent(url)}`;
+  }
+
+  function openPrintableA4Certificate(cert) {
+    const url = buildCertUrl(cert.code);
+    const qr = buildQrUrl(url);
+    const win = window.open("", "_blank", "width=920,height=1120");
+    if (!win) {
+      showToast("Yazdırma penceresi tarayıcı tarafından engellendi.");
+      return;
+    }
+    const logoSrc = `${window.location.origin}/public/images/logo.png?v=5`;
+    win.document.write(`<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><title>A4 Sertifika - ${esc(cert.code)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { margin: 0; background: #26252b; font-family: "Plus Jakarta Sans", sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+  .toolbar button { padding: 10px 18px; border-radius: 999px; border: 1px solid #d4af37; background: #141419; color: #f6efe2; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .toolbar button.primary { background: linear-gradient(135deg, #d8b979, #b68e42); color: #111; border: none; }
+  .page {
+    width: 210mm; height: 297mm; padding: 14mm;
+    background: #fbf8f1; color: #1a1816;
+    position: relative; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    display: flex;
+    transition: width 0.2s, height 0.2s;
+  }
+  .page.a5 {
+    width: 148mm; height: 210mm; padding: 9mm;
+  }
+  .page.a5 .frame-inner { padding: 8mm 9mm; }
+  .page.a5 .logo { width: 46px; height: 46px; margin-bottom: 4px; }
+  .page.a5 h1 { font-size: 24pt; }
+  .page.a5 .sub { font-size: 12pt; }
+  .page.a5 .names { font-size: 21pt; margin-bottom: 8px; }
+  .page.a5 .pledge { font-size: 8.6pt; line-height: 1.65; }
+  .page.a5 .quote { font-size: 11.5pt; padding: 8px 12px; margin-top: 10px; }
+  .page.a5 .seal { width: 64px; height: 64px; font-size: 5.5pt; }
+  .page.a5 .qr-wrap img { width: 66px; height: 66px; }
+  .page.a5 .meta-block p { font-size: 7.4pt; margin-bottom: 3px; }
+  .page.a5 .meta-block strong { font-size: 8.2pt; }
+  .page.dark { background: radial-gradient(circle at top, #1b1815 0%, #0b0b0e 75%); color: #f6efe2; }
+  .frame-outer {
+    flex: 1; border: 2px solid #c9a45c; padding: 5mm; display: flex; position: relative;
+  }
+  .frame-inner {
+    flex: 1; border: 0.7px solid rgba(201,164,92,0.55); padding: 14mm 16mm;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+    position: relative;
+  }
+  .corner { position: absolute; width: 16px; height: 16px; border: 2px solid #c9a45c; }
+  .c-tl { top: 6px; left: 6px; border-right: none; border-bottom: none; }
+  .c-tr { top: 6px; right: 6px; border-left: none; border-bottom: none; }
+  .c-bl { bottom: 6px; left: 6px; border-right: none; border-top: none; }
+  .c-br { bottom: 6px; right: 6px; border-left: none; border-top: none; }
+  .logo { width: 68px; height: 68px; object-fit: contain; margin: 0 auto 8px; display: block; }
+  .eyebrow { font-size: 9.5pt; letter-spacing: 0.28em; text-transform: uppercase; color: #b58d42; font-weight: 700; margin: 0 0 8px; }
+  .page.dark .eyebrow { color: #d8b979; }
+  h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 34pt; font-weight: 600; margin: 0; line-height: 1.08; color: #161412; }
+  .page.dark h1 { color: #ffffff; }
+  .sub { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 16pt; color: #8c6d32; margin: 6px 0 0; }
+  .page.dark .sub { color: #d8b979; }
+  .divider { width: 110px; height: 1px; background: linear-gradient(90deg, transparent, #c9a45c, transparent); margin: 16px auto; }
+  .names-label { font-size: 8.5pt; letter-spacing: 0.22em; text-transform: uppercase; color: #7a7267; margin: 0 0 8px; }
+  .page.dark .names-label { color: #a9a196; }
+  .names { font-family: "Cormorant Garamond", Georgia, serif; font-size: 30pt; font-weight: 600; color: #9c742b; margin: 0 0 14px; line-height: 1.15; }
+  .page.dark .names { color: #e8cc8d; }
+  .pledge { font-size: 10.8pt; line-height: 1.85; max-width: 145mm; margin: 0 auto; color: #3a352f; }
+  .page.dark .pledge { color: #dbd3c6; }
+  .quote {
+    margin: 18px auto 0; max-width: 142mm; padding: 12px 18px;
+    border-left: 2.5px solid #c9a45c; border-right: 2.5px solid #c9a45c;
+    background: rgba(201,164,92,0.08);
+    font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 15.5pt; color: #2b251e;
+  }
+  .page.dark .quote { color: #f6efe2; background: rgba(216,185,121,0.07); }
+  .bottom-row {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 14px;
+    border-top: 1px solid rgba(201,164,92,0.35); padding-top: 16px; margin-top: 16px; text-align: left;
+  }
+  .meta-block p { margin: 0 0 6px; font-size: 9pt; color: #5b5349; }
+  .page.dark .meta-block p { color: #bfb7ab; }
+  .meta-block strong { display: block; font-size: 10pt; color: #161412; margin-top: 1px; }
+  .page.dark .meta-block strong { color: #f6efe2; }
+  .seal {
+    width: 86px; height: 86px; border-radius: 50%;
+    border: 2px double #c9a45c; display: grid; place-items: center; text-align: center;
+    padding: 8px; margin: 0 auto; color: #9c742b; font-size: 7pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .page.dark .seal { color: #d8b979; }
+  .qr-block { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+  .qr-wrap { background: #fff; padding: 6px; border: 1px solid rgba(201,164,92,0.5); border-radius: 8px; display: inline-block; }
+  .qr-wrap img { width: 88px; height: 88px; display: block; }
+  .qr-caption { font-size: 7.5pt; color: #6c6358; margin-top: 5px; max-width: 120px; line-height: 1.35; }
+  .page.dark .qr-caption { color: #b7afa3; }
+  .brand-foot { font-size: 8pt; letter-spacing: 0.18em; text-transform: uppercase; color: #9c742b; margin-top: 10px; }
+  .page.dark .brand-foot { color: #d8b979; }
+  @media print {
+    body { background: none; padding: 0; }
+    .toolbar { display: none !important; }
+    .page { box-shadow: none; }
+  }
+</style></head><body>
+  <div class="toolbar">
+    <button type="button" onclick="document.getElementById('cert-page').classList.add('a5')">📄 A5 Sert Kağıt (Önerilen)</button>
+    <button type="button" onclick="document.getElementById('cert-page').classList.remove('a5')">📄 Tam A4</button>
+    <button type="button" onclick="document.getElementById('cert-page').classList.remove('dark')">☀️ Fildişi &amp; Altın</button>
+    <button type="button" onclick="document.getElementById('cert-page').classList.add('dark')">🌙 Siyah &amp; Altın</button>
+    <button type="button" class="primary" onclick="window.print()">🖨️ PDF Olarak Kaydet / Yazdır</button>
+  </div>
+  <div class="page a5" id="cert-page">
+    <div class="frame-outer">
+      <div class="frame-inner">
+        <span class="corner c-tl"></span><span class="corner c-tr"></span>
+        <span class="corner c-bl"></span><span class="corner c-br"></span>
+        <div>
+          <img src="${logoSrc}" alt="Kuğulu Takı" class="logo" />
+          <p class="eyebrow">KUĞULU TAKI • ÖMÜRLÜK SADAKAT SERTİFİKASI</p>
+          <h1>Sadece Tek Bir Kalbe</h1>
+          <p class="sub">Resmi Dijital &amp; Basılı Sadakat Belgesi</p>
+          <div class="divider"></div>
+        </div>
+        <div>
+          <p class="names-label">BU SERTİFİKA AŞAĞIDAKİ İKİ KALBİN ADINA TESCİL EDİLMİŞTİR</p>
+          <p class="names">${esc(cert.buyerName)} &nbsp;♥&nbsp; ${esc(cert.recipientName)}</p>
+          <p class="pledge">
+            Kuğular doğada yaşamları boyunca yalnızca <strong>tek bir eş</strong> seçer ve ömürleri boyunca ona sadık kalırlar.
+            Bu belge, <strong>${esc(cert.buyerName)}</strong> tarafından <strong>${esc(cert.recipientName)}</strong> adına armağan edilen
+            <strong>${esc(cert.productName || "Siyah & Beyaz Çift Kuğu Kalp Kolye")}</strong> için özel olarak düzenlenmiş olup
+            Kuğulu Takı dijital arşivinde <strong>${esc(cert.code)}</strong> seri numarasıyla kalıcı olarak kayıt altına alınmıştır.
+          </p>
+          ${cert.message ? `<div class="quote">“${esc(cert.message)}”</div>` : ""}
+        </div>
+        <div>
+          <div class="bottom-row">
+            <div class="meta-block">
+              <p>Resmi Tescil No<strong>${esc(cert.code)}</strong></p>
+              <p>Tescil Tarihi<strong>${esc(cert.date || "")}</strong></p>
+              <p>Model<strong>${esc(cert.productName || "")}</strong></p>
+            </div>
+            <div class="seal"><span>✦<br/>KUĞULU<br/>TAKI<br/>MÜHRÜ</span></div>
+            <div class="qr-block">
+              <div class="qr-wrap"><img src="${qr}" alt="Sertifika QR Kodu" /></div>
+              <span class="qr-caption">Dijital sertifikayı${cert.songUrl ? " ve özel şarkınızı" : ""} açmak için okutun.</span>
+            </div>
+          </div>
+          <p class="brand-foot">WWW.KUGULUTAKI.COM • @KUGULUTAKI</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body></html>`);
+    win.document.close();
+  }
+
+  function openPrintableQrCard(cert) {
+    const url = buildCertUrl(cert.code);
+    const qr = buildQrUrl(url);
+    const win = window.open("", "_blank", "width=460,height=640");
+    if (!win) {
+      showToast("Yazdırma penceresi tarayıcı tarafından engellendi.");
+      return;
+    }
+    win.document.write(`<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><title>QR Kart - ${esc(cert.code)}</title>
+<style>
+  body { margin: 0; padding: 24px; background: #f4f1ea; font-family: Georgia, serif; display: grid; place-items: center; }
+  .card { width: 320px; background: #0e0e11; color: #f6efe2; border: 1.5px solid #d4af37; border-radius: 16px; padding: 26px 22px; text-align: center; box-sizing: border-box; }
+  .eyebrow { font-family: sans-serif; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #d8b979; margin: 0 0 8px; }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 6px; color: #fff; }
+  .names { font-size: 15px; color: #d8b979; margin: 0 0 14px; }
+  .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-bottom: 12px; }
+  .qr-box img { width: 170px; height: 170px; display: block; }
+  .code { font-family: monospace; font-size: 13px; letter-spacing: 0.14em; color: #f6efe2; margin: 0 0 8px; }
+  .hint { font-family: sans-serif; font-size: 11px; color: #b8b0a4; line-height: 1.5; margin: 0; }
+  @media print { body { background: #fff; padding: 0; } .no-print { display: none; } }
+</style></head><body>
+  <div class="card">
+    <p class="eyebrow">KUĞULU TAKI • ÖMÜRLÜK SADAKAT</p>
+    <h1>Kuğu Sadakat Sertifikası</h1>
+    <p class="names">${esc(cert.buyerName)} &amp; ${esc(cert.recipientName)}</p>
+    <div class="qr-box"><img src="${qr}" alt="QR Kod" /></div>
+    <p class="code">${esc(cert.code)}</p>
+    <p class="hint">Sertifikanızı${cert.songUrl ? " ve size özel şarkıyı" : ""} görmek için telefon kameranızla QR kodu okutun.</p>
+  </div>
+  <button class="no-print" onclick="window.print()" style="margin-top:16px;padding:10px 22px;border:none;border-radius:99px;background:#111;color:#d8b979;font-weight:700;cursor:pointer;">Kartı Yazdır / PDF Kaydet</button>
+</body></html>`);
+    win.document.close();
+  }
+
+  async function loadAdminCertificates() {
+    const el = document.getElementById("admin-certificates-list");
+    if (!el) return;
+    try {
+      const res = await fetch("/api/certificates?all=1", { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = Array.isArray(data.certificates) ? data.certificates : [];
+      if (list.length === 0) {
+        el.innerHTML = `<p class="seo-panel-note">Henüz sertifika oluşturulmadı. Yukarıdaki formdan ilk sertifikanızı oluşturup QR kartını yazdırabilirsiniz.</p>`;
+        return;
+      }
+      el.innerHTML = list
+        .map((c) => {
+          const url = buildCertUrl(c.code);
+          const qr = buildQrUrl(url);
+          return `
+          <div class="cms-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid rgba(216,185,121,0.22);border-radius:12px;">
+            <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:240px;">
+              <img src="${qr}" alt="QR ${esc(c.code)}" width="74" height="74" style="border-radius:8px;background:#fff;padding:4px;flex-shrink:0;" />
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="color:#d8b979;letter-spacing:0.06em;">${esc(c.code)}</strong>
+                  <span style="color:#fff;font-weight:600;">${esc(c.buyerName)} → ${esc(c.recipientName)}</span>
+                  ${c.songUrl ? `<span class="status-pill connected" style="font-size:0.72rem;">🎵 Şarkılı</span>` : ""}
+                </div>
+                <small style="color:#a69f96;display:block;margin-top:3px;">${esc(c.productName || "")} • ${esc(c.date || "")}</small>
+                ${c.message ? `<p style="margin:5px 0 0;color:#e5e0d8;font-size:0.86rem;font-style:italic;">"${esc(c.message)}"</p>` : ""}
+                <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;font-size:0.78rem;color:#d8b979;word-break:break-all;">${esc(url)}</a>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn-gold-admin" data-cert-a4="${esc(c.code)}">📄 A5/A4 PDF</button>
+              <button type="button" class="btn-outline-gold" data-cert-print="${esc(c.code)}">QR Kart</button>
+              <button type="button" class="btn-outline-gold" data-cert-copy="${esc(url)}">Linki Kopyala</button>
+              <button type="button" class="btn-ghost-admin" data-cert-delete="${esc(c.code)}">Sil</button>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      el.querySelectorAll("[data-cert-copy]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const url = btn.getAttribute("data-cert-copy");
+          try {
+            await navigator.clipboard.writeText(url);
+            showToast("Sertifika linki kopyalandı!");
+          } catch {
+            showToast(url);
+          }
+        })
+      );
+
+      el.querySelectorAll("[data-cert-a4]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-cert-a4");
+          const cert = list.find((item) => item.code === code);
+          if (cert) openPrintableA4Certificate(cert);
+        })
+      );
+
+      el.querySelectorAll("[data-cert-print]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-cert-print");
+          const cert = list.find((item) => item.code === code);
+          if (cert) openPrintableQrCard(cert);
+        })
+      );
+
+      el.querySelectorAll("[data-cert-delete]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const code = btn.getAttribute("data-cert-delete");
+          const r2 = await fetch("/api/certificates", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "delete", code })
+          });
+          if (r2.ok) {
+            showToast(`${code} sertifikası silindi.`);
+            loadAdminCertificates();
+          }
+        })
+      );
+    } catch {}
+  }
+
+  const certForm = document.getElementById("certificate-form");
+  if (certForm) {
+    const dateInput = certForm.querySelector('input[name="date"]');
+    if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+    certForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const res = await fetch("/api/certificates", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          buyerName: f.buyerName.value.trim(),
+          recipientName: f.recipientName.value.trim(),
+          productName: f.productName.value.trim(),
+          date: f.date.value,
+          songUrl: f.songUrl.value.trim(),
+          message: f.message.value.trim()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        showToast(`Sertifika oluşturuldu: ${data.certificate.code}`);
+        f.buyerName.value = "";
+        f.recipientName.value = "";
+        f.songUrl.value = "";
+        f.message.value = "";
+        loadAdminCertificates();
+      } else {
+        showToast(data.error || "Sertifika oluşturulamadı.");
+      }
+    });
+  }
+
+  const refreshCertsBtn = document.getElementById("refresh-certificates-btn");
+  if (refreshCertsBtn) refreshCertsBtn.addEventListener("click", loadAdminCertificates);
 
   async function runSeoHealthCheck() {
     const sumEl = document.getElementById("seo-audit-summary");

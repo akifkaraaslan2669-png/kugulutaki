@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuğu Sadakat Sertifikanı Oluştur | Kuğulu Takı</title>
+  <meta name="description" content="Kuğulu Takı siparişinize özel Kuğu Sadakat Sertifikanızı, kişisel notunuzu ve QR kodlu şarkınızı 15 saniyede tescil edin." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://www.kugulutaki.com/sertifika-olustur" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=5" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    body.cert-create-page {
+      background: #0c0c0f;
+      color: #f6efe2;
+      min-height: 100vh;
+    }
+    .cert-create-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .cert-create-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .cert-create-head img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .cert-create-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #d8b979;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+    .cert-create-head h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 5.5vw, 2.85rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .cert-create-head p {
+      color: #bfb7ab;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      margin: 0;
+    }
+    .cert-form-card {
+      background: linear-gradient(160deg, #171514 0%, #0f0f13 100%);
+      border: 1px solid rgba(216, 185, 121, 0.32);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .cert-field {
+      margin-bottom: 16px;
+    }
+    .cert-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e6dfd4;
+      margin-bottom: 7px;
+    }
+    .cert-field label span {
+      color: #a69d90;
+      font-weight: 400;
+    }
+    .cert-field input,
+    .cert-field textarea,
+    .cert-field select {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(216, 185, 121, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .cert-field select option {
+      background: #141418;
+      color: #fff;
+    }
+    .cert-field input:focus,
+    .cert-field textarea:focus,
+    .cert-field select:focus {
+      border-color: #d8b979;
+      background: rgba(216, 185, 121, 0.06);
+    }
+    .cert-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 560px) {
+      .cert-row-2 { grid-template-columns: 1fr; }
+    }
+    .cert-submit-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e0c182, #b89146);
+      color: #111;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .cert-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .cert-error {
+      color: #fca5a5;
+      font-size: 0.88rem;
+      margin: 12px 0 0;
+      text-align: center;
+    }
+    .cert-success-card {
+      text-align: center;
+      padding: 12px 4px;
+    }
+    .cert-code-pill {
+      display: inline-block;
+      margin: 14px 0;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid #d8b979;
+      background: rgba(216, 185, 121, 0.12);
+      color: #f3d79b;
+      font-family: monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    .cert-success-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .cert-success-actions a {
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .cert-btn-gold {
+      background: linear-gradient(135deg, #e0c182, #b89146);
+      color: #111;
+    }
+    .cert-btn-ghost {
+      border: 1px solid rgba(216, 185, 121, 0.4);
+      color: #f6efe2;
+    }
+  </style>
+</head>
+<body class="cert-create-page">
+  <div class="cert-create-wrap">
+    <div class="cert-create-head">
+      <a href="/" aria-label="Kuğulu Takı Ana Sayfa">
+        <img src="/public/images/logo.png?v=5" alt="Kuğulu Takı Logosu" width="56" height="56" />
+      </a>
+      <p class="cert-create-eyebrow">KUĞULU TAKI • KİŞİSELLEŞTİRME</p>
+      <h1>Kuğu Sadakat Sertifikanı Oluştur</h1>
+      <p>Kargonuza özel kalın kağıda basılacak sertifikanız ve QR kodlu dijital şarkı kartınız için aşağıdaki bilgileri 15 saniyede doldurun.</p>
+    </div>
+
+    <div class="cert-form-card">
+      <form id="customer-cert-form">
+        <div class="cert-field">
+          <label for="orderId">Shopier Sipariş Numaranız *</label>
+          <input type="text" id="orderId" name="orderId" required placeholder="Örn: 548921" />
+        </div>
+
+        <div class="cert-row-2">
+          <div class="cert-field">
+            <label for="buyerName">Sizin Adınız *</label>
+            <input type="text" id="buyerName" name="buyerName" required placeholder="Örn: Ahmet" maxlength="60" />
+          </div>
+          <div class="cert-field">
+            <label for="recipientName">Sevgilinizin / Hediye Edilen Kişinin Adı *</label>
+            <input type="text" id="recipientName" name="recipientName" required placeholder="Örn: Zeynep" maxlength="60" />
+          </div>
+        </div>
+
+        <div class="cert-field">
+          <label for="productName">Sipariş Ettiğiniz Model</label>
+          <select id="productName" name="productName">
+            <option value="Siyah & Beyaz Çift Kuğu Kalp Kolye">Siyah &amp; Beyaz Çift Kuğu Kalp Kolye</option>
+            <option value="Gümüş Renk Pembe Markiz Kuğu Kolye">Gümüş Renk Pembe Markiz Kuğu Kolye</option>
+            <option value="Gümüş Renk Kristal Beyaz Kuğu Kolye">Gümüş Renk Kristal Beyaz Kuğu Kolye</option>
+            <option value="Gümüş Renk Pembe Damla Taşlı Kuğu Kolye">Gümüş Renk Pembe Damla Taşlı Kuğu Kolye</option>
+            <option value="Gold Lila Markiz Kuğu Kolye">Gold Lila Markiz Kuğu Kolye</option>
+            <option value="Gold Pembe Markiz Kuğu Kolye">Gold Pembe Markiz Kuğu Kolye</option>
+            <option value="Gold Kristal Beyaz Markiz Kuğu Kolye">Gold Kristal Beyaz Markiz Kuğu Kolye</option>
+            <option value="Gümüş Renk Beyaz & Pembe Markiz Kuğu Kolye">Gümüş Renk Beyaz &amp; Pembe Markiz Kuğu Kolye</option>
+            <option value="Gold Pembe Damla Taşlı Kuğu Kolye">Gold Pembe Damla Taşlı Kuğu Kolye</option>
+          </select>
+        </div>
+
+        <div class="cert-field">
+          <label for="message">Özel Aşk Notunuz <span>(İsteğe bağlı — sertifikanızda yer alır)</span></label>
+          <textarea id="message" name="message" rows="3" maxlength="260" placeholder="Örn: Kuğular gibi ömür boyu sadece sana... İyi ki varsın."></textarea>
+        </div>
+
+        <div class="cert-field">
+          <label for="songUrl">🎵 Bizim Şarkımız Linki <span>(İsteğe bağlı — Spotify veya YouTube linki)</span></label>
+          <input type="url" id="songUrl" name="songUrl" placeholder="https://open.spotify.com/track/..." />
+        </div>
+
+        <button type="submit" class="cert-submit-btn" id="cert-submit-btn">✦ Sertifikamı Tescil Et</button>
+        <p class="cert-error" id="cert-error" hidden></p>
+      </form>
+
+      <div id="cert-success" class="cert-success-card" hidden>
+        <p class="cert-create-eyebrow">TESCİL TAMAMLANDI</p>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;margin:0 0 8px;color:#fff;">Sertifikanız Hazırlandı 🦢</h2>
+        <p style="color:#c9c1b5;font-size:0.93rem;line-height:1.65;margin:0;">
+          Resmi tescil numaranız kalıcı olarak kaydedildi. Sertifikanız özel kalın kağıda QR kodunuzla birlikte basılarak kargonuza eklenecektir.
+        </p>
+        <div class="cert-code-pill" id="success-code">KGL-26-0001</div>
+        <div class="cert-success-actions">
+          <a href="/sertifika" id="view-cert-link" class="cert-btn-gold">Sertifikamı Gör →</a>
+          <a href="/" class="cert-btn-ghost">Ana Sayfaya Dön</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const siparis = params.get("siparis") || params.get("order") || "";
+      const ad = params.get("ad") || "";
+      const form = document.getElementById("customer-cert-form");
+      const errEl = document.getElementById("cert-error");
+      const btn = document.getElementById("cert-submit-btn");
+      const successBox = document.getElementById("cert-success");
+
+      if (siparis) {
+        form.orderId.value = siparis.replace(/[^a-zA-Z0-9-]/g, "");
+      }
+      if (ad) {
+        form.buyerName.value = ad;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errEl.hidden = true;
+        btn.disabled = true;
+        btn.textContent = "Tescil ediliyor...";
+
+        try {
+          const res = await fetch("/api/certificates", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "customer_submit",
+              orderId: form.orderId.value.trim(),
+              buyerName: form.buyerName.value.trim(),
+              recipientName: form.recipientName.value.trim(),
+              productName: form.productName.value,
+              message: form.message.value.trim(),
+              songUrl: form.songUrl.value.trim()
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok || !data.certificate) {
+            errEl.textContent = data.error || "Bir hata oluştu, lütfen bilgilerinizi kontrol edin.";
+            errEl.hidden = false;
+            btn.disabled = false;
+            btn.textContent = "✦ Sertifikamı Tescil Et";
+            return;
+          }
+          const code = data.certificate.code;
+          document.getElementById("success-code").textContent = code;
+          document.getElementById("view-cert-link").href = "/sertifika?kod=" + encodeURIComponent(code);
+          form.hidden = true;
+          successBox.hidden = false;
+        } catch {
+          errEl.textContent = "Bağlantı hatası. Lütfen tekrar deneyin.";
+          errEl.hidden = false;
+          btn.disabled = false;
+          btn.textContent = "✦ Sertifikamı Tescil Et";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

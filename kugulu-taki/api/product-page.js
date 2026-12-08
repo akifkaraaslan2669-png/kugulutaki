@@ -255,8 +255,11 @@ export default async function handler(req, res) {
               ${product.oldPrice > product.price ? `<span class="modal-price-old">${Number(product.oldPrice).toLocaleString("tr-TR")} TL</span><span class="modal-save-pill">${Number(product.oldPrice - product.price).toLocaleString("tr-TR")} TL İndirim</span>` : ""}
             </div>
 
-            <div class="modal-included-box">
-              <strong>✦ Hediyeye Hazır Gönderim:</strong> LED ışıklı siyah kadife kutu + özel hediye not kartı fiyata dahildir.
+            <div class="modal-included-box" style="line-height:1.65;">
+              <strong>✦ Shopier'de 3 Paket Seçeneği (500 TL Üzeri Kargo Ücretsiz):</strong><br />
+              • <strong>Sadece Kolye:</strong> 299 TL<br />
+              • <strong>Kolye + LED Işıklı Siyah Kadife Kutu:</strong> 499 TL<br />
+              • <strong>Kolye + LED Kutu + Özel Hediye Not Kartı:</strong> <strong>519 TL (ÜCRETSİZ KARGO!)</strong>
             </div>
 
             <p class="modal-description">${esc(product.description || "")}</p>
@@ -276,7 +279,7 @@ export default async function handler(req, res) {
             </div>
 
             <div class="modal-note-box">
-              <label for="pdp-gift-note" class="modal-note-label">💌 Hediye Notunuz <span>(Ücretsiz • Kutu kapağına eklenir)</span></label>
+              <label for="pdp-gift-note" class="modal-note-label">💌 Hediye Notunuz <span>(+10 TL • Kutu kapağına eklenir)</span></label>
               <textarea id="pdp-gift-note" rows="2" maxlength="160" placeholder="Örn: Seninle her an daha güzel... Seni çok seviyorum."></textarea>
             </div>
 
@@ -313,7 +316,7 @@ export default async function handler(req, res) {
 
   <div class="drawer-overlay" id="cart-overlay"></div>
   <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
-    <div class="cart-header"><div><h3>Sepetiniz</h3><span class="cart-header-sub">LED Işıklı Kutu &amp; Not Kartı Dahil</span></div><button class="icon-close-btn" id="cart-close-btn">✕</button></div>
+    <div class="cart-header"><div><h3>Sepetiniz</h3><span class="cart-header-sub">LED Işıklı Kutu Ücretsiz • Not Kartı +10 TL</span></div><button class="icon-close-btn" id="cart-close-btn">✕</button></div>
     <div class="cart-body" id="cart-items-container"></div>
     <div class="cart-footer" id="cart-footer"><div class="cart-savings-bar" id="cart-savings-bar"></div><div class="cart-total-row"><span>Toplam Tutar</span><strong id="cart-total-price">0 TL</strong></div><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg btn-full" id="cart-checkout-btn">Shopier ile Güvenli Ödemeye Geç</a></div>
   </aside>

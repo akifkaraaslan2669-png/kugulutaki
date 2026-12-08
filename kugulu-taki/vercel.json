@@ -53,6 +53,14 @@
       "destination": "/sepet.html"
     },
     {
+      "source": "/sertifika",
+      "destination": "/sertifika.html"
+    },
+    {
+      "source": "/sertifika-olustur",
+      "destination": "/sertifika-olustur.html"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     }

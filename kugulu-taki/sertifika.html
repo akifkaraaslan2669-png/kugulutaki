@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuğu Sadakat Sertifikası | Kuğulu Takı</title>
+  <meta name="description" content="Kuğulu Takı Kuğu Sadakat Sertifikası doğrulama sayfası. Kuğular ömür boyu tek eş seçer — isme özel seri numaralı sertifikanızı ve şarkı kartınızı görüntüleyin." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://www.kugulutaki.com/sertifika" />
+
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kuğulu Takı" />
+  <meta property="og:url" content="https://www.kugulutaki.com/sertifika" />
+  <meta property="og:title" content="Kuğu Sadakat Sertifikası | Kuğulu Takı" />
+  <meta property="og:description" content="Kuğular ömür boyu tek bir eş seçer. İsme özel seri numaralı Kuğu Sadakat Sertifikası sorgulama." />
+  <meta property="og:image" content="https://www.kugulutaki.com/public/images/editorial-bento-gumus.jpg" />
+  <meta name="theme-color" content="#0b0b0e" />
+
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest?v=9" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/css/styles.css?v=19" />
+
+  <style>
+    .cert-lookup-box {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      display: flex;
+      gap: 10px;
+    }
+    .cert-lookup-box input {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(28, 25, 23, 0.18);
+      font-size: 0.96rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .cert-document {
+      max-width: 680px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 22%, #1d1924 0%, #0b0a0f 75%);
+      color: #f8f5ef;
+      border: 2px solid rgba(216, 185, 121, 0.62);
+      border-radius: 22px;
+      padding: 40px 30px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .cert-inner-frame {
+      border: 1px solid rgba(216, 185, 121, 0.28);
+      border-radius: 14px;
+      padding: 32px 22px;
+    }
+    .cert-logo {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 12px;
+      object-fit: contain;
+    }
+    .cert-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.26em;
+      color: #d8b979;
+      text-transform: uppercase;
+    }
+    .cert-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 5vw, 2.55rem);
+      font-weight: 500;
+      margin: 8px 0 14px;
+      color: #ffffff;
+    }
+    .cert-names {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+      font-style: italic;
+      color: #e6cfa0;
+      margin: 14px 0;
+    }
+    .cert-pledge {
+      font-size: 0.94rem;
+      line-height: 1.7;
+      color: rgba(248, 245, 239, 0.84);
+      max-width: 500px;
+      margin: 0 auto 18px;
+    }
+    .cert-msg-quote {
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 2px solid #d8b979;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-style: italic;
+      color: #f3ece0;
+      margin: 16px auto;
+      max-width: 480px;
+    }
+    .cert-meta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(216, 185, 121, 0.22);
+      font-size: 0.82rem;
+      color: rgba(248, 245, 239, 0.72);
+    }
+    .cert-song-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #c9a45c, #e6cfa0);
+      color: #0b0b0e;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+    @media (max-width: 560px) {
+      .cert-lookup-box { flex-direction: column; }
+      .cert-document { padding: 20px 14px; }
+      .cert-inner-frame { padding: 24px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header overlay-header solid-dark" id="site-header">
+    <div class="container overlay-header-inner">
+      <button class="overlay-menu-btn" id="mobile-menu-btn" aria-label="Menüyü Aç" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6.5" x2="21" y2="6.5"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17.5" x2="21" y2="17.5"></line></svg>
+      </button>
+      <a href="/" class="overlay-brand" aria-label="Kuğulu Takı Ana Sayfa">
+        <img src="/public/images/logo.png?v=5" alt="Kuğulu Takı Logo" class="overlay-brand-logo" width="58" height="58" />
+      </a>
+      <button class="overlay-cart-btn" id="cart-open-btn" aria-label="Sepetim">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7V5a3 3 0 0 1 6 0v2"></path></svg>
+        <span class="overlay-cart-badge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+  <aside class="mobile-nav-drawer dark-drawer" id="mobile-nav-drawer" aria-hidden="true">
+    <div class="mobile-nav-header">
+      <div class="brand-logo"><img src="/public/images/logo.png?v=5" alt="Kuğulu Takı" class="brand-avatar-sm" width="38" height="38" /><span class="brand-name light">Kuğulu Takı</span></div>
+      <button class="icon-close-btn dark-close" id="mobile-nav-close" aria-label="Kapat">✕</button>
+    </div>
+    <nav class="mobile-nav-links">
+      <a href="/" class="mobile-link">Ana Sayfa</a>
+      <a href="/kugulu-kolye" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
+      <a href="/urun/siyah-beyaz-cift-kugu-kalp-kolye" class="mobile-link">Siyah &amp; Beyaz Çift Kuğu</a>
+      <a href="/sertifika" class="mobile-link">Kuğu Sadakat Sertifikası</a>
+      <a href="/siparis-takip" class="mobile-link subtle-link">Sipariş Takip</a>
+      <a href="/iletisim" class="mobile-link subtle-link">İletişim</a>
+    </nav>
+    <div class="mobile-nav-footer"><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">Shopier Mağazasına Git</a></div>
+  </aside>
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <nav class="breadcrumb-nav" aria-label="Sayfa Yolu">
+          <a href="/">Ana Sayfa</a><span>/</span><span aria-current="page">Kuğu Sadakat Sertifikası</span>
+        </nav>
+        <h1 class="subpage-title">Kuğu Sadakat Sertifikası</h1>
+        <p class="subpage-lead">Kuğular ömür boyu tek bir eş seçer. Kutunuzun içindeki seri numarasını girerek isme özel tescillenmiş sertifikanızı ve şarkı kartınızı görüntüleyin.</p>
+      </div>
+    </section>
+
+    <section class="prose-section">
+      <div class="container">
+        <form id="cert-lookup-form" class="cert-lookup-box">
+          <input type="text" id="cert-code-input" placeholder="Seri No (Örn: KGL-2026-0001)" required />
+          <button type="submit" class="btn btn-gold">Sertifikayı Doğrula</button>
+        </form>
+
+        <div id="cert-result-area">
+          <div class="prose-card" style="max-width:680px;margin:0 auto;text-align:center;">
+            <h2 style="margin-top:0;">Ömür Boyu Tek Kişi Adına Tescilli Hediye</h2>
+            <p>
+              <strong>Kuğulu Takı</strong> özel hediye paketlerinde talep üzerine hazırlanan <strong>Kuğu Sadakat Sertifikası</strong>, benzersiz bir seri numarası ve isteğe bağlı <strong>QR Kodlu Şarkı Kartı</strong> ile birlikte gelir.
+            </p>
+            <p>
+              Sevgilinize veya eşinize bu özel tescilli hediyeyi armağan etmek için amiral modelimiz <strong>Siyah &amp; Beyaz Çift Kuğu Kalp Kolye</strong>'yi hemen inceleyin:
+            </p>
+            <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <a href="/urun/siyah-beyaz-cift-kugu-kalp-kolye" class="btn btn-gold">Siyah &amp; Beyaz Çift Kuğu'yu İncele →</a>
+              <a href="/kugulu-kolye" class="btn btn-outline-dark">Tüm Koleksiyon</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom-inner" style="padding:24px 0">
+      <p>© 2026 Kuğulu Takı. Tüm hakları saklıdır.</p>
+      <p><a href="/">Ana Sayfa</a> • <a href="/kugulu-kolye">Kuğulu Kolye</a> • <a href="/siparis-takip">Sipariş Takip</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/config.js?v=11" defer></script>
+  <script src="/js/products.js?v=11" defer></script>
+  <script src="/js/app.js?v=15" defer></script>
+  <script src="/js/analytics.js?v=2" defer></script>
+  <script>
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    async function lookupCert(code) {
+      const area = document.getElementById("cert-result-area");
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return;
+      area.innerHTML = '<p style="text-align:center;color:#78716c;">Sertifika doğrulanıyor...</p>';
+      try {
+        const res = await fetch("/api/certificates?code=" + encodeURIComponent(clean));
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          area.innerHTML = `<div class="prose-card" style="max-width:560px;margin:0 auto;text-align:center;"><p style="color:#b91c1c;margin:0;"><strong>Bulunamadı:</strong> ${esc(data.error || "Geçersiz seri numarası.")}</p></div>`;
+          return;
+        }
+        const c = data.certificate;
+        area.innerHTML = `
+          <div class="cert-document">
+            <div class="cert-inner-frame">
+              <img src="/public/images/logo.png?v=5" alt="Kuğulu Takı" class="cert-logo" width="66" height="66" />
+              <div class="cert-eyebrow">KUĞULU TAKI • ÖMÜR BOYU SADAKAT TESCİLİ</div>
+              <h2 class="cert-heading">Kuğu Sadakat Sertifikası</h2>
+              <div class="cert-names">${esc(c.buyerName)} &amp; ${esc(c.recipientName)}</div>
+              <p class="cert-pledge">
+                Doğada kuğular ömür boyu yalnızca tek bir eş seçer. Bu özel <strong>${esc(c.productName)}</strong>,
+                <strong>${esc(c.buyerName)}</strong> tarafından yalnızca <strong>${esc(c.recipientName)}</strong> adına tescillenmiştir.
+              </p>
+              ${c.message ? `<blockquote class="cert-msg-quote">“${esc(c.message)}”</blockquote>` : ""}
+              ${c.songUrl ? `<a href="${esc(c.songUrl)}" target="_blank" rel="noopener noreferrer" class="cert-song-btn">🎵 Bizim Şarkımızı Dinle →</a>` : ""}
+              <div style="margin-top:16px;">
+                <button type="button" id="download-story-btn" class="btn btn-outline-light" style="border:1px solid rgba(216,185,121,0.55);color:#f3d79b;background:rgba(216,185,121,0.08);padding:10px 20px;border-radius:999px;font-size:0.86rem;font-weight:600;cursor:pointer;">📸 Story Kartı İndir (9:16)</button>
+              </div>
+              <div class="cert-meta-row">
+                <span><strong>Resmi Tescil No:</strong> ${esc(c.code)}</span>
+                <span><strong>Tescil Tarihi:</strong> ${esc(c.date)}</span>
+                <span><strong>Durum:</strong> Doğrulandı ✓</span>
+              </div>
+            </div>
+          </div>
+        `;
+        const storyBtn = document.getElementById("download-story-btn");
+        if (storyBtn) {
+          storyBtn.addEventListener("click", () => downloadStoryCard(c));
+        }
+      } catch {
+        area.innerHTML = '<div class="prose-card" style="max-width:560px;margin:0 auto;text-align:center;"><p style="color:#b91c1c;margin:0;">Bağlantı hatası oluştu. Lütfen tekrar deneyin.</p></div>';
+      }
+    }
+
+    function downloadStoryCard(c) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createRadialGradient(540, 420, 80, 540, 960, 1250);
+      grad.addColorStop(0, "#1f1b16");
+      grad.addColorStop(1, "#09090c");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      ctx.strokeStyle = "#c9a45c";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(56, 56, 968, 1808);
+      ctx.strokeStyle = "rgba(201,164,92,0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(76, 76, 928, 1768);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#d8b979";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("KUĞULU TAKI  •  ÖMÜRLÜK SADAKAT", 540, 290);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 84px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText("Sadece Tek Bir Kalbe", 540, 410);
+
+      ctx.strokeStyle = "#c9a45c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(390, 470);
+      ctx.lineTo(690, 470);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e8cc8d";
+      ctx.font = "600 72px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(`${c.buyerName || ""}  ♥  ${c.recipientName || ""}`, 540, 620);
+
+      ctx.fillStyle = "#d8d0c4";
+      ctx.font = "400 32px 'Plus Jakarta Sans', sans-serif";
+      const lines = [
+        "Kuğular doğada yaşamları boyunca",
+        "yalnızca tek bir eş seçer.",
+        "Bu özel kuğu kolye ömür boyu",
+        "sadece tek bir kalp adına tescillenmiştir."
+      ];
+      lines.forEach((line, i) => ctx.fillText(line, 540, 760 + i * 54));
+
+      if (c.message) {
+        ctx.fillStyle = "#f6efe2";
+        ctx.font = "italic 46px 'Cormorant Garamond', Georgia, serif";
+        const words = (`“${c.message}”`).split(" ");
+        let cur = "";
+        const qLines = [];
+        for (const w of words) {
+          if ((cur + " " + w).length > 34) {
+            qLines.push(cur.trim());
+            cur = w;
+          } else {
+            cur += " " + w;
+          }
+        }
+        if (cur.trim()) qLines.push(cur.trim());
+        qLines.slice(0, 4).forEach((ql, idx) => ctx.fillText(ql, 540, 1080 + idx * 62));
+      }
+
+      ctx.fillStyle = "#d8b979";
+      ctx.font = "700 34px monospace";
+      ctx.fillText(`TESCİL NO: ${c.code || ""}`, 540, 1540);
+
+      ctx.fillStyle = "#a69e92";
+      ctx.font = "500 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`${c.productName || "Siyah & Beyaz Çift Kuğu Kalp Kolye"}  •  ${c.date || ""}`, 540, 1610);
+
+      ctx.fillStyle = "#d8b979";
+      ctx.font = "700 30px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("@KUGULUTAKI  •  WWW.KUGULUTAKI.COM", 540, 1740);
+
+      const finish = () => {
+        const a = document.createElement("a");
+        a.download = `kugulutaki-story-${(c.code || "sertifika").toLowerCase()}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      };
+
+      const logo = new Image();
+      logo.crossOrigin = "anonymous";
+      logo.onload = () => {
+        ctx.drawImage(logo, 470, 125, 140, 140);
+        finish();
+      };
+      logo.onerror = finish;
+      logo.src = "/public/images/logo.png?v=5";
+    }
+
+    document.getElementById("cert-lookup-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      lookupCert(document.getElementById("cert-code-input").value);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = params.get("kod") || params.get("code");
+    if (urlCode) {
+      document.getElementById("cert-code-input").value = urlCode;
+      lookupCert(urlCode);
+    }
+  </script>
+</body>
+</html>

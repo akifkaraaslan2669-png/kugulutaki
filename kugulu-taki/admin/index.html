@@ -235,11 +235,14 @@
           <div class="panel-card">
             <div class="panel-head">
               <h2>Sipariş Yönetimi (Shopier Gerçek Siparişler)</h2>
-              <a href="https://www.shopier.com/m/orders.php" target="_blank" rel="noopener noreferrer" class="btn-outline-gold">Shopier Paneli →</a>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" id="sync-order-emails-btn" class="btn-gold-admin btn-sm">📧 Yeni Siparişlere Otomatik Mail At</button>
+                <a href="https://www.shopier.com/m/orders.php" target="_blank" rel="noopener noreferrer" class="btn-outline-gold">Shopier Paneli →</a>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="admin-table">
-                <thead><tr><th>Sipariş No</th><th>Tarih</th><th>Müşteri</th><th>Şehir</th><th>Ürün</th><th>Tutar</th><th>Durum</th></tr></thead>
+                <thead><tr><th>Sipariş No</th><th>Tarih</th><th>Müşteri</th><th>Şehir</th><th>Ürün</th><th>Tutar</th><th>Durum</th><th>Sertifika</th></tr></thead>
                 <tbody id="orders-tbody"></tbody>
               </table>
             </div>
@@ -266,6 +269,31 @@
               <button type="button" id="refresh-reviews-btn" class="btn-outline-gold">Yenile</button>
             </div>
             <div id="admin-reviews-list" class="cms-stack"></div>
+          </div>
+
+          <div class="panel-card" style="margin-top:16px">
+            <div class="panel-head">
+              <h2>Kuğu Sadakat Sertifikası &amp; QR Kart Oluşturucu</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="/sertifika" target="_blank" rel="noopener noreferrer" class="btn-ghost-admin">Sertifika Sayfası →</a>
+                <button type="button" id="refresh-certificates-btn" class="btn-outline-gold">Yenile</button>
+              </div>
+            </div>
+            <p class="seo-panel-note">Sipariş veren müşteri için seri numaralı (ör. <code>KGL-2026-0001</code>) dijital sertifika ve kutunun içine koyabileceğiniz yazdırılabilir QR kod kartı oluşturun.</p>
+            <form id="certificate-form" class="cms-form" style="margin-bottom:18px">
+              <div class="form-row-2">
+                <label>Hediye Eden Kişi (Alan)<input type="text" name="buyerName" required placeholder="Örn: Ahmet Yılmaz" /></label>
+                <label>Hediye Edilen Kişi (Ömürlük Eş)<input type="text" name="recipientName" required placeholder="Örn: Zeynep Kaya" /></label>
+              </div>
+              <div class="form-row-2">
+                <label>Ürün Adı<input type="text" name="productName" value="Siyah & Beyaz Çift Kuğu Kalp Kolye" /></label>
+                <label>Tarih<input type="date" name="date" /></label>
+              </div>
+              <label>Bizim Şarkımız Linki — İsteğe Bağlı (Spotify / YouTube)<input type="url" name="songUrl" placeholder="https://open.spotify.com/track/..." /></label>
+              <label>Kişisel Aşk Notu — İsteğe Bağlı<textarea name="message" rows="2" placeholder="Kuğular gibi ömür boyu sadece sana..."></textarea></label>
+              <button type="submit" class="btn-gold-admin">✦ Sertifika &amp; QR Kod Oluştur</button>
+            </form>
+            <div id="admin-certificates-list" class="cms-stack"></div>
           </div>
         </section>
 
@@ -426,6 +454,6 @@
   </div>
 
   <div class="admin-toast" id="admin-toast"></div>
-  <script src="/admin/admin.js?v=3" defer></script>
+  <script src="/admin/admin.js?v=6" defer></script>
 </body>
 </html>

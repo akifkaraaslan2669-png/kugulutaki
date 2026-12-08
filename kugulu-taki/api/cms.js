@@ -37,6 +37,8 @@ async function fetchShopierOrdersFull() {
         id: String(o.id || o.orderId || "-"),
         date: String(o.dateCreated || o.createdAt || "").slice(0, 10),
         customer: buyerName,
+        email: o.shippingInfo?.email || o.billingInfo?.email || o.buyerEmail || "",
+        phone: o.shippingInfo?.phone || o.billingInfo?.phone || o.buyerPhone || "",
         city: o.shippingInfo?.city || o.billingInfo?.city || "-",
         product: firstItem?.title || o.productTitle || "Kuğu Kolye",
         qty: Number(firstItem?.quantity || 1) || 1,
@@ -128,7 +130,7 @@ export default async function handler(req, res) {
             ? p.highlights
             : [
                 "LED ışıklı siyah kadife hediye kutusu fiyata dahil",
-                "Ücretsiz özel tasarım hediye not kartı dahil",
+                "Özel tasarım hediye not kartı seçeneği (+10 TL)",
                 "Shopier 256-Bit SSL güvenli ödeme altyapısı"
               ]
         };
