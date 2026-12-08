@@ -1040,6 +1040,8 @@
   function renderCart() {
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
     if (cartBadge) cartBadge.textContent = String(totalCount);
+    const floatBadge = document.getElementById("floating-cart-badge");
+    if (floatBadge) floatBadge.textContent = String(totalCount);
 
     const promoBar = document.getElementById("cart-promo-bar");
     if (promoBar) {
@@ -1345,9 +1347,33 @@
   }
 
   function initCartEvents() {
-    if (cartOpenBtn) cartOpenBtn.addEventListener("click", openCart);
+    if (cartOpenBtn) {
+      cartOpenBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.location.href = "/sepet";
+      });
+    }
     if (cartCloseBtn) cartCloseBtn.addEventListener("click", closeCart);
     if (cartOverlay) cartOverlay.addEventListener("click", closeCart);
+
+    // Sol altta sabit "Sepete Git" butonu (/sepet sayfası hariç tüm sayfalarda)
+    if (!window.location.pathname.startsWith("/sepet") && !document.getElementById("floating-cart-btn")) {
+      const btn = document.createElement("a");
+      btn.href = "/sepet";
+      btn.id = "floating-cart-btn";
+      btn.className = "floating-cart-btn";
+      btn.setAttribute("aria-label", "Sepete Git");
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      btn.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7h12l-1 13H7L6 7z"></path>
+          <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        <span>Sepete Git</span>
+        <strong class="floating-cart-badge" id="floating-cart-badge">${count}</strong>
+      `;
+      document.body.appendChild(btn);
+    }
   }
 
   /* --------------------------------------------------------------------------
