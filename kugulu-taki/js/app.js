@@ -300,6 +300,31 @@
         }
       } catch {}
 
+      function compressReviewPhoto(file) {
+        return new Promise((resolve) => {
+          if (!file || !file.type.startsWith("image/")) return resolve("");
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 640;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", 0.72));
+            };
+            img.onerror = () => resolve("");
+            img.src = reader.result;
+          };
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(file);
+        });
+      }
+
       const listHtml =
         list.length === 0
           ? `<div class="reviews-empty-state">
@@ -311,6 +336,11 @@
                   <article class="real-review-item">
                     <div class="real-review-stars">${"★".repeat(Number(r.rating) || 5)}${"☆".repeat(5 - (Number(r.rating) || 5))}</div>
                     <p>"${escHtml(r.comment || r.text)}"</p>
+                    ${
+                      r.photo
+                        ? `<div style="margin:8px 0 10px;"><a href="${escHtml(r.photo)}" target="_blank" rel="noopener noreferrer"><img src="${escHtml(r.photo)}" alt="${escHtml(r.name)} müşteri fotoğrafı" style="width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid rgba(201,164,92,0.4);" loading="lazy" /></a></div>`
+                        : ""
+                    }
                     <div class="real-review-meta">
                       <strong>${escHtml(r.name)} • ${escHtml(r.productName || r.product || "Kuğulu Kolye")}</strong>
                       <span>${escHtml(r.date || "")}</span>
@@ -340,12 +370,50 @@
           </div>
           <select name="productSlug" aria-label="Ürün">${prodOptions}</select>
           <textarea name="comment" rows="3" placeholder="Kolye, kutu ve hediye deneyiminizi paylaşın... *" minlength="8" maxlength="400" required></textarea>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 6px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px dashed rgba(201,164,92,0.65);border-radius:10px;cursor:pointer;font-size:0.84rem;font-weight:600;color:#44403c;background:#faf7f0;">
+              📷 Fotoğraf Ekle (İsteğe bağlı)
+              <input type="file" id="review-photo-input" accept="image/*" hidden />
+            </label>
+            <img id="review-photo-preview" alt="Önizleme" hidden style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(201,164,92,0.5);" />
+            <button type="button" id="review-photo-clear" hidden style="border:none;background:none;color:#b91c1c;font-size:0.8rem;cursor:pointer;">Kaldır</button>
+          </div>
           <button type="submit" class="btn btn-gold btn-full" id="review-submit-btn">Yorumu Gönder</button>
         </form>
       `;
 
       const form = document.getElementById("customer-review-form");
+      let uploadedPhotoDataUrl = "";
       if (form) {
+        const uParams = new URLSearchParams(window.location.search);
+        const puanParam = uParams.get("puan");
+        if (puanParam && ["1", "2", "3", "4", "5"].includes(puanParam)) {
+          form.rating.value = puanParam;
+        }
+        const photoInput = document.getElementById("review-photo-input");
+        const photoPreview = document.getElementById("review-photo-preview");
+        const photoClear = document.getElementById("review-photo-clear");
+        if (photoInput) {
+          photoInput.addEventListener("change", async () => {
+            const file = photoInput.files?.[0];
+            if (!file) return;
+            uploadedPhotoDataUrl = await compressReviewPhoto(file);
+            if (uploadedPhotoDataUrl && photoPreview && photoClear) {
+              photoPreview.src = uploadedPhotoDataUrl;
+              photoPreview.hidden = false;
+              photoClear.hidden = false;
+            }
+          });
+        }
+        if (photoClear) {
+          photoClear.addEventListener("click", () => {
+            uploadedPhotoDataUrl = "";
+            if (photoInput) photoInput.value = "";
+            if (photoPreview) photoPreview.hidden = true;
+            photoClear.hidden = true;
+          });
+        }
+
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
           const btn = document.getElementById("review-submit-btn");
@@ -362,7 +430,8 @@
                 rating: Number(form.rating.value),
                 productSlug: sel.value,
                 productName,
-                comment: form.comment.value.trim()
+                comment: form.comment.value.trim(),
+                photo: uploadedPhotoDataUrl
               })
             });
             const data = await res.json();
@@ -370,6 +439,9 @@
               showToast(data.error || "Yorum gönderilemedi.");
             } else {
               form.reset();
+              uploadedPhotoDataUrl = "";
+              if (photoPreview) photoPreview.hidden = true;
+              if (photoClear) photoClear.hidden = true;
               showToast(data.message || "Yorumunuz alındı! Onay sonrası yayınlanacaktır.");
             }
           } catch {

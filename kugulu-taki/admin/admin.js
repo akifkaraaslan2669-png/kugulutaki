@@ -894,6 +894,7 @@
             <div>
               <strong>${esc(r.name)}</strong> • <span style="color:#d8b979">${"★".repeat(Number(r.rating) || 5)}</span> • <small style="color:#a69f96">${esc(r.productName || "")} (${esc(r.date || "")})</small>
               <p style="margin:6px 0 0;color:#e5e0d8;font-size:0.9rem;">${esc(r.comment)}</p>
+              ${r.photo ? `<div style="margin-top:8px;"><a href="${esc(r.photo)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.photo)}" alt="Müşteri fotoğrafı" style="width:78px;height:78px;object-fit:cover;border-radius:8px;border:1px solid rgba(216,185,121,0.4);" /></a></div>` : ""}
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <span class="status-pill ${r.approved ? "connected" : ""}" style="font-size:0.78rem;">${r.approved ? "Yayında" : "Onay Bekliyor"}</span>

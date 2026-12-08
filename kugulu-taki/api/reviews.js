@@ -55,6 +55,9 @@ export default async function handler(req, res) {
     const productName = String(body.productName || "Kuğulu Kolye").trim().slice(0, 90);
     const rating = Math.max(1, Math.min(5, Math.round(Number(body.rating) || 5)));
     const comment = String(body.comment || "").trim().slice(0, 400);
+    const rawPhoto = typeof body.photo === "string" ? body.photo.trim() : "";
+    const photo =
+      rawPhoto.startsWith("data:image/") && rawPhoto.length <= 220000 ? rawPhoto : "";
 
     if (name.length < 2 || comment.length < 8) {
       return res.status(400).json({ ok: false, error: "Lütfen adınızı ve en az 8 karakterlik yorumunuzu yazın." });
@@ -68,6 +71,7 @@ export default async function handler(req, res) {
       productName,
       rating,
       comment,
+      photo,
       date: new Date().toISOString().slice(0, 10),
       approved: false
     };
