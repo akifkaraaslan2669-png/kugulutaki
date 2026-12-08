@@ -154,6 +154,15 @@ async function sendResendEmail({ to, subject, html }) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
+  /* GET ?action=sent_list — Admin paneli hangi siparişlere mail gittiğini görüp butonları kilitler */
+  if (req.method === "GET" && req.query.action === "sent_list") {
+    if (!verifySessionCookie(req)) {
+      return res.status(401).json({ ok: false, error: "Yetkisiz erişim." });
+    }
+    const sentSet = await loadSentSet();
+    return res.status(200).json({ ok: true, sent: Array.from(sentSet) });
+  }
+
   /* GET ?action=sync — ONLY emails orders that selected the +50 TL Sertifika option */
   if (req.method === "GET") {
     const cronSecret = process.env.CRON_SECRET;
@@ -194,7 +203,7 @@ export default async function handler(req, res) {
         o.buyerName ||
         "Değerli Müşterimiz";
 
-      if (!orderId || !email || sentSet.has(orderId)) continue;
+      if (!orderId || !email || sentSet.has(orderId) || sentSet.has(`certificate:${orderId}`)) continue;
 
       const sent = await sendResendEmail({
         to: email,
@@ -203,6 +212,7 @@ export default async function handler(req, res) {
       });
       if (sent.ok) {
         sentSet.add(orderId);
+        sentSet.add(`certificate:${orderId}`);
         results.push({ orderId, email, status: "sent" });
       } else {
         results.push({ orderId, email, status: "failed", error: sent.error });
@@ -234,6 +244,33 @@ export default async function handler(req, res) {
         return res.status(400).json({ ok: false, error: "Bu siparişte geçerli e-posta adresi bulunamadı." });
       }
 
+      const isTest = orderId === "TEST01";
+      const sentSet = await loadSentSet();
+      const lockKey = `${emailType}:${orderId}`;
+      const legacyCertLock = emailType === "certificate" && sentSet.has(orderId);
+
+      /* Spam koruması: Gerçek siparişlere aynı mail tipi asla 2. kez gönderilmez */
+      if (!isTest && (sentSet.has(lockKey) || legacyCertLock)) {
+        return res.status(409).json({
+          ok: false,
+          alreadySent: true,
+          error: "⚠️ Spam koruması: Bu siparişe bu e-posta zaten gönderildi!"
+        });
+      }
+
+      /* Test maillerinde bile 20 sn arka arkaya tıklama koruması */
+      if (isTest && isRedisConfigured()) {
+        const coolKey = `kgl:test_cool:${emailType}:${to.toLowerCase()}`;
+        const coolRes = await redisPipeline([["GET", coolKey]]);
+        if (coolRes?.[0]?.result) {
+          return res.status(429).json({
+            ok: false,
+            error: "⚠️ Lütfen yeni test maili için 20 saniye bekleyin."
+          });
+        }
+        await redisPipeline([["SET", coolKey, "1", "EX", "20"]]);
+      }
+
       const subject =
         emailType === "review"
           ? "Siparişinizi Nasıl Buldunuz? ★ — Kuğulu Takı"
@@ -246,13 +283,14 @@ export default async function handler(req, res) {
       const sent = await sendResendEmail({ to, subject, html });
       if (!sent.ok) return res.status(400).json(sent);
 
-      if (emailType === "certificate" && orderId && orderId !== "TEST01") {
-        const sentSet = await loadSentSet();
-        sentSet.add(orderId);
+      if (!isTest && orderId) {
+        sentSet.add(lockKey);
+        if (emailType === "certificate") sentSet.add(orderId);
         await saveSentSet(sentSet);
       }
       return res.status(200).json({
         ok: true,
+        lockKey,
         message:
           emailType === "review"
             ? `${to} adresine yıldızlı yorum anketi maili gönderildi!`

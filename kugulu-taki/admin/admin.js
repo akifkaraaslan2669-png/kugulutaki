@@ -571,16 +571,31 @@
   });
 
   /* Orders & Customers */
-  function renderOrdersAndCustomers() {
+  let sentEmailKeys = new Set();
+
+  async function syncSentEmailKeys() {
+    try {
+      const r = await fetch("/api/shopier-webhook?action=sent_list", { credentials: "same-origin" });
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d.sent)) sentEmailKeys = new Set(d.sent);
+      }
+    } catch {}
+  }
+
+  async function renderOrdersAndCustomers() {
+    await syncSentEmailKeys();
     const ordEl = document.getElementById("orders-tbody");
     const custEl = document.getElementById("customers-tbody");
     if (!shopierData.orders.length) {
       ordEl.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#a69f96">Henüz doğrulanmış Shopier siparişi yok.</td></tr>`;
     } else {
       ordEl.innerHTML = shopierData.orders
-        .map(
-          (o, idx) => `<tr><td>#${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.city)}</td><td>${esc(o.product)} (x${o.qty})</td><td><strong>${o.total.toLocaleString("tr-TR")} TL</strong></td><td>${esc(o.status)}</td><td><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn-outline-gold" data-order-mail="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="Sertifika formu maili gönder">📧 Sertifika</button><button type="button" class="btn-outline-gold" data-order-review="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="Yıldızlı yorum anketi maili gönder">⭐ Yorum</button><button type="button" class="btn-outline-gold" data-order-wa="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="WhatsApp ile sertifika formu linki at">💬 WP</button><button type="button" class="btn-outline-gold" data-order-cert="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;">📄 PDF</button></div></td></tr>`
-        )
+        .map((o, idx) => {
+          const certSent = sentEmailKeys.has(String(o.id)) || sentEmailKeys.has(`certificate:${o.id}`);
+          const revSent = sentEmailKeys.has(`review:${o.id}`);
+          return `<tr><td>#${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.city)}</td><td>${esc(o.product)} (x${o.qty})</td><td><strong>${o.total.toLocaleString("tr-TR")} TL</strong></td><td>${esc(o.status)}</td><td><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn-outline-gold" data-order-mail="${idx}" ${certSent ? "disabled style=\"padding:5px 8px;font-size:0.73rem;opacity:0.5;cursor:not-allowed;\"" : "style=\"padding:5px 8px;font-size:0.73rem;white-space:nowrap;\""} title="Sertifika formu maili gönder">${certSent ? "✓ Sertifika" : "📧 Sertifika"}</button><button type="button" class="btn-outline-gold" data-order-review="${idx}" ${revSent ? "disabled style=\"padding:5px 8px;font-size:0.73rem;opacity:0.5;cursor:not-allowed;\"" : "style=\"padding:5px 8px;font-size:0.73rem;white-space:nowrap;\""} title="Yıldızlı yorum anketi maili gönder">${revSent ? "✓ Yorum" : "⭐ Yorum"}</button><button type="button" class="btn-outline-gold" data-order-wa="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;" title="WhatsApp ile sertifika formu linki at">💬 WP</button><button type="button" class="btn-outline-gold" data-order-cert="${idx}" style="padding:5px 8px;font-size:0.73rem;white-space:nowrap;">📄 PDF</button></div></td></tr>`;
+        })
         .join("");
 
       ordEl.querySelectorAll("[data-order-mail]").forEach((btn) =>
@@ -591,6 +606,7 @@
             showToast("Bu siparişte e-posta adresi bulunamadı — WP butonunu kullanabilirsiniz.");
             return;
           }
+          if (!confirm(`${order.customer} (${order.email}) adresine SERTİFİKA maili gönderilsin mi?`)) return;
           btn.disabled = true;
           const r = await fetch("/api/shopier-webhook", {
             method: "POST",
@@ -606,7 +622,14 @@
             })
           });
           const d = await r.json().catch(() => ({}));
-          btn.disabled = false;
+          if (r.ok && d.ok || d.alreadySent) {
+            sentEmailKeys.add(`certificate:${order.id}`);
+            btn.textContent = "✓ Sertifika";
+            btn.style.opacity = "0.5";
+            btn.style.cursor = "not-allowed";
+          } else {
+            btn.disabled = false;
+          }
           showToast(r.ok && d.ok ? (d.message || "Sertifika e-postası gönderildi!") : (d.error || "E-posta gönderilemedi."));
         })
       );
@@ -619,6 +642,7 @@
             showToast("Bu siparişte e-posta adresi bulunamadı.");
             return;
           }
+          if (!confirm(`${order.customer} (${order.email}) adresine YILDIZLI YORUM maili gönderilsin mi?`)) return;
           btn.disabled = true;
           const r = await fetch("/api/shopier-webhook", {
             method: "POST",
@@ -634,7 +658,14 @@
             })
           });
           const d = await r.json().catch(() => ({}));
-          btn.disabled = false;
+          if (r.ok && d.ok || d.alreadySent) {
+            sentEmailKeys.add(`review:${order.id}`);
+            btn.textContent = "✓ Yorum";
+            btn.style.opacity = "0.5";
+            btn.style.cursor = "not-allowed";
+          } else {
+            btn.disabled = false;
+          }
           showToast(r.ok && d.ok ? (d.message || "Yıldızlı yorum anketi maili gönderildi!") : (d.error || "E-posta gönderilemedi."));
         })
       );
