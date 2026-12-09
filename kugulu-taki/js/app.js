@@ -1128,7 +1128,7 @@
         const pct = Math.min(100, Math.round((cartSum / 500) * 100));
         promoBar.hidden = false;
         promoBar.innerHTML = `
-          <div>✦ <strong>Ücretsiz Kargo</strong> için <strong>${formatPrice(rem)}</strong> kaldı! (Veya Shopier'de <strong>519 TL LED Kutu + Not Kartı</strong> paketiyle kargo bedava!)</div>
+          <div>✦ <strong>Ücretsiz Kargo</strong> için <strong>${formatPrice(rem)}</strong> kaldı! (Veya Shopier'de <strong>499 TL LED Kutu + Not Kartı</strong> paketiyle kargo bedava!)</div>
           <div class="cart-promo-track"><div class="cart-promo-fill" style="width:${pct}%"></div></div>
         `;
       } else {
@@ -1210,7 +1210,7 @@
             <img src="${p.images[0]}" alt="${p.name}" />
             <div>
               <div class="cart-item-title">${p.name}</div>
-              <div class="cart-item-meta">${p.metal} • LED Kutu Ücretsiz • Not Kartı +10 TL</div>
+              <div class="cart-item-meta">${p.metal} • LED Kutu Ücretsiz • Not Kartı Ücretsiz</div>
               <div class="cart-item-controls">
                 <div class="qty-control">
                   <button type="button" data-qty-minus="${p.id}" aria-label="Azalt">−</button>
@@ -1268,7 +1268,7 @@
       root.innerHTML = `
         <div class="cart-page-card" style="max-width:560px;margin:0 auto;text-align:center;padding:42px 24px;">
           <h2 style="font-family:var(--font-serif);font-size:2rem;margin:0 0 10px;">Sepetiniz Şu An Boş</h2>
-          <p style="color:#57534e;margin:0 0 22px;">LED ışıklı siyah kadife kutu ve özel not kartı (+10 TL) dahil kuğulu kolye koleksiyonumuzu inceleyin.</p>
+          <p style="color:#57534e;margin:0 0 22px;">LED ışıklı siyah kadife kutu ve özel not kartı (Ücretsiz) dahil kuğulu kolye koleksiyonumuzu inceleyin.</p>
           <a href="/kugulu-kolye" class="btn btn-gold btn-lg">Koleksiyonu Keşfet →</a>
         </div>
       `;
@@ -1294,7 +1294,7 @@
                 <a href="${pUrl}" class="cart-page-item-title">${p.name}</a>
                 <button type="button" class="cart-page-remove" data-page-remove="${p.id}">Kaldır ✕</button>
               </div>
-              <div class="cart-item-meta">${p.metal || ""} • LED Kutu Ücretsiz • Not Kartı +10 TL</div>
+              <div class="cart-item-meta">${p.metal || ""} • LED Kutu Ücretsiz • Not Kartı Ücretsiz</div>
               <div class="cart-item-controls" style="margin-top:8px;">
                 <div class="qty-control">
                   <button type="button" data-page-minus="${p.id}" aria-label="Azalt">−</button>
@@ -1351,7 +1351,7 @@
           ${savings > 0 ? `<div class="cart-summary-row"><span>Lansman İndirimi</span><strong style="color:#b45309;">-${formatPrice(savings)}</strong></div>` : ""}
           <div class="cart-summary-total"><span>Toplam</span><span>${formatPrice(totalPrice)}</span></div>
 
-          <label for="sepet-gift-note" style="display:block;font-size:0.84rem;font-weight:600;color:#1c1917;">💌 Hediye Notunuz (+10 TL — Shopier seçenekli)</label>
+          <label for="sepet-gift-note" style="display:block;font-size:0.84rem;font-weight:600;color:#1c1917;">💌 Hediye Notunuz (Ücretsiz • Kutu kapağına eklenir)</label>
           <textarea id="sepet-gift-note" class="cart-page-note" rows="2" maxlength="160" placeholder="Kutu kapağına eklenecek notunuzu yazın..."></textarea>
 
           ${

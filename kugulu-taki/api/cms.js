@@ -144,7 +144,7 @@ export default async function handler(req, res) {
             ? p.highlights
             : [
                 "LED ışıklı siyah kadife hediye kutusu fiyata dahil",
-                "Özel tasarım hediye not kartı seçeneği (+10 TL)",
+                "Özel tasarım hediye not kartı seçeneği (Ücretsiz)",
                 "Shopier 256-Bit SSL güvenli ödeme altyapısı"
               ]
         };

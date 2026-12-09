@@ -9,12 +9,12 @@ export const SEO_CATEGORIES = {
     h1: "Gold Kuğu Kolye Modelleri",
     seoTitle: "Gold Kuğu Kolye Modelleri ve Fiyatları | Kuğulu Takı",
     seoDescription:
-      "Altın renk kaplama gold kuğulu kolye modelleri. Zirkon taşlı gold kuğu kolyeler LED ışıklı kadife kutu ve özel hediye not kartı (+10 TL)yla 299 TL.",
+      "Altın renk kaplama gold kuğulu kolye modelleri. Zirkon taşlı gold kuğu kolyeler LED ışıklı kadife kutu ve özel hediye not kartı (Ücretsiz)yla 499 TL.",
     lead: "Sıcak altın tonlu kaplamanın zarif kuğu formuyla buluştuğu gold kuğulu kolye modelleri — LED ışıklı siyah kadife kutu ve özel hediye not kartı dahil.",
     ogImage: "/public/images/gold-lilac-studio.jpg",
     introHeading: "Altın Renk (Gold) Kaplama Kuğulu Kolye Özellikleri",
     introHtml:
-      "<p><strong>Gold kuğulu kolye</strong> tasarımlarımız, sıcak altın renkli kaplama zincir ve yüksek ışıltılı zirkon taş detaylarıyla hem günlük kombinlerde hem de özel davetlerde öne çıkar. Ürünlerimiz <strong>altın renk kaplama</strong> olup gerçek maden altın değildir; bu sayede ulaşılabilir fiyatla şık bir hediye sunumu sağlar.</p><p>Her gold kuğu kolye siparişi, kapağı açıldığında kolyeyi aydınlatan <strong>LED ışıklı siyah kadife kutu</strong> ve dilediğiniz mesajı ekleyebileceğiniz <strong>özel hediye not kartı (+10 TL)</strong> ile birlikte Shopier güvencesiyle gönderilir.</p>",
+      "<p><strong>Gold kuğulu kolye</strong> tasarımlarımız, sıcak altın renkli kaplama zincir ve yüksek ışıltılı zirkon taş detaylarıyla hem günlük kombinlerde hem de özel davetlerde öne çıkar. Ürünlerimiz <strong>altın renk kaplama</strong> olup gerçek maden altın değildir; bu sayede ulaşılabilir fiyatla şık bir hediye sunumu sağlar.</p><p>Her gold kuğu kolye siparişi, kapağı açıldığında kolyeyi aydınlatan <strong>LED ışıklı siyah kadife kutu</strong> ve dilediğiniz mesajı ekleyebileceğiniz <strong>özel hediye not kartı (Ücretsiz)</strong> ile birlikte Shopier güvencesiyle gönderilir.</p>",
     filter: (p) => p.category === "gold"
   },
   "gumus-kugu-kolyeler": {
@@ -23,7 +23,7 @@ export const SEO_CATEGORIES = {
     h1: "Gümüş Renk Kuğu Kolye Modelleri",
     seoTitle: "Gümüş Renk Kuğu Kolye Modelleri ve Fiyatları | Kuğulu Takı",
     seoDescription:
-      "Parlak gümüş renk kaplama taşlı kuğulu kolye modelleri: pembe markiz, kristal beyaz, siyah-beyaz çift kuğu ve pembe damla kolyeler LED kutu dahil 299 TL.",
+      "Parlak gümüş renk kaplama taşlı kuğulu kolye modelleri: pembe markiz, kristal beyaz, siyah-beyaz çift kuğu ve pembe damla kolyeler LED kutu dahil 499 TL.",
     lead: "Parlak gümüş renk kaplama zincir ve zirkon taş detaylarıyla zamansız bir duruş sunan gümüş renk kuğulu kolye koleksiyonunu keşfedin.",
     ogImage: "/public/images/silver-white-studio.jpg",
     introHeading: "Gümüş Renk Kaplama Kuğulu Kolye Tasarımları",
@@ -37,7 +37,7 @@ export const SEO_CATEGORIES = {
     h1: "Pembe Taşlı Kuğu Kolye Modelleri",
     seoTitle: "Pembe Taşlı Kuğulu Kolye Modelleri | Kuğulu Takı",
     seoDescription:
-      "Pembe markiz ve pembe damla taşlı kuğulu kolye modelleri. Gümüş ve gold kaplama seçenekleri, LED ışıklı siyah kadife kutu ve not kartı dahil 299 TL.",
+      "Pembe markiz ve pembe damla taşlı kuğulu kolye modelleri. Gümüş ve gold kaplama seçenekleri, LED ışıklı siyah kadife kutu ve not kartı dahil 499 TL.",
     lead: "Romantik pembe ve lila-pembe zirkon taşların kuğu zarafetiyle buluştuğu pembe taşlı kuğulu kolye tasarımları.",
     ogImage: "/public/images/silver-pink-studio.jpg",
     introHeading: "Pembe Kuğulu Kolye Neden En Çok Tercih Ediliyor?",
@@ -51,7 +51,7 @@ export const SEO_CATEGORIES = {
     h1: "Markiz Taşlı Kuğu Kolye Modelleri",
     seoTitle: "Markiz Taşlı Kuğulu Kolye Modelleri | Kuğulu Takı",
     seoDescription:
-      "Yüksek ışıltılı markiz kesim taşlı kuğulu kolye modelleri. Pembe, kristal beyaz ve gold lila seçenekleri LED ışıklı kutu ve not kartıyla 299 TL.",
+      "Yüksek ışıltılı markiz kesim taşlı kuğulu kolye modelleri. Pembe, kristal beyaz ve gold lila seçenekleri LED ışıklı kutu ve not kartıyla 499 TL.",
     lead: "İnce uçlu markiz kesim zirkon taşların kuğu kanat formunu oluşturduğu yüksek ışıltılı taşlı kuğulu kolye modelleri.",
     ogImage: "/public/images/kugulu-kolye-koleksiyon-vitrin.jpg",
     introHeading: "Taşlı Kuğulu Kolyede Markiz Kesim Farkı",
@@ -317,7 +317,7 @@ export default async function handler(req, res) {
 
   <div class="drawer-overlay" id="cart-overlay"></div>
   <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
-    <div class="cart-header"><div><h3>Sepetiniz</h3><span class="cart-header-sub">LED Işıklı Kutu Ücretsiz • Not Kartı +10 TL</span></div><button class="icon-close-btn" id="cart-close-btn">✕</button></div>
+    <div class="cart-header"><div><h3>Sepetiniz</h3><span class="cart-header-sub">LED Işıklı Kutu &amp; Not Kartı Ücretsiz Dahil</span></div><button class="icon-close-btn" id="cart-close-btn">✕</button></div>
     <div class="cart-body" id="cart-items-container"></div>
     <div class="cart-footer" id="cart-footer"><div class="cart-savings-bar" id="cart-savings-bar"></div><div class="cart-total-row"><span>Toplam Tutar</span><strong id="cart-total-price">0 TL</strong></div><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg btn-full" id="cart-checkout-btn">Shopier ile Güvenli Ödemeye Geç</a></div>
   </aside>

@@ -16,9 +16,9 @@ window.PRODUCTS = [
     metal: "Gümüş Renk Kaplama",
     stoneColor: "Siyah & Kristal Beyaz Markiz",
     swatchHex: "#2C2C34",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Amiral Seri • Sertifikalı",
     shopierUrl: "https://www.shopier.com/kugulutaki/53882693",
@@ -37,9 +37,9 @@ window.PRODUCTS = [
     description:
       "Birbirine bakan siyah ve kristal beyaz iki kuğunun boyunlarıyla kalp oluşturduğu anlamlı amiral seri çift kuğu kolye. Ömürlük sadakatin sembolü bu özel tasarım; LED ışıklı siyah kadife kutu, kişisel not kartı ve isteğe bağlı QR kodlu Kuğu Sadakat Sertifikası ile unutulmaz bir hediyeye dönüşür.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "İsteğe bağlı seri numaralı Kuğu Sadakat Sertifikası & QR Şarkı Kartı",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Siyah ve beyaz zirkon taşlı çift kuğu kalp formu",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]
@@ -57,9 +57,9 @@ window.PRODUCTS = [
     metal: "Gümüş Renk Kaplama",
     stoneColor: "Pembe & Kristal Zirkon",
     swatchHex: "#E8A7C8",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Özel Tasarım",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622761",
@@ -78,8 +78,8 @@ window.PRODUCTS = [
     description:
       "Işığı her açıdan yakalayan pembe markiz kesim zirkon taşların zarif kuğu silüetiyle buluştuğu özel tasarım kuğulu kolye. Açıldığı anda parlayan siyah LED ışıklı kadife kutusu ve kişiselleştirilebilir hediye not kartı ile birlikte gönderilir.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Yüksek ışıltılı markiz kesim zirkon taşlar",
       "45 cm zarif gümüş tonlu zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -98,9 +98,9 @@ window.PRODUCTS = [
     metal: "Gümüş Renk Kaplama",
     stoneColor: "Saf Kristal Beyaz",
     swatchHex: "#E6E9EF",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Zamansız Klasik",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622783",
@@ -119,8 +119,8 @@ window.PRODUCTS = [
     description:
       "Berrak kristal beyaz markiz taşlarla işlenmiş, hem günlük kombinlere hem de özel davetlere zarif bir parıltı katan zamansız kuğulu kolye modeli. LED ışıklı kutusu açıldığı an şık bir hediye sunumu sağlar.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Berrak şeffaf markiz kesim zirkon taşlar",
       "45 cm parlak gümüş tonlu ince zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -139,9 +139,9 @@ window.PRODUCTS = [
     metal: "Gümüş Renk Kaplama",
     stoneColor: "Pembe Damla & Beyaz Taş",
     swatchHex: "#DF92BA",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Damla Kesim",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622806",
@@ -160,8 +160,8 @@ window.PRODUCTS = [
     description:
       "Kuğu gövdesindeki göz alıcı damla kesim pembe kristal ve zincir birleşimindeki ikili kare taş detayıyla modern takı estetiğini yansıtan özel seri kuğu kolye. LED ışıklı kutu ve hediye not kartı ile hazır gönderilir.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "İkili kare taş + pembe damla kristal odak noktası",
       "45 cm zarif gümüş tonlu zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -180,9 +180,9 @@ window.PRODUCTS = [
     metal: "Gold Renk Kaplama",
     stoneColor: "Lila & Pembe Markiz",
     swatchHex: "#C9A45C",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Gold Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622819",
@@ -199,8 +199,8 @@ window.PRODUCTS = [
     description:
       "Sıcak altın rengi kaplamanın asil duruşunu romantik lila-pembe markiz taşların ışıltısıyla birleştiren özel tasarım kuğu kolye. Siyah kadife LED kutunun ışığı altında etkileyici bir hediye deneyimi sunar.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Sıcak altın tonlu kaplama & lila markiz taşlar",
       "45 cm altın renk zarif halka zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -219,9 +219,9 @@ window.PRODUCTS = [
     metal: "Gold Renk Kaplama",
     stoneColor: "Pembe & Şampanya Markiz",
     swatchHex: "#E3A6B8",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622905",
@@ -240,8 +240,8 @@ window.PRODUCTS = [
     description:
       "Sıcak altın renk kaplama zinciri ve pembe-şampanya tonlu markiz kesim zirkon kanatlarıyla romantik bir ışıltı sunan gold kuğu kolye modeli. LED ışıklı siyah kadife kutu ve kişisel hediye not kartıyla birlikte gönderilir.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Pembe ve şampanya tonlu markiz kesim zirkon taşlar",
       "45 cm altın renk kaplama zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -260,9 +260,9 @@ window.PRODUCTS = [
     metal: "Gold Renk Kaplama",
     stoneColor: "Saf Kristal Beyaz Markiz",
     swatchHex: "#E7CFA0",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53894088",
@@ -281,8 +281,8 @@ window.PRODUCTS = [
     description:
       "Altın renk kaplamanın sıcak parlaklığını berrak kristal beyaz markiz zirkon taşlarla buluşturan zamansız gold kuğulu kolye. Hem günlük kombinlerde hem özel gecelerde göz alıcı bir duruş sunar; LED ışıklı kadife kutu ve not kartı dahildir.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Berrak kristal beyaz markiz kesim taşlar",
       "45 cm altın renk kaplama halka zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -301,9 +301,9 @@ window.PRODUCTS = [
     metal: "Gümüş Renk Kaplama",
     stoneColor: "Kristal Beyaz & Pembe Markiz",
     swatchHex: "#F1B7CE",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53893616",
@@ -322,10 +322,10 @@ window.PRODUCTS = [
       "Gümüş Renk Beyaz ve Pembe Markiz Kuğu Kolye - not kartlı görünüm"
     ],
     description:
-      "Kristal beyazdan zarif pembeye geçiş yapan iki renkli markiz zirkon taşlı özel tasarım gümüş renk kuğu kolye. Işıltılı pullu gümüş tonlu zinciri, LED ışıklı siyah kadife kutusu ve özel hediye not kartı (+10 TL)yla gönderilir.",
+      "Kristal beyazdan zarif pembeye geçiş yapan iki renkli markiz zirkon taşlı özel tasarım gümüş renk kuğu kolye. Işıltılı pullu gümüş tonlu zinciri, LED ışıklı siyah kadife kutusu ve özel hediye not kartı (Ücretsiz)yla gönderilir.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Beyaz ve pembe çift tonlu markiz zirkon kanat",
       "45 cm ışıltılı gümüş tonlu zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
@@ -344,9 +344,9 @@ window.PRODUCTS = [
     metal: "Gold Renk Kaplama",
     stoneColor: "Pembe Damla & Beyaz Zirkon",
     swatchHex: "#E88DAE",
-    price: 299,
-    oldPrice: 399,
-    discountPercent: 25,
+    price: 499,
+    oldPrice: 599,
+    discountPercent: 17,
     inStock: true,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53894158",
@@ -363,10 +363,10 @@ window.PRODUCTS = [
       "Gold Pembe Damla Taşlı Kuğu Kolye - özel hediye not kartı sunumu"
     ],
     description:
-      "Beyaz zirkon taşlarla çevrili altın renk kuğu çerçevesinin merkezinde parlayan pembe damla kristal detayıyla zarif ve minimal bir duruş sunan gold kuğu kolye. LED ışıklı siyah kadife kutu ve özel not kartı (+10 TL) dahildir.",
+      "Beyaz zirkon taşlarla çevrili altın renk kuğu çerçevesinin merkezinde parlayan pembe damla kristal detayıyla zarif ve minimal bir duruş sunan gold kuğu kolye. LED ışıklı siyah kadife kutu ve özel not kartı (Ücretsiz) dahildir.",
     highlights: [
-      "3 paket seçeneği: Sadece Kolye (299 TL), LED Kutulu (499 TL), LED Kutu + Not Kartı (519 TL • Ücretsiz Kargo)",
-      "500 TL ve üzeri siparişlerde ücretsiz kargo",
+      "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+      "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
       "Merkezde pembe damla taş + beyaz zirkon çevre",
       "45 cm altın renk kaplama halka zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
