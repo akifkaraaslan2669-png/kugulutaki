@@ -376,10 +376,12 @@
             <img src="${esc(p.images?.[0] || "/public/images/silver-pink-studio.jpg")}" alt="${esc(p.name)}" />
             <div>
               <strong>${esc(p.name)}</strong>
-              <div class="cms-row-meta">${p.price} TL • Stok: ${p.stock ?? 0} • ${p.published !== false ? "🟢 Yayında" : "⚪ Gizli"} • /urun/${esc(p.slug)}</div>
+              <div class="cms-row-meta">${p.price} TL ${p.oldPrice > p.price ? `(Eski: ${p.oldPrice} TL)` : ""} • Stok: ${p.stock ?? 0} • ${p.published !== false ? "🟢 Yayında" : "⚪ Gizli"} • /urun/${esc(p.slug)}</div>
             </div>
           </div>
           <div class="cms-row-actions">
+            <input type="number" min="1" value="${p.price}" data-quick-price="${esc(p.id)}" title="Hızlı Fiyat (TL)" style="width:76px;padding:6px 8px;border-radius:8px;background:#131218;border:1px solid rgba(216,185,121,0.35);color:#f5efe6;font-size:0.82rem;" />
+            <button type="button" class="btn-gold-admin btn-sm" data-save-quick-price="${esc(p.id)}" style="padding:6px 10px;font-size:0.78rem;">Fiyat Kaydet</button>
             <a href="/urun/${esc(p.slug)}" target="_blank" class="btn-ghost-admin">Gör</a>
             <button type="button" class="btn-outline-gold" data-edit-product="${esc(p.id)}">Düzenle</button>
             <button type="button" class="btn-danger-ghost" data-delete-product="${esc(p.id)}">Sil</button>
@@ -388,6 +390,22 @@
       )
       .join("");
 
+    listEl.querySelectorAll("[data-save-quick-price]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const id = b.getAttribute("data-save-quick-price");
+        const p = (cmsState.products || []).find((x) => x.id === id);
+        const inp = listEl.querySelector(`[data-quick-price="${id}"]`);
+        const newPrice = Math.max(1, Number(inp?.value) || 0);
+        if (!p || !newPrice) return;
+        const newOld = Math.max(newPrice, Number(p.oldPrice) > newPrice ? Number(p.oldPrice) : newPrice + 100);
+        const res = await postCms({
+          action: "upsert_product",
+          product: { ...p, price: newPrice, oldPrice: newOld }
+        });
+        if (res) showToast(`${p.name} → ${newPrice} TL olarak anında canlıya kaydedildi!`);
+      })
+    );
+
     listEl.querySelectorAll("[data-edit-product]").forEach((b) =>
       b.addEventListener("click", () => openProductEditor(b.getAttribute("data-edit-product")))
     );
@@ -395,9 +413,21 @@
       b.addEventListener("click", async () => {
         if (!confirm("Bu ürünü kalıcı olarak silmek istiyor musunuz?")) return;
         const ok = await postCms({ action: "delete_product", id: b.getAttribute("data-delete-product") });
-        if (ok) showToast("Ürün silindi.");
+        if (ok) showToast("Ürün kalıcı olarak silindi.");
       })
     );
+  }
+
+  const bulkPriceSaveBtn = document.getElementById("bulk-price-save-btn");
+  if (bulkPriceSaveBtn) {
+    bulkPriceSaveBtn.addEventListener("click", async () => {
+      const price = Math.max(1, Number(document.getElementById("bulk-price-input")?.value) || 0);
+      const oldPrice = Math.max(price, Number(document.getElementById("bulk-old-price-input")?.value) || price);
+      if (!price) return showToast("Geçerli bir fiyat girin.");
+      if (!confirm(`Tüm ürünlerin satış fiyatı ${price} TL (eski fiyat ${oldPrice} TL) olarak güncellensin mi?`)) return;
+      const res = await postCms({ action: "bulk_update_prices", price, oldPrice });
+      if (res) showToast(`Tüm ürünler (${res.updatedCount || ""}) anında ${price} TL oldu!`);
+    });
   }
 
   function openProductEditor(id) {
@@ -409,12 +439,16 @@
     editorForm.slug.value = p ? p.slug : "";
     editorForm.subtitle.value = p ? p.subtitle || "" : "";
     editorForm.shopierUrl.value = p ? p.shopierUrl || "" : cmsState.settings?.shopierStoreUrl || "";
-    editorForm.price.value = p ? p.price : 449;
-    editorForm.oldPrice.value = p ? p.oldPrice || p.price : 549;
+    editorForm.price.value = p ? p.price : 499;
+    editorForm.oldPrice.value = p ? p.oldPrice || p.price : 599;
     editorForm.stock.value = p ? p.stock ?? 10 : 10;
     editorForm.category.value = p ? p.category || "gumus" : "gumus";
+    editorForm.badge.value = p ? p.badge || "Özel Tasarım" : "Özel Tasarım";
+    editorForm.metal.value = p ? p.metal || "Gümüş Renk Kaplama" : "Gümüş Renk Kaplama";
+    editorForm.stoneColor.value = p ? p.stoneColor || "Zirkon Taşlı" : "Zirkon Taşlı";
     editorForm.stoneFilter.value = p ? p.stoneFilter || "pembe" : "pembe";
     editorForm.published.checked = p ? p.published !== false : true;
+    editorForm.inStock.checked = p ? p.inStock !== false : true;
     editorForm.description.value = p ? p.description || "" : "";
     editorForm.seoTitle.value = p ? p.seoTitle || "" : "";
     editorForm.seoDescription.value = p ? p.seoDescription || "" : "";
@@ -511,9 +545,13 @@
       oldPrice: Number(editorForm.oldPrice.value) || Number(editorForm.price.value),
       stock: Number(editorForm.stock.value) || 0,
       category: editorForm.category.value,
+      badge: editorForm.badge.value.trim(),
+      metal: editorForm.metal.value.trim(),
+      stoneColor: editorForm.stoneColor.value.trim(),
       stoneFilter: editorForm.stoneFilter.value,
       mainCategory: editorForm.mainCategory.value,
       published: editorForm.published.checked,
+      inStock: editorForm.inStock.checked,
       description: editorForm.description.value.trim(),
       seoTitle: editorForm.seoTitle.value.trim(),
       seoDescription: editorForm.seoDescription.value.trim(),
@@ -555,7 +593,7 @@
   }
 
   document.getElementById("add-category-btn").addEventListener("click", () => {
-    cmsState.categories.push({ id: `kat-${Date.now()}`, name: "Yeni Kategori", slug: "/kugulu-kolye.html", active: true });
+    cmsState.categories.push({ id: `kat-${Date.now()}`, name: "Yeni Kategori", slug: "/kugulu-kolye", active: true });
     renderCategoriesList();
   });
 

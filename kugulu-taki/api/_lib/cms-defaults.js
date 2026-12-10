@@ -475,8 +475,9 @@ export async function loadCmsState() {
     const raw = res?.[0]?.result;
     if (!raw) return structuredClone(DEFAULT_CMS_STATE);
     const parsed = JSON.parse(raw);
+    const alreadyMigrated = parsed.priceMigrationV3 === true;
     const savedProducts = (Array.isArray(parsed.products) ? parsed.products : []).map((p) =>
-      p.price === 299 || p.price === 449
+      !alreadyMigrated && !p.adminEdited && (p.price === 299 || p.price === 449)
         ? { ...p, price: 499, oldPrice: 599, discountPercent: 17 }
         : p
     );
@@ -485,7 +486,7 @@ export async function loadCmsState() {
     const newDefaults = DEFAULT_CMS_STATE.products.filter((p) => !savedIds.has(p.id) && !deletedIds.has(p.id));
     const mergedProducts = savedProducts.length > 0 ? [...savedProducts, ...newDefaults] : structuredClone(DEFAULT_CMS_STATE.products);
     const flagshipIdx = mergedProducts.findIndex((p) => p.id === "siyah-beyaz-cift-kugu");
-    if (flagshipIdx > 0) {
+    if (flagshipIdx > 0 && !alreadyMigrated) {
       const [flagship] = mergedProducts.splice(flagshipIdx, 1);
       if (flagship.badge === "Yeni Seri") flagship.badge = "Amiral Seri • Sertifikalı";
       mergedProducts.unshift(flagship);
@@ -493,6 +494,8 @@ export async function loadCmsState() {
     return {
       ...structuredClone(DEFAULT_CMS_STATE),
       ...parsed,
+      priceMigrationV3: true,
+      deletedProductIds: Array.from(deletedIds),
       products: mergedProducts,
       homepage: { ...DEFAULT_CMS_STATE.homepage, ...(parsed.homepage || {}) },
       seo: { ...DEFAULT_CMS_STATE.seo, ...(parsed.seo || {}) },

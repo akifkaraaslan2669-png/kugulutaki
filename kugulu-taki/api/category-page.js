@@ -134,7 +134,7 @@ export default async function handler(req, res) {
             offers: {
               "@type": "Offer",
               priceCurrency: "TRY",
-              price: Number(p.price || 449).toFixed(2),
+              price: Number(p.price || 499).toFixed(2),
               priceValidUntil: "2027-12-31",
               availability:
                 p.inStock !== false && (p.stock ?? 1) > 0
@@ -180,7 +180,7 @@ export default async function handler(req, res) {
             <h2 class="product-title"><a href="/urun/${esc(p.slug)}">${esc(p.name)}</a></h2>
             <p class="product-subtitle">${esc(p.subtitle || "")}</p>
             <div class="product-pricing">
-              <span class="price-current">${Number(p.price || 449).toLocaleString("tr-TR")} TL</span>
+              <span class="price-current">${Number(p.price || 499).toLocaleString("tr-TR")} TL</span>
               ${p.oldPrice > p.price ? `<span class="price-old">${Number(p.oldPrice).toLocaleString("tr-TR")} TL</span>` : ""}
             </div>
             <div class="product-actions">
@@ -200,7 +200,9 @@ export default async function handler(req, res) {
     .join("");
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  res.setHeader("CDN-Cache-Control", "no-store");
+  res.setHeader("Vercel-CDN-Cache-Control", "no-store");
   return res.status(200).send(`<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -323,9 +325,9 @@ export default async function handler(req, res) {
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/js/config.js?v=6" defer></script>
-  <script src="/js/products.js?v=6" defer></script>
-  <script src="/js/app.js?v=6" defer></script>
+  <script src="/js/config.js?v=12" defer></script>
+  <script src="/js/products.js?v=13" defer></script>
+  <script src="/js/app.js?v=17" defer></script>
   <script src="/js/analytics.js?v=2" defer></script>
 </body>
 </html>`);

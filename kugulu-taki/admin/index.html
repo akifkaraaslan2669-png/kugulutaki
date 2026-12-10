@@ -151,6 +151,12 @@
               <h2>Ürün Yönetimi</h2>
               <button type="button" class="btn-gold-admin btn-sm" id="new-product-btn">+ Yeni Ürün Ekle</button>
             </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px 14px;border:1px solid rgba(216,185,121,0.25);border-radius:12px;background:rgba(216,185,121,0.06);">
+              <strong style="font-size:0.84rem;color:#d8b979;">💰 Toplu Fiyat Güncelle:</strong>
+              <input type="number" id="bulk-price-input" min="1" placeholder="Satış (örn: 499)" value="499" style="width:130px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:#121216;color:#fff;font-size:0.85rem;" />
+              <input type="number" id="bulk-old-price-input" min="1" placeholder="Eski (örn: 599)" value="599" style="width:130px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:#121216;color:#fff;font-size:0.85rem;" />
+              <button type="button" id="bulk-price-save-btn" class="btn-gold-admin btn-sm">Tüm Ürünlere Uygula</button>
+            </div>
             <div class="cms-products-list" id="cms-products-list"></div>
           </div>
 
@@ -176,10 +182,15 @@
                 <label>Stok Adedi<input type="number" name="stock" min="0" value="10" /></label>
                 <label>Kaplama / Renk
                   <select name="category">
-                    <option value="gumus">Gümüş</option>
-                    <option value="gold">Altın (Gold)</option>
+                    <option value="gumus">Gümüş Renk Kaplama</option>
+                    <option value="gold">Gold Renk Kaplama</option>
                   </select>
                 </label>
+              </div>
+              <div class="form-row-3">
+                <label>Rozet (Badge)<input type="text" name="badge" placeholder="Örn: Amiral Seri • Sertifikalı" /></label>
+                <label>Kaplama Metni<input type="text" name="metal" placeholder="Gümüş Renk Kaplama" /></label>
+                <label>Taş Rengi<input type="text" name="stoneColor" placeholder="Pembe & Kristal Zirkon" /></label>
               </div>
               <div class="form-row-3">
                 <label>Taş Filtresi
@@ -189,7 +200,10 @@
                   </select>
                 </label>
                 <label>Ana Kategori<select name="mainCategory" id="product-category-select"></select></label>
-                <label class="checkbox-inline"><input type="checkbox" name="published" checked /> Sitede Yayında Olsun</label>
+                <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:18px;">
+                  <label class="checkbox-inline"><input type="checkbox" name="published" checked /> Yayında</label>
+                  <label class="checkbox-inline"><input type="checkbox" name="inStock" checked /> Stokta</label>
+                </div>
               </div>
               <label>Ürün Açıklaması<textarea name="description" rows="3"></textarea></label>
               <div class="form-row-2">
@@ -459,6 +473,6 @@
   </div>
 
   <div class="admin-toast" id="admin-toast"></div>
-  <script src="/admin/admin.js?v=9" defer></script>
+  <script src="/admin/admin.js?v=10" defer></script>
 </body>
 </html>

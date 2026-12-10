@@ -98,7 +98,7 @@
 
   async function hydrateFromLiveCms() {
     try {
-      const res = await fetch("/api/public-cms");
+      const res = await fetch(`/api/public-cms?_t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const cms = await res.json();
 
@@ -112,12 +112,24 @@
             .map((p) => `<option value="${p.id}">${p.name} — ${formatPrice(p.price)}</option>`)
             .join("");
         }
+        /* Eğer tüm ürünler aynı fiyattaysa üst kayan banttaki tek fiyat yazısını da canlı güncelle */
+        const uniquePrices = Array.from(new Set(products.map((p) => Number(p.price)).filter((n) => n > 0)));
+        if (uniquePrices.length === 1) {
+          const formatted = uniquePrices[0].toLocaleString("tr-TR");
+          document.querySelectorAll(".luxury-marquee-track span").forEach((sp) => {
+            if (sp.textContent && sp.textContent.includes("TEK FİYAT")) {
+              sp.textContent = `✦ TÜM MODELLER TEK FİYAT ${formatted} TL`;
+            }
+          });
+        }
       }
 
       if (cms.homepage) {
         const hp = cms.homepage;
         const kickerSpan = document.querySelector(".hero-kicker-lined span:nth-child(2)");
         if (kickerSpan && hp.eyebrow) kickerSpan.textContent = hp.eyebrow;
+        const titleWhite = document.querySelector(".title-line-white");
+        if (titleWhite && hp.titleWhite) titleWhite.textContent = hp.titleWhite;
         const titleGold = document.querySelector(".title-line-gold");
         if (titleGold && hp.titleGold) titleGold.textContent = hp.titleGold;
         const heroDesc = document.querySelector(".hero-cinematic-desc");
@@ -623,6 +635,22 @@
     const contactShopier = document.getElementById("contact-shopier-link");
     if (contactShopier && config.shopierStoreUrl) {
       contactShopier.href = config.shopierStoreUrl;
+    }
+
+    if (config.shopierStoreUrl) {
+      document.querySelectorAll('a[href="https://www.shopier.com/kugulutaki"]').forEach((a) => {
+        a.href = config.shopierStoreUrl;
+      });
+    }
+    if (config.instagramUrl) {
+      document.querySelectorAll('a[href*="instagram.com/kugulutaki"]').forEach((a) => {
+        if (a.id !== "floating-support-btn" || !waHref) a.href = config.instagramUrl;
+      });
+    }
+    if (config.brandName) {
+      document.querySelectorAll(".brand-name").forEach((el) => {
+        el.textContent = config.brandName;
+      });
     }
   }
 

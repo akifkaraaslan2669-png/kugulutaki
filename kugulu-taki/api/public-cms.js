@@ -1,7 +1,9 @@
 import { loadCmsState } from "./_lib/cms-defaults.js";
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  res.setHeader("CDN-Cache-Control", "no-store");
+  res.setHeader("Vercel-CDN-Cache-Control", "no-store");
   const state = await loadCmsState();
 
   const publishedProducts = (state.products || [])

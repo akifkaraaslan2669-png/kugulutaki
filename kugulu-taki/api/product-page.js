@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       "@type": "Offer",
       url: canonical,
       priceCurrency: "TRY",
-      price: Number(product.price || 449).toFixed(2),
+      price: Number(product.price || 499).toFixed(2),
       priceValidUntil: "2027-12-31",
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
@@ -162,7 +162,9 @@ export default async function handler(req, res) {
     .join("");
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  res.setHeader("CDN-Cache-Control", "no-store");
+  res.setHeader("Vercel-CDN-Cache-Control", "no-store");
   return res.status(200).send(`<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -320,9 +322,9 @@ export default async function handler(req, res) {
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/js/config.js?v=6" defer></script>
-  <script src="/js/products.js?v=6" defer></script>
-  <script src="/js/app.js?v=6" defer></script>
+  <script src="/js/config.js?v=12" defer></script>
+  <script src="/js/products.js?v=13" defer></script>
+  <script src="/js/app.js?v=17" defer></script>
   <script src="/js/analytics.js?v=2" defer></script>
 </body>
 </html>`);

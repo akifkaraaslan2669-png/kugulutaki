@@ -106,62 +106,99 @@ export default async function handler(req, res) {
 
         const slug = slugify(p.slug || name) || `urun-${Date.now()}`;
         const id = p.id ? String(p.id) : slug;
+        const idx = state.products.findIndex((x) => x.id === id);
+        const existing = idx >= 0 ? state.products[idx] : null;
+
         const price = Math.max(0, Number(p.price) || 0);
         const oldPrice = Math.max(price, Number(p.oldPrice) || price);
         const discountPercent = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
         const stock = Math.max(0, Number.parseInt(p.stock, 10) || 0);
         const images = Array.isArray(p.images) && p.images.length
           ? p.images.filter(Boolean).slice(0, 8)
+          : existing?.images?.length
+          ? existing.images
           : ["/public/images/silver-pink-studio.jpg"];
+        const category = p.category === "gold" ? "gold" : "gumus";
+        const defaultMetal = category === "gold" ? "Gold Renk Kaplama" : "Gümüş Renk Kaplama";
+        const inStockVal =
+          typeof p.inStock === "boolean"
+            ? p.inStock && stock > 0
+            : existing
+            ? existing.inStock !== false && stock > 0
+            : stock > 0;
 
         const record = {
+          ...(existing || {}),
           id,
-          sku: String(p.sku || `KGL-${id.slice(0, 6).toUpperCase()}`),
+          sku: String(p.sku || existing?.sku || `KGL-${id.slice(0, 6).toUpperCase()}`),
           slug,
           name,
-          shortName: String(p.shortName || name).slice(0, 40),
-          subtitle: String(p.subtitle || "").trim(),
-          category: p.category === "gold" ? "gold" : "gumus",
-          mainCategory: String(p.mainCategory || "kugulu-kolye"),
+          shortName: String(p.shortName || existing?.shortName || name).slice(0, 40),
+          subtitle: String(p.subtitle ?? existing?.subtitle ?? "").trim(),
+          category,
+          mainCategory: String(p.mainCategory || existing?.mainCategory || "kugulu-kolye"),
           stoneFilter: p.stoneFilter === "beyaz" ? "beyaz" : "pembe",
-          metal: String(p.metal || (p.category === "gold" ? "Gold (Altın) Kaplama" : "Gümüş Kaplama")),
-          stoneColor: String(p.stoneColor || "Zirkon Taşlı"),
-          swatchHex: String(p.swatchHex || "#C9A45C"),
+          metal: String(p.metal || existing?.metal || defaultMetal).trim(),
+          stoneColor: String(p.stoneColor || existing?.stoneColor || "Zirkon Taşlı").trim(),
+          swatchHex: String(p.swatchHex || existing?.swatchHex || "#C9A45C"),
           price,
           oldPrice,
           discountPercent,
           stock,
-          inStock: p.inStock !== false && stock > 0,
+          inStock: inStockVal,
           published: p.published !== false,
-          badge: String(p.badge || "Özel Tasarım"),
-          shopierUrl: String(p.shopierUrl || state.settings.shopierStoreUrl || "https://www.shopier.com/kugulutaki"),
-          seoTitle: String(p.seoTitle || `${name} | Kuğulu Takı`),
-          seoDescription: String(p.seoDescription || p.description || `${name} — Kuğulu Takı özel tasarım kuğu kolye.`),
+          badge: String(p.badge || existing?.badge || "Özel Tasarım").trim(),
+          shopierUrl: String(p.shopierUrl || existing?.shopierUrl || state.settings.shopierStoreUrl || "https://www.shopier.com/kugulutaki"),
+          seoTitle: String(p.seoTitle || existing?.seoTitle || `${name} | Kuğulu Takı`),
+          seoDescription: String(p.seoDescription || existing?.seoDescription || p.description || `${name} — Kuğulu Takı özel tasarım kuğu kolye.`),
           images,
-          imageAlts: images.map((_, i) => `${name} - görünüm ${i + 1}`),
-          description: String(p.description || "").trim(),
+          imageAlts: images.map((_, i) => (existing?.imageAlts && existing.imageAlts[i]) || `${name} - görünüm ${i + 1}`),
+          description: String(p.description ?? existing?.description ?? "").trim(),
           highlights: Array.isArray(p.highlights) && p.highlights.length
             ? p.highlights
+            : Array.isArray(existing?.highlights) && existing.highlights.length
+            ? existing.highlights
             : [
-                "LED ışıklı siyah kadife hediye kutusu fiyata dahil",
-                "Özel tasarım hediye not kartı seçeneği (Ücretsiz)",
+                "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
+                "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
                 "Shopier 256-Bit SSL güvenli ödeme altyapısı"
-              ]
+              ],
+          adminEdited: true
         };
 
-        const idx = state.products.findIndex((x) => x.id === id);
         if (idx >= 0) {
           state.products[idx] = record;
         } else {
           state.products.push(record);
         }
+        state.deletedProductIds = (state.deletedProductIds || []).filter((delId) => delId !== id);
+        state.priceMigrationV3 = true;
         await saveCmsState(state);
         return res.status(200).json({ ok: true, product: record, state });
+      }
+
+      if (action === "bulk_update_prices") {
+        const price = Math.max(0, Number(body.price) || 0);
+        const oldPrice = Math.max(price, Number(body.oldPrice) || price);
+        if (price <= 0) return res.status(400).json({ error: "Geçerli bir satış fiyatı girin." });
+        const discountPercent = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
+        state.products = (state.products || []).map((p) => ({
+          ...p,
+          price,
+          oldPrice,
+          discountPercent,
+          adminEdited: true
+        }));
+        state.priceMigrationV3 = true;
+        await saveCmsState(state);
+        return res.status(200).json({ ok: true, updatedCount: state.products.length, state });
       }
 
       if (action === "delete_product") {
         const id = String(body.id || "");
         state.products = state.products.filter((p) => p.id !== id);
+        state.deletedProductIds = Array.from(new Set([...(state.deletedProductIds || []), id]));
+        state.priceMigrationV3 = true;
         await saveCmsState(state);
         return res.status(200).json({ ok: true, state });
       }
@@ -170,8 +207,11 @@ export default async function handler(req, res) {
         const id = String(body.id || "");
         const prod = state.products.find((p) => p.id === id);
         if (!prod) return res.status(404).json({ error: "Ürün bulunamadı." });
-        prod.stock = Math.max(0, Number.parseInt(body.stock, 10) || 0);
-        prod.inStock = Boolean(body.inStock) && prod.stock > 0;
+        const nextStock = Math.max(0, Number.parseInt(body.stock, 10) || 0);
+        prod.stock = nextStock;
+        prod.inStock = Boolean(body.inStock) && nextStock > 0;
+        prod.adminEdited = true;
+        state.priceMigrationV3 = true;
         await saveCmsState(state);
         return res.status(200).json({ ok: true, state });
       }
@@ -181,10 +221,11 @@ export default async function handler(req, res) {
         state.categories = body.categories.map((c, i) => ({
           id: slugify(c.id || c.name) || `kat-${i + 1}`,
           name: String(c.name || "").trim() || `Kategori ${i + 1}`,
-          slug: String(c.slug || `/kugulu-kolye.html`),
+          slug: String(c.slug || "/kugulu-kolye").replace(/\.html$/, ""),
           active: c.active !== false,
           order: i + 1
         }));
+        state.priceMigrationV3 = true;
         await saveCmsState(state);
         return res.status(200).json({ ok: true, state });
       }
