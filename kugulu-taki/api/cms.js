@@ -152,6 +152,7 @@ export default async function handler(req, res) {
           seoTitle: String(p.seoTitle || existing?.seoTitle || `${name} | Kuğulu Takı`),
           seoDescription: String(p.seoDescription || existing?.seoDescription || p.description || `${name} — Kuğulu Takı özel tasarım kuğu kolye.`),
           images,
+          videos: Array.isArray(p.videos) ? p.videos : (existing?.videos || []),
           imageAlts: images.map((_, i) => (existing?.imageAlts && existing.imageAlts[i]) || `${name} - görünüm ${i + 1}`),
           description: String(p.description ?? existing?.description ?? "").trim(),
           highlights: Array.isArray(p.highlights) && p.highlights.length

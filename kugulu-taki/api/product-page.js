@@ -130,16 +130,29 @@ export default async function handler(req, res) {
   const highlightsHtml = (Array.isArray(product.highlights) ? product.highlights : [])
     .map((h) => `<li>${esc(h)}</li>`)
     .join("");
-  const catPillsHtml = productCategories
-    .map((c) => `<a href="${esc(c.href)}" style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,169,110,0.45);font-size:0.82rem;color:#8a6c2f;text-decoration:none;margin:0 6px 6px 0;">${esc(c.name)}</a>`)
+  const catLinksHtml = productCategories
+    .map((c) => `<a href="${esc(c.href)}">${esc(c.name)}</a>`)
+    .join(" · ");
+
+  const productVideos = Array.isArray(product.videos) ? product.videos.filter(Boolean) : [];
+  const hasVideo = productVideos.length > 0;
+  const videoPoster = (vid) => (/\.mp4$/i.test(vid) ? vid.replace(/\.mp4$/i, "-poster.jpg") : mainImg);
+
+  const videoThumbsHtml = productVideos
+    .map(
+      (vid, i) =>
+        `<button type="button" class="pdp-thumb ${i === 0 ? "active" : ""}" data-pdp-video="${esc(vid)}" aria-label="Ürün Videosu ${i + 1}"><img src="${esc(videoPoster(vid))}" alt="${esc(product.name)} video ${i + 1}" width="96" height="96" loading="eager" decoding="async" /><span class="thumb-video-badge">▶ VİDEO</span></button>`
+    )
     .join("");
 
-  const thumbsHtml = (product.images || [mainImg])
+  const photoThumbsHtml = (product.images || [mainImg])
     .map((img, i) => {
       const alt = (product.imageAlts && product.imageAlts[i]) || `${product.name} görsel ${i + 1}`;
-      return `<button type="button" class="pdp-thumb ${i === 0 ? "active" : ""}" data-pdp-thumb="${esc(img)}" data-pdp-alt="${esc(alt)}" aria-label="Görsel ${i + 1}"><img src="${esc(img)}" alt="${esc(alt)}" width="96" height="96" loading="lazy" decoding="async" /></button>`;
+      return `<button type="button" class="pdp-thumb ${!hasVideo && i === 0 ? "active" : ""}" data-pdp-thumb="${esc(img)}" data-pdp-alt="${esc(alt)}" aria-label="Görsel ${i + 1}"><img src="${esc(img)}" alt="${esc(alt)}" width="96" height="96" loading="lazy" decoding="async" /></button>`;
     })
     .join("");
+
+  const thumbsHtml = videoThumbsHtml + photoThumbsHtml;
 
   const relatedHtml = published
     .filter((r) => r.id !== product.id)
@@ -195,7 +208,7 @@ export default async function handler(req, res) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/css/styles.css?v=6" />
+  <link rel="stylesheet" href="/css/styles.css?v=21" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body>
@@ -240,30 +253,51 @@ export default async function handler(req, res) {
         <div class="pdp-grid">
           <div>
             <div class="pdp-main-photo ${inStock ? "" : "is-out-of-stock"}">
-              <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" width="800" height="800" fetchpriority="high" />
+              ${
+                hasVideo
+                  ? `<video id="pdp-main-video" src="${esc(productVideos[0])}" poster="${esc(videoPoster(productVideos[0]))}" autoplay loop muted playsinline preload="metadata"></video>`
+                  : ""
+              }
+              <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" width="800" height="800" fetchpriority="high" ${hasVideo ? "hidden" : ""} />
               ${inStock ? "" : `<div class="out-of-stock-ribbon">STOKTA YOK</div>`}
-              ${discount > 0 ? `<span class="modal-discount-badge">%${discount} İndirim</span>` : ""}
             </div>
             <div class="pdp-thumbs">${thumbsHtml}</div>
           </div>
 
           <div class="pdp-info-card">
-            <span class="modal-kicker">${esc((product.metal || "KUĞULU TAKI").toUpperCase())} • ${inStock ? "STOKTA" : "TÜKENDİ"}</span>
+            <span class="pdp-kicker">${esc((product.metal || "KUĞULU TAKI").toUpperCase())} • ${inStock ? "STOKTA" : "TÜKENDİ"}</span>
             <h1 class="pdp-title">${esc(product.name)}</h1>
-            <p class="modal-subtitle">${esc(product.subtitle || "")}</p>
+            <p class="pdp-subtitle">${esc(product.subtitle || "")}</p>
 
-            <div class="modal-price-row">
-              <span class="modal-price-new">${Number(product.price).toLocaleString("tr-TR")} TL</span>
-              ${product.oldPrice > product.price ? `<span class="modal-price-old">${Number(product.oldPrice).toLocaleString("tr-TR")} TL</span><span class="modal-save-pill">${Number(product.oldPrice - product.price).toLocaleString("tr-TR")} TL İndirim</span>` : ""}
+            <div class="blok-price-row pdp-price-block">
+              ${discount > 0 ? `<span class="blok-discount-box">%${discount}</span>` : ""}
+              <div class="blok-price-stack">
+                ${product.oldPrice > product.price ? `<span class="blok-price-old">${Number(product.oldPrice).toLocaleString("tr-TR")} TL</span>` : ""}
+                <span class="blok-price-current pdp-price-lg">${Number(product.price).toLocaleString("tr-TR")} TL</span>
+              </div>
             </div>
 
-            <div class="modal-included-box" style="line-height:1.65;">
-              <strong>✦ Hediyeye Hazır Tam Paket (499 TL):</strong><br />
-              Açıldığı an yanan <strong>LED ışıklı siyah kadife kutu</strong> ve kişiselleştirilebilir <strong>özel hediye not kartı</strong> fiyata ücretsiz dahildir. <em>(İsteğe bağlı +50 TL Kuğu Sadakat Sertifikası &amp; QR Şarkı Kartı)</em>
+            <div class="pdp-perks-clean">
+              <p>✓ LED ışıklı siyah kadife kutu ve özel hediye not kartı <strong>ücretsiz dahil</strong>.</p>
+              <p>✓ İsteğe bağlı <strong>+50 TL Kuğu Sadakat Sertifikası &amp; QR Şarkı Kartı</strong>.</p>
             </div>
 
-            <p class="modal-description">${esc(product.description || "")}</p>
-            ${highlightsHtml ? `<ul style="margin:0 0 16px 18px;font-size:0.9rem;color:#4a4640;line-height:1.65;">${highlightsHtml}</ul>` : ""}
+            <div class="pdp-note-clean">
+              <label for="pdp-gift-note">Hediye Notunuz <span>(Ücretsiz • Kutu kapağına eklenir)</span></label>
+              <textarea id="pdp-gift-note" rows="2" maxlength="160" placeholder="Örn: Seninle her an daha güzel... Seni çok seviyorum."></textarea>
+            </div>
+
+            <div class="pdp-cta-clean">
+              <button type="button" class="pdp-btn-primary" data-pdp-buy="${esc(product.id)}" ${inStock ? "" : "disabled"}>
+                ${inStock ? `SHOPIER İLE HEMEN SATIN AL (${Number(product.price).toLocaleString("tr-TR")} TL)` : "STOKTA YOK"}
+              </button>
+              <button type="button" class="pdp-btn-secondary" data-pdp-add-cart="${esc(product.id)}" ${inStock ? "" : "disabled"}>
+                SEPETE EKLE
+              </button>
+            </div>
+
+            <p class="pdp-description">${esc(product.description || "")}</p>
+            ${highlightsHtml ? `<ul class="pdp-highlights-clean">${highlightsHtml}</ul>` : ""}
 
             <div class="pdp-specs">
               <div><strong>Kaplama</strong>${esc(product.metal || "-")}</div>
@@ -272,24 +306,8 @@ export default async function handler(req, res) {
               <div><strong>Stok Kodu</strong>${esc(product.sku || product.id)}</div>
             </div>
 
-            <div style="margin:12px 0 16px;">
-              ${catPillsHtml}
-              <a href="/kugu-kolyesinin-anlami" style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.12);font-size:0.82rem;color:#4a4640;text-decoration:none;margin:0 6px 6px 0;">Kuğu Kolyesinin Anlamı →</a>
-              <a href="/kugulu-kolye-secim-rehberi" style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.12);font-size:0.82rem;color:#4a4640;text-decoration:none;margin:0 6px 6px 0;">Bakım &amp; Seçim Rehberi →</a>
-            </div>
-
-            <div class="modal-note-box">
-              <label for="pdp-gift-note" class="modal-note-label">💌 Hediye Notunuz <span>(Ücretsiz • Kutu kapağına eklenir)</span></label>
-              <textarea id="pdp-gift-note" rows="2" maxlength="160" placeholder="Örn: Seninle her an daha güzel... Seni çok seviyorum."></textarea>
-            </div>
-
-            <div class="modal-cta-stack">
-              <button type="button" class="btn btn-gold btn-lg btn-full" data-pdp-buy="${esc(product.id)}" ${inStock ? "" : "disabled"}>
-                ${inStock ? `Shopier ile Güvenli Satın Al (${Number(product.price).toLocaleString("tr-TR")} TL)` : "Stokta Yok"}
-              </button>
-              <button type="button" class="btn btn-outline-dark btn-lg btn-full" data-pdp-add-cart="${esc(product.id)}" ${inStock ? "" : "disabled"}>
-                Sepete Ekle
-              </button>
+            <div class="pdp-clean-links">
+              ${catLinksHtml ? `${catLinksHtml} · ` : ""}<a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a> · <a href="/kugulu-kolye-secim-rehberi">Bakım &amp; Seçim Rehberi</a>
             </div>
           </div>
         </div>
@@ -323,8 +341,8 @@ export default async function handler(req, res) {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/config.js?v=12" defer></script>
-  <script src="/js/products.js?v=13" defer></script>
-  <script src="/js/app.js?v=17" defer></script>
+  <script src="/js/products.js?v=15" defer></script>
+  <script src="/js/app.js?v=20" defer></script>
   <script src="/js/analytics.js?v=2" defer></script>
 </body>
 </html>`);

@@ -22,6 +22,9 @@ window.PRODUCTS = [
     inStock: true,
     badge: "Amiral Seri • Sertifikalı",
     shopierUrl: "https://www.shopier.com/kugulutaki/53882693",
+    videos: [
+      "/public/videos/siyah-beyaz.mp4"
+    ],
     images: [
       "/public/images/p53882693-1.jpg",
       "/public/images/p53882693-2.jpg",
@@ -63,6 +66,9 @@ window.PRODUCTS = [
     inStock: true,
     badge: "Özel Tasarım",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622761",
+    videos: [
+      "/public/videos/pembe-markiz.mp4"
+    ],
     images: [
       "/public/images/silver-pink-studio.jpg",
       "/public/images/silver-pink-box.jpg",
@@ -104,6 +110,9 @@ window.PRODUCTS = [
     inStock: true,
     badge: "Zamansız Klasik",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622783",
+    videos: [
+      "/public/videos/kristal-beyaz.mp4"
+    ],
     images: [
       "/public/images/silver-white-studio.jpg",
       "/public/images/silver-white-box.jpg",
@@ -266,6 +275,9 @@ window.PRODUCTS = [
     inStock: true,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53894088",
+    videos: [
+      "/public/videos/gold-beyaz.mp4"
+    ],
     images: [
       "/public/images/p53894088-1.jpg",
       "/public/images/p53894088-2.jpg",
@@ -307,6 +319,9 @@ window.PRODUCTS = [
     inStock: true,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53893616",
+    videos: [
+      "/public/videos/beyaz-pembe.mp4"
+    ],
     images: [
       "/public/images/p53893616-1.jpg",
       "/public/images/p53893616-2.jpg",

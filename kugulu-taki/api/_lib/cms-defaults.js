@@ -25,6 +25,9 @@ export const DEFAULT_CMS_STATE = {
       published: true,
       badge: "Amiral Seri • Sertifikalı",
       shopierUrl: "https://www.shopier.com/kugulutaki/53882693",
+      videos: [
+        "/public/videos/siyah-beyaz.mp4"
+      ],
       seoTitle: "Siyah & Beyaz Çift Kuğu Kalp Kolye | Kuğulu Takı",
       seoDescription:
         "Siyah ve kristal beyaz taşlı kalp oluşturan çift kuğu kolye. LED ışıklı siyah kadife kutu ve özel hediye not kartı dahil 499 TL — Kuğu Sadakat Sertifikası opsiyonuyla Kuğulu Takı'da.",
@@ -71,6 +74,9 @@ export const DEFAULT_CMS_STATE = {
       published: true,
       badge: "Özel Tasarım",
       shopierUrl: "https://www.shopier.com/kugulutaki/51622761",
+      videos: [
+        "/public/videos/pembe-markiz.mp4"
+      ],
       seoTitle: "Gümüş Renk Pembe Markiz Kuğu Kolye Fiyatı ve Özellikleri | Kuğulu Takı",
       seoDescription:
         "Gümüş pembe markiz taşlı özel tasarım kuğulu kolye. LED ışıklı siyah kadife kutu ve özel hediye not kartı dahil 499 TL. Shopier güvencesiyle hemen satın al.",
@@ -117,6 +123,9 @@ export const DEFAULT_CMS_STATE = {
       published: true,
       badge: "Zamansız Klasik",
       shopierUrl: "https://www.shopier.com/kugulutaki/51622783",
+      videos: [
+        "/public/videos/kristal-beyaz.mp4"
+      ],
       seoTitle: "Gümüş Renk Kristal Beyaz Kuğu Kolye Fiyatı ve Özellikleri | Kuğulu Takı",
       seoDescription:
         "Saf kristal beyaz markiz taşlı gümüş kuğulu kolye. LED ışıklı siyah kadife kutu ve hediye not kartı dahil 499 TL. Shopier güvenli ödeme ile hemen sipariş ver.",
@@ -299,6 +308,9 @@ export const DEFAULT_CMS_STATE = {
       published: true,
       badge: "Yeni Seri",
       shopierUrl: "https://www.shopier.com/kugulutaki/53894088",
+      videos: [
+        "/public/videos/gold-beyaz.mp4"
+      ],
       seoTitle: "Gold Kristal Beyaz Markiz Kuğu Kolye | Kuğulu Takı",
       seoDescription:
         "Altın renk kaplama ve berrak kristal beyaz markiz taşlı gold kuğulu kolye. LED ışıklı kadife kutu ve not kartı dahil 499 TL.",
@@ -345,6 +357,9 @@ export const DEFAULT_CMS_STATE = {
       published: true,
       badge: "Yeni Seri",
       shopierUrl: "https://www.shopier.com/kugulutaki/53893616",
+      videos: [
+        "/public/videos/beyaz-pembe.mp4"
+      ],
       seoTitle: "Gümüş Renk Beyaz ve Pembe Markiz Kuğu Kolye | Kuğulu Takı",
       seoDescription:
         "Kristal beyaz ve pembe çift tonlu markiz zirkon taşlı gümüş kuğu kolye. LED ışıklı kadife kutu ve özel not kartı (Ücretsiz) dahil 499 TL.",
@@ -485,18 +500,25 @@ export async function loadCmsState() {
     const deletedIds = new Set(Array.isArray(parsed.deletedProductIds) ? parsed.deletedProductIds : []);
     const newDefaults = DEFAULT_CMS_STATE.products.filter((p) => !savedIds.has(p.id) && !deletedIds.has(p.id));
     const mergedProducts = savedProducts.length > 0 ? [...savedProducts, ...newDefaults] : structuredClone(DEFAULT_CMS_STATE.products);
-    const flagshipIdx = mergedProducts.findIndex((p) => p.id === "siyah-beyaz-cift-kugu");
+    const defaultVideosById = new Map(
+      DEFAULT_CMS_STATE.products.map((p) => [p.id, Array.isArray(p.videos) ? p.videos : []])
+    );
+    const productsWithVideos = mergedProducts.map((p) => ({
+      ...p,
+      videos: Array.isArray(p.videos) && p.videos.length ? p.videos : (defaultVideosById.get(p.id) || [])
+    }));
+    const flagshipIdx = productsWithVideos.findIndex((p) => p.id === "siyah-beyaz-cift-kugu");
     if (flagshipIdx > 0 && !alreadyMigrated) {
-      const [flagship] = mergedProducts.splice(flagshipIdx, 1);
+      const [flagship] = productsWithVideos.splice(flagshipIdx, 1);
       if (flagship.badge === "Yeni Seri") flagship.badge = "Amiral Seri • Sertifikalı";
-      mergedProducts.unshift(flagship);
+      productsWithVideos.unshift(flagship);
     }
     return {
       ...structuredClone(DEFAULT_CMS_STATE),
       ...parsed,
       priceMigrationV3: true,
       deletedProductIds: Array.from(deletedIds),
-      products: mergedProducts,
+      products: productsWithVideos,
       homepage: { ...DEFAULT_CMS_STATE.homepage, ...(parsed.homepage || {}) },
       seo: { ...DEFAULT_CMS_STATE.seo, ...(parsed.seo || {}) },
       pages: { ...DEFAULT_CMS_STATE.pages, ...(parsed.pages || {}) },

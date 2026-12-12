@@ -21,6 +21,7 @@
   const modalBackdrop = document.getElementById("product-modal-backdrop");
   const modalCloseBtn = document.getElementById("modal-close-btn");
   const modalMainImg = document.getElementById("modal-main-img");
+  const modalMainVideo = document.getElementById("modal-main-video");
   const modalThumbsEl = document.getElementById("modal-thumbs");
   const modalDiscountBadge = document.getElementById("modal-discount-badge");
   const modalKicker = document.getElementById("modal-kicker");
@@ -494,17 +495,48 @@
 
   function initStandalonePdp() {
     const pdpMainImg = document.getElementById("pdp-main-img");
-    document.querySelectorAll("[data-pdp-thumb]").forEach((btn) => {
+    const pdpMainVideo = document.getElementById("pdp-main-video");
+    const allThumbs = document.querySelectorAll("[data-pdp-thumb], [data-pdp-video]");
+
+    function showPdpPhoto(src, alt) {
+      if (pdpMainVideo) {
+        pdpMainVideo.pause();
+        pdpMainVideo.hidden = true;
+      }
+      if (pdpMainImg) {
+        pdpMainImg.hidden = false;
+        pdpMainImg.src = src;
+        if (alt) pdpMainImg.alt = alt;
+      }
+    }
+
+    function showPdpVideo(src) {
+      if (!pdpMainVideo) return;
+      if (pdpMainImg) pdpMainImg.hidden = true;
+      pdpMainVideo.hidden = false;
+      if (pdpMainVideo.getAttribute("src") !== src) {
+        pdpMainVideo.src = src;
+      }
+      pdpMainVideo.currentTime = 0;
+      pdpMainVideo.play().catch(() => {});
+    }
+
+    allThumbs.forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-pdp-thumb]").forEach((b) => b.classList.remove("active"));
+        allThumbs.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        if (pdpMainImg) {
-          pdpMainImg.src = btn.getAttribute("data-pdp-thumb");
-          const alt = btn.getAttribute("data-pdp-alt");
-          if (alt) pdpMainImg.alt = alt;
+        const videoSrc = btn.getAttribute("data-pdp-video");
+        if (videoSrc) {
+          showPdpVideo(videoSrc);
+        } else {
+          showPdpPhoto(btn.getAttribute("data-pdp-thumb"), btn.getAttribute("data-pdp-alt"));
         }
       });
     });
+
+    if (pdpMainVideo && !pdpMainVideo.hidden) {
+      pdpMainVideo.play().catch(() => {});
+    }
 
     document.querySelectorAll("[data-pdp-add-cart]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -795,8 +827,26 @@
       window.KuguluTrack("product_view", { productId: product.id, productName: product.name, price: product.price });
     }
 
+    const prodVideos = Array.isArray(product.videos) ? product.videos.filter(Boolean) : [];
+    const hasVideo = prodVideos.length > 0 && Boolean(modalMainVideo);
+    const videoPosterUrl = (vidSrc) =>
+      /\.mp4$/i.test(vidSrc) ? vidSrc.replace(/\.mp4$/i, "-poster.jpg") : product.images[0];
+
     modalMainImg.src = product.images[0];
     modalMainImg.alt = product.name;
+    if (hasVideo) {
+      modalMainImg.hidden = true;
+      modalMainVideo.hidden = false;
+      modalMainVideo.poster = videoPosterUrl(prodVideos[0]);
+      modalMainVideo.src = prodVideos[0];
+      modalMainVideo.play().catch(() => {});
+    } else {
+      if (modalMainVideo) {
+        modalMainVideo.pause();
+        modalMainVideo.hidden = true;
+      }
+      modalMainImg.hidden = false;
+    }
     modalDiscountBadge.textContent = `%${product.discountPercent} İndirim`;
     modalKicker.textContent = `${product.metal.toUpperCase()} • ${product.badge.toUpperCase()}`;
     modalTitle.textContent = product.name;
@@ -832,21 +882,50 @@
       .map((item) => `<li>${item}</li>`)
       .join("");
 
-    modalThumbsEl.innerHTML = product.images
+    const videoThumbHtml = prodVideos
+      .map(
+        (vidSrc, index) => `
+          <button type="button" class="modal-thumb ${index === 0 ? "active" : ""}" data-video="${vidSrc}" aria-label="Video ${index + 1}">
+            <img src="${videoPosterUrl(vidSrc)}" alt="${product.name} video ${index + 1}" />
+            <span class="thumb-video-badge">▶ VİDEO</span>
+          </button>
+        `
+      )
+      .join("");
+
+    const imgThumbHtml = product.images
       .map(
         (imgSrc, index) => `
-          <button type="button" class="modal-thumb ${index === 0 ? "active" : ""}" data-img="${imgSrc}" aria-label="Görsel ${index + 1}">
+          <button type="button" class="modal-thumb ${!hasVideo && index === 0 ? "active" : ""}" data-img="${imgSrc}" aria-label="Görsel ${index + 1}">
             <img src="${imgSrc}" alt="${product.name} görsel ${index + 1}" />
           </button>
         `
       )
       .join("");
 
+    modalThumbsEl.innerHTML = videoThumbHtml + imgThumbHtml;
+
     modalThumbsEl.querySelectorAll(".modal-thumb").forEach((thumb) => {
       thumb.addEventListener("click", () => {
         modalThumbsEl.querySelectorAll(".modal-thumb").forEach((t) => t.classList.remove("active"));
         thumb.classList.add("active");
-        modalMainImg.src = thumb.getAttribute("data-img");
+        const videoSrc = thumb.getAttribute("data-video");
+        if (videoSrc && modalMainVideo) {
+          modalMainImg.hidden = true;
+          modalMainVideo.hidden = false;
+          if (modalMainVideo.getAttribute("src") !== videoSrc) {
+            modalMainVideo.src = videoSrc;
+          }
+          modalMainVideo.currentTime = 0;
+          modalMainVideo.play().catch(() => {});
+        } else {
+          if (modalMainVideo) {
+            modalMainVideo.pause();
+            modalMainVideo.hidden = true;
+          }
+          modalMainImg.hidden = false;
+          modalMainImg.src = thumb.getAttribute("data-img");
+        }
       });
     });
 
@@ -856,6 +935,9 @@
   }
 
   function closeProductModal() {
+    if (modalMainVideo) {
+      modalMainVideo.pause();
+    }
     modalBackdrop.classList.remove("active");
     modalBackdrop.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
