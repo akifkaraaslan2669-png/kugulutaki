@@ -3985,3 +3985,157 @@ button {
     font-size: 0.8rem;
   }
 }
+
+
+/* ==========================================================================
+   Blok Takı Boutique Product Card Style (Minimalist 1:1 + Outlined CTA + Black % Box)
+   ========================================================================== */
+.product-card.blok-card {
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.product-card.blok-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.product-media.blok-media {
+  aspect-ratio: 1 / 1;
+  border-radius: 0;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+
+.blok-cart-bar {
+  margin-top: 10px;
+}
+
+.blok-add-cart-btn {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.blok-add-cart-btn:hover:not(:disabled) {
+  background: #111111;
+  color: #ffffff;
+}
+
+.blok-add-cart-btn.is-disabled,
+.blok-add-cart-btn:disabled {
+  border-color: #cccccc;
+  color: #999999;
+  cursor: not-allowed;
+}
+
+.product-body.blok-body {
+  padding: 12px 2px 6px;
+  text-align: left;
+  gap: 0;
+}
+
+.product-title.blok-title {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #111111;
+  margin: 0 0 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-title.blok-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-title.blok-title a:hover {
+  color: #8c6a2b;
+}
+
+.blok-price-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  margin-bottom: 6px;
+}
+
+.blok-discount-box {
+  width: 38px;
+  height: 38px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+.blok-price-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.blok-price-old {
+  font-size: 0.84rem;
+  color: #9e9e9e;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.blok-price-current {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #111111;
+}
+
+.blok-hint {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  color: #77726b;
+}
+
+@media (max-width: 640px) {
+  .blok-add-cart-btn {
+    height: 38px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+  .product-title.blok-title {
+    font-size: 0.84rem;
+    margin-bottom: 8px;
+  }
+  .blok-discount-box {
+    width: 34px;
+    height: 34px;
+    font-size: 0.72rem;
+  }
+  .blok-price-old {
+    font-size: 0.76rem;
+  }
+  .blok-price-current {
+    font-size: 0.98rem;
+  }
+}
