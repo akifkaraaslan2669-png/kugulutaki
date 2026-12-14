@@ -16,7 +16,7 @@
   function currentTheme() {
     var s = stored(KEY);
     if (s === "dark" || s === "light") return s;
-    return mq && mq.matches ? "dark" : "light";
+    return "dark";
   }
 
   var metaTheme = null;
@@ -302,15 +302,6 @@
   window.updateSnow = updateSnow;
 
   document.addEventListener("visibilitychange", updateSnow);
-
-  if (mq) {
-    var onSystem = function () {
-      var s = stored(KEY);
-      if (s !== "dark" && s !== "light") applyTheme(mq.matches ? "dark" : "light");
-    };
-    if (mq.addEventListener) mq.addEventListener("change", onSystem);
-    else if (mq.addListener) mq.addListener(onSystem);
-  }
 
   function ready() {
     mountButtons();
