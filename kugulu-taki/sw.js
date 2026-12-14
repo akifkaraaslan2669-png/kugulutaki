@@ -1,5 +1,5 @@
-const CACHE_NAME = "kugulu-taki-v2";
-const STATIC_ASSETS = ["/", "/kugulu-kolye", "/css/styles.css?v=6", "/public/images/logo.png?v=5"];
+const CACHE_NAME = "kugulu-taki-v3";
+const STATIC_ASSETS = ["/", "/kugulu-kolye", "/css/styles.css?v=6", "/public/images/logo.png?v=10"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
