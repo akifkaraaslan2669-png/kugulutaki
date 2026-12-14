@@ -97,7 +97,7 @@ export default async function handler(req, res) {
         "@id": `${SITE}/#organization`,
         name: "Kuğulu Takı",
         url: `${SITE}/`,
-        logo: { "@type": "ImageObject", url: `${SITE}/public/images/logo.png?v=5` },
+        logo: { "@type": "ImageObject", url: `${SITE}/public/images/logo.png?v=10` },
         sameAs: ["https://www.instagram.com/kugulutaki/", "https://www.shopier.com/kugulutaki"]
       },
       {
@@ -224,10 +224,10 @@ export default async function handler(req, res) {
   <meta name="twitter:description" content="${esc(cat.seoDescription)}" />
   <meta name="twitter:image" content="${esc(ogImage)}" />
   <meta name="theme-color" content="#0b0b0e" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/favicon.ico?v=10" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=10" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=10" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=10" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -242,7 +242,7 @@ export default async function handler(req, res) {
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6.5" x2="21" y2="6.5"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17.5" x2="21" y2="17.5"></line></svg>
       </button>
       <a href="/" class="overlay-brand" aria-label="Kuğulu Takı Ana Sayfa">
-        <img src="/public/images/logo.png?v=5" alt="Kuğulu Takı Logo" class="overlay-brand-logo" width="58" height="58" />
+        <img src="/public/images/logo.png?v=10" alt="Kuğulu Takı Logo" class="overlay-brand-logo" width="58" height="58" />
       </a>
       <button class="overlay-cart-btn" id="cart-open-btn" aria-label="Alışveriş Sepetini Aç">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7V5a3 3 0 0 1 6 0v2"></path></svg>
@@ -254,7 +254,7 @@ export default async function handler(req, res) {
   <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
   <aside class="mobile-nav-drawer dark-drawer" id="mobile-nav-drawer" aria-hidden="true">
     <div class="mobile-nav-header">
-      <div class="brand-logo"><img src="/public/images/logo.png?v=5" alt="Kuğulu Takı" class="brand-avatar-sm" width="38" height="38" /><span class="brand-name light">Kuğulu Takı</span></div>
+      <div class="brand-logo"><img src="/public/images/logo.png?v=10" alt="Kuğulu Takı" class="brand-avatar-sm" width="38" height="38" /><span class="brand-name light">Kuğulu Takı</span></div>
       <button class="icon-close-btn dark-close" id="mobile-nav-close" aria-label="Kapat">✕</button>
     </div>
     <nav class="mobile-nav-links">
