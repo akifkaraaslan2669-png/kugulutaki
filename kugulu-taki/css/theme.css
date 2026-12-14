@@ -1,0 +1,256 @@
+/* ==========================================================
+   Kuğulu Takı — Gece / Gündüz teması + kış (kar) modu
+   Karanlık mod: <html data-theme="dark">
+   ========================================================== */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-alabaster: #090c13;
+  --bg-white: #10151f;
+  --bg-obsidian: #05070c;
+  --bg-obsidian-soft: #0c1018;
+  --bg-card-dark: #151b28;
+
+  --rose-soft: #1b1620;
+  --text-dark: #eef2f8;
+  --text-muted: #9ba7bb;
+  --border-light: rgba(170, 195, 235, 0.14);
+
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--bg-alabaster);
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(120, 160, 230, 0.10), transparent 62%),
+    radial-gradient(900px 480px at 100% 4%, rgba(201, 164, 92, 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+html.theme-anim,
+html.theme-anim body,
+html.theme-anim body * {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease !important;
+}
+
+/* ---- Sabit açık renkli bileşenler ---- */
+html[data-theme="dark"] .site-header { background: rgba(9, 12, 19, 0.86); }
+html[data-theme="dark"] .site-header.scrolled { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); }
+
+html[data-theme="dark"] .badge-box,
+html[data-theme="dark"] .quick-view-btn,
+html[data-theme="dark"] .bento-cat-pill {
+  background: rgba(16, 21, 31, 0.92);
+  color: var(--text-dark);
+}
+
+html[data-theme="dark"] .checkout-error {
+  background: #2a1717;
+  border-color: #5a2a2a;
+  color: #ffb4ab;
+}
+
+html[data-theme="dark"] .pdp-section,
+html[data-theme="dark"] .pdp-info-card,
+html[data-theme="dark"] .pdp-btn-secondary,
+html[data-theme="dark"] .product-search-input,
+html[data-theme="dark"] .product-sort-select,
+html[data-theme="dark"] .review-submit-form input,
+html[data-theme="dark"] .review-submit-form select,
+html[data-theme="dark"] .review-submit-form textarea,
+html[data-theme="dark"] .header-search-inner,
+html[data-theme="dark"] .header-search-card {
+  background: var(--bg-white);
+  color: var(--text-dark);
+  border-color: var(--border-light);
+}
+
+/* Blok ürün kartları karanlık mod */
+html[data-theme="dark"] .product-card.blok-card {
+  background: transparent;
+}
+html[data-theme="dark"] .product-media.blok-media {
+  background: #141a26;
+}
+html[data-theme="dark"] .blok-add-cart-btn {
+  background: rgba(201, 164, 92, 0.08);
+  border-color: rgba(216, 185, 121, 0.45);
+  color: #f6efe4;
+}
+html[data-theme="dark"] .blok-add-cart-btn:hover:not(:disabled) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b0b0e;
+}
+html[data-theme="dark"] .blok-add-cart-btn.is-disabled,
+html[data-theme="dark"] .blok-add-cart-btn:disabled {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #6f7a8f;
+  background: transparent;
+}
+html[data-theme="dark"] .blok-discount-box {
+  background: var(--gold);
+  color: #0b0b0e;
+}
+html[data-theme="dark"] .blok-price-old {
+  color: #7d899f;
+}
+html[data-theme="dark"] .blok-hint {
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .product-title.blok-title a:hover {
+  color: var(--gold-light);
+}
+html[data-theme="dark"] .review-submit-form {
+  border-top-color: var(--border-light);
+}
+
+html[data-theme="dark"] .pdp-main-photo,
+html[data-theme="dark"] .pdp-thumb { background: #161d2b; }
+
+html[data-theme="dark"] .pdp-note-clean textarea,
+html[data-theme="dark"] .header-search-bar,
+html[data-theme="dark"] .bento-cat-section { background: #0d121b; color: var(--text-dark); }
+html[data-theme="dark"] .pdp-note-clean textarea:focus { background: #131a27; }
+html[data-theme="dark"] .header-search-bar input { color: var(--text-dark); }
+
+html[data-theme="dark"] .pdp-title,
+html[data-theme="dark"] .pdp-perks-clean,
+html[data-theme="dark"] .pdp-note-clean label,
+html[data-theme="dark"] .pdp-btn-secondary,
+html[data-theme="dark"] .pdp-description,
+html[data-theme="dark"] .pdp-highlights-clean,
+html[data-theme="dark"] .pdp-specs,
+html[data-theme="dark"] .pdp-clean-links a,
+html[data-theme="dark"] .product-title.blok-title,
+html[data-theme="dark"] .blok-price-current { color: var(--text-dark); }
+
+html[data-theme="dark"] .verified-pill,
+html[data-theme="dark"] .modal-save-pill,
+html[data-theme="dark"] .cart-savings-bar,
+html[data-theme="dark"] .product-stock-pill { color: #7be0a6; }
+
+/* Altın düğmeler: yazı koyu kalsın */
+html[data-theme="dark"] .kvkk-btn-accept,
+html[data-theme="dark"] .overlay-cart-badge,
+html[data-theme="dark"] .floating-cart-badge { color: #0b0b0e; }
+
+/* Hediye notu kartı kağıt gibi kalır */
+html[data-theme="dark"] .note-card-preview { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+
+/* Görseller karanlıkta hafif yumuşasın */
+html[data-theme="dark"] img:not(.overlay-brand-logo):not(.brand-avatar):not(.brand-avatar-sm):not(.pwa-splash-logo) {
+  filter: brightness(0.94) contrast(1.02);
+}
+
+/* ---- Header düzeni (3-4 buton taşmasın) ---- */
+.overlay-header-inner {
+  grid-template-columns: 1fr auto 1fr;
+}
+.overlay-menu-btn {
+  justify-self: start;
+}
+.overlay-header-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Tema ve kar düğmeleri ---- */
+.kt-theme-btn,
+.kt-snow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+}
+.overlay-header .kt-theme-btn,
+.overlay-header .kt-snow-btn {
+  color: #efe3cf;
+}
+.kt-theme-btn:hover,
+.kt-snow-btn:hover { background: rgba(127, 127, 127, 0.16); }
+.overlay-header .kt-theme-btn:hover,
+.overlay-header .kt-snow-btn:hover {
+  color: #e6c98a;
+  background: rgba(230, 201, 138, 0.12);
+}
+.kt-theme-btn:focus-visible,
+.kt-snow-btn:focus-visible { outline: 2px solid var(--gold, #c9a45c); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .overlay-header-actions { gap: 2px; }
+  .kt-theme-btn,
+  .kt-snow-btn { width: 34px; height: 34px; }
+  .kt-theme-btn svg,
+  .kt-snow-btn svg { width: 19px; height: 19px; }
+}
+
+.kt-theme-btn svg,
+.kt-snow-btn svg { width: 22px; height: 22px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s; }
+
+.kt-theme-btn .kt-icon-sun { position: absolute; opacity: 0; transform: rotate(-70deg) scale(0.5); }
+html[data-theme="dark"] .kt-theme-btn .kt-icon-moon { opacity: 0; transform: rotate(70deg) scale(0.5); }
+html[data-theme="dark"] .kt-theme-btn .kt-icon-sun { opacity: 1; transform: none; }
+
+.kt-snow-btn { display: none; }
+html[data-theme="dark"] .kt-snow-btn { display: inline-flex; }
+html[data-theme="dark"] .kt-snow-btn[aria-pressed="false"] { opacity: 0.5; }
+html[data-theme="dark"] .kt-snow-btn[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  border-radius: 2px;
+}
+
+/* Başlık dışında bulunamazsa yüzen düğme */
+.kt-floating-controls {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 95;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(16, 21, 31, 0.85);
+  color: #f6f3ee;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ---- Kar tuvali ---- */
+#kt-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 80;
+  display: none;
+}
+html[data-theme="dark"][data-snow="on"] #kt-snow { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  #kt-snow { display: none !important; }
+  html.theme-anim,
+  html.theme-anim body,
+  html.theme-anim body * { transition: none !important; }
+}
