@@ -211,7 +211,7 @@ export default async function handler(req, res) {
   <link rel="stylesheet" href="/css/styles.css?v=21" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <link rel="stylesheet" href="/css/theme.css?v=1" />
-  <script src="/js/theme.js?v=2"></script>
+  <script src="/js/theme.js?v=3"></script>
 </head>
 <body>
   <header class="site-header overlay-header solid-dark" id="site-header">
