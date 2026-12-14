@@ -210,6 +210,8 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=21" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  <link rel="stylesheet" href="/css/theme.css?v=1" />
+  <script src="/js/theme.js?v=2"></script>
 </head>
 <body>
   <header class="site-header overlay-header solid-dark" id="site-header">
