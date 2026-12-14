@@ -1017,7 +1017,7 @@
       showToast("Yazdırma penceresi tarayıcı tarafından engellendi.");
       return;
     }
-    const logoSrc = `${window.location.origin}/public/images/logo.png?v=5`;
+    const logoSrc = `${window.location.origin}/public/images/logo.png?v=10`;
     win.document.write(`<!DOCTYPE html>
 <html lang="tr"><head><meta charset="UTF-8"><title>A4 Sertifika - ${esc(cert.code)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
