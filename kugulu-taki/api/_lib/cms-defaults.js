@@ -463,7 +463,7 @@ export const DEFAULT_CMS_STATE = {
     { id: "m5", name: "Gold Lila Stüdyo", url: "/public/images/gold-lilac-studio.jpg" },
     { id: "m6", name: "Ana Ekran Kuğu (Masaüstü)", url: "/public/images/hero-swan-editorial.jpg" },
     { id: "m7", name: "Ana Ekran Kuğu (Mobil)", url: "/public/images/hero-swan-mobile.jpg" },
-    { id: "m8", name: "Kuğulu Takı Logo", url: "/public/images/logo.jpg?v=3" }
+    { id: "m8", name: "Kuğulu Takı Logo", url: "/public/images/logo.jpg?v=10" }
   ],
   pages: {
     meaningTitle: "Kuğu Kolyesinin Anlamı Nedir?",
