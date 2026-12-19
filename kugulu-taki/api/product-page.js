@@ -71,11 +71,7 @@ export default async function handler(req, res) {
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "TR" },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
-          transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" }
-        }
+        shippingRate: { "@type": "MonetaryAmount", value: 50, currency: "TRY" }
       },
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
@@ -210,7 +206,7 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=21" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <link rel="stylesheet" href="/css/theme.css?v=1" />
+  <link rel="stylesheet" href="/css/theme.css?v=7" />
   <script src="/js/theme.js?v=3"></script>
 </head>
 <body>
@@ -239,7 +235,7 @@ export default async function handler(req, res) {
       <a href="/kugulu-kolye" class="mobile-link">Kuğulu Kolye Koleksiyonu</a>
       <a href="/kugu-kolyesinin-anlami" class="mobile-link">Kuğu Kolyesinin Anlamı</a>
       <a href="/hakkimizda" class="mobile-link subtle-link">Hakkımızda</a>
-      <a href="/kargo-ve-iade" class="mobile-link subtle-link">Kargo ve İade</a>
+      <a href="/kargo-ve-iade" class="mobile-link subtle-link">Kargo Bilgileri ve İade</a>
       <a href="/iletisim" class="mobile-link subtle-link">İletişim</a>
     </nav>
     <div class="mobile-nav-footer"><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full">Shopier Mağazasına Git</a></div>
@@ -257,7 +253,7 @@ export default async function handler(req, res) {
             <div class="pdp-main-photo ${inStock ? "" : "is-out-of-stock"}">
               ${
                 hasVideo
-                  ? `<video id="pdp-main-video" src="${esc(productVideos[0])}" poster="${esc(videoPoster(productVideos[0]))}" autoplay loop muted playsinline preload="metadata"></video>`
+                  ? `<video id="pdp-main-video" controls aria-label="Kuğu kolye ürün videosu" src="${esc(productVideos[0])}" poster="${esc(videoPoster(productVideos[0]))}" autoplay loop muted playsinline preload="metadata"></video>`
                   : ""
               }
               <img id="pdp-main-img" src="${esc(mainImg)}" alt="${esc(product.name)}" width="800" height="800" fetchpriority="high" ${hasVideo ? "hidden" : ""} />
@@ -279,17 +275,16 @@ export default async function handler(req, res) {
               </div>
             </div>
 
+            <div class="atelier-models"><strong>Diğer renk ve modeller</strong>
+            <div>${published.filter(p => p.id !== product.id && p.images?.[0]).sort((a,b)=> Number(b.inStock !== false)-Number(a.inStock !== false)).map(p => `<a href="/urun/${encodeURIComponent(p.slug)}" title="${esc(p.name)}${p.inStock===false?' · Tükendi':''}"><img width="54" height="54" src="${esc(p.images[0])}" alt="${esc(p.name)}${p.inStock===false?' · Tükendi':''}" /></a>`).join("")}</div></div>
             <div class="pdp-perks-clean">
               <p>✓ LED ışıklı siyah kadife kutu ve özel hediye not kartı <strong>ücretsiz dahil</strong>.</p>
               <p>✓ İsteğe bağlı <strong>+50 TL Kuğu Sadakat Sertifikası &amp; QR Şarkı Kartı</strong>.</p>
             </div>
 
-            <div class="pdp-note-clean">
+            <details class="atelier-note"><summary>Hediye notu ekle <small>Ücretsiz</small></summary><div class="pdp-note-clean">
               <label for="pdp-gift-note">Hediye Notunuz <span>(Ücretsiz • Kutu kapağına eklenir)</span></label>
-              <textarea id="pdp-gift-note" rows="2" maxlength="160" placeholder="Örn: Seninle her an daha güzel... Seni çok seviyorum."></textarea>
-            </div>
-
-            <div class="pdp-cta-clean">
+              <textarea id="pdp-gift-note" rows="2" maxlength="160" placeholder="Örn: Seninle her an daha güzel... Seni çok seviyorum."></textarea><p class="kt-guide">Notu Shopier’da sipariş notu alanına yapıştırın. Instagram için önce siparişi tamamlayın, ardından sipariş numaranızı ve notunuzu <a href="https://ig.me/m/kugulutaki" target="_blank" rel="noopener">@kugulutaki</a> hesabına gönderin.</p></div></details><div class="pdp-cta-clean">
               <button type="button" class="pdp-btn-primary" data-pdp-buy="${esc(product.id)}" ${inStock ? "" : "disabled"}>
                 ${inStock ? `SHOPIER İLE HEMEN SATIN AL (${Number(product.price).toLocaleString("tr-TR")} TL)` : "STOKTA YOK"}
               </button>
@@ -298,17 +293,20 @@ export default async function handler(req, res) {
               </button>
             </div>
 
-            <p class="pdp-description">${esc(product.description || "")}</p>
+            <div class="atelier-delivery"><p class="kt-guide">PTT Kargo · 50 TL<br>Gün içinde alınan siparişleri aynı gün, akşam alınanları ertesi gün kargoya veriyoruz. <a href="/kargo-ve-iade">Kargo Bilgileri</a></p>
+            </div>
+
+            <details class="atelier-more" open><summary>Modelin detayları</summary><p class="pdp-description">${esc(product.description || "")}</p>
             ${highlightsHtml ? `<ul class="pdp-highlights-clean">${highlightsHtml}</ul>` : ""}
 
             <div class="pdp-specs">
               <div><strong>Kaplama</strong>${esc(product.metal || "-")}</div>
               <div><strong>Taş Detayı</strong>${esc(product.stoneColor || "-")}</div>
-              <div><strong>Stok Durumu</strong>${inStock ? `Stokta (${product.stock ?? 10} adet)` : "Tükendi"}</div>
+              <div><strong>Stok Durumu</strong>${inStock ? `Stokta${product.stock == null ? "" : " (" + Number(product.stock) + " adet)"}` : "Tükendi"}</div>
               <div><strong>Stok Kodu</strong>${esc(product.sku || product.id)}</div>
             </div>
 
-            <div class="pdp-clean-links">
+            </details><div class="pdp-clean-links">
               ${catLinksHtml ? `${catLinksHtml} · ` : ""}<a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a> · <a href="/kugulu-kolye-secim-rehberi">Bakım &amp; Seçim Rehberi</a>
             </div>
           </div>
@@ -328,7 +326,7 @@ export default async function handler(req, res) {
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-bottom-inner" style="padding:24px 0">
+    <div class="container footer-bottom-inner" style="padding:24px 0"><a href="/kargo-ve-iade">Kargo Bilgileri</a>
       <p>© 2026 Kuğulu Takı. Tüm hakları saklıdır.</p>
       <p><a href="/">Ana Sayfa</a> • <a href="/kugulu-kolye">Kuğulu Kolye</a> • <a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a></p>
     </div>
@@ -343,8 +341,8 @@ export default async function handler(req, res) {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/config.js?v=12" defer></script>
-  <script src="/js/products.js?v=15" defer></script>
-  <script src="/js/app.js?v=20" defer></script>
+  <script src="/js/products.js?v=28" defer></script>
+  <script src="/js/app.js?v=28" defer></script>
   <script src="/js/analytics.js?v=2" defer></script>
 </body>
 </html>`);

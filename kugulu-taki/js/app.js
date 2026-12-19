@@ -2,6 +2,7 @@
   "use strict";
 
   const config = window.SITE_CONFIG || {};
+  const localCatalog = window.PRODUCTS || [];
   let products = Array.isArray(window.PRODUCTS) ? [...window.PRODUCTS] : [];
   const CART_KEY = "kugulu_taki_cart_v1";
 
@@ -77,8 +78,69 @@
   /* --------------------------------------------------------------------------
      Initialize
      -------------------------------------------------------------------------- */
+  async function copyGift(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("Notunuz kopyalandı. Shopier’da sipariş notu alanına yapıştırın.");
+    } catch {
+      alert("Otomatik kopyalama yapılamadı. Notunuzu elle kopyalayıp Shopier’da sipariş notuna yapıştırın.");
+    }
+  }
+  function available(p, qty = 1) {
+    return p && p.inStock !== false && (p.stock == null || Number(p.stock) >= qty);
+  }
+
   function init() {
     initAnnouncements();
+    document.querySelectorAll("#pdp-main-video,#modal-main-video").forEach(video => {
+      const label = document.createElement("span");
+      label.className = "kt-video-label";
+      label.textContent = "Ürün videosu · LED kutu ve not kartı ücretsiz";
+      video.parentElement.after(label);
+      const sync = () => { label.hidden = video.hidden; };
+      new MutationObserver(sync).observe(video, { attributes:true, attributeFilter:["hidden"] });
+      sync();
+    });
+    document.addEventListener("click", e => {
+      const target = e.target.closest("#cart-checkout-btn,#sepet-single-pay,[data-step-shopier],#sepet-open-all-shopier,.cart-item-shopier,#sepet-wa-order");
+      if (target && target.getAttribute("href") !== "/sepet" && cart.some(c => !available(products.find(p => p.id === c.id), c.qty))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert("Sepette stok miktarını aşan ürün var. Lütfen miktarı azaltın veya tükenen ürünü kaldırın.");
+      }
+    }, true);
+    const local = localCatalog.find(p => p.id === document.querySelector("[data-pdp-buy]")?.dataset.pdpBuy);
+    const sample = document.querySelector("[data-pdp-thumb]");
+    local?.images.forEach((src,i) => {
+      if (!sample || Array.from(document.querySelectorAll("[data-pdp-thumb]")).some(el => el.dataset.pdpThumb === src)) return;
+      const thumb = sample.cloneNode(true);
+      thumb.classList.remove("active");
+      thumb.setAttribute("aria-label", "Görsel " + (document.querySelectorAll("[data-pdp-thumb]").length+1));
+        thumb.dataset.pdpThumb = src;
+      thumb.dataset.pdpAlt = local.imageAlts?.[i] || local.name;
+      thumb.querySelector("img").src = src;
+      thumb.querySelector("img").alt = thumb.dataset.pdpAlt;
+      sample.parentElement.append(thumb);
+    });
+    document.querySelectorAll("#pdp-main-img,#modal-main-img").forEach(img => {
+      img.tabIndex = 0;
+      img.title = "Büyüt";
+      const zoom = () => {
+        const dialog = document.createElement("dialog");
+        dialog.className = "kt-zoom";
+        const close = document.createElement("button");
+        close.textContent = "Kapat ×";
+        dialog.append(close, img.cloneNode(false));
+        dialog.lastChild.removeAttribute("id");
+        document.body.append(dialog);
+        dialog.addEventListener("click", () => dialog.close());
+        dialog.onclose = () => dialog.remove();
+        dialog.showModal();
+      };
+      img.onclick = zoom;
+      img.onkeydown = e => { if (e.key === "Enter") zoom(); };
+    });
+
     initSocialOverrides();
     renderProducts(activeFilter);
     initFilters();
@@ -104,8 +166,22 @@
       const cms = await res.json();
 
       if (Array.isArray(cms.products) && cms.products.length > 0) {
-        products = cms.products;
-        window.PRODUCTS = cms.products;
+        products = cms.products.map(p => {
+          const originals = localCatalog.find(item => item.id === p.id);
+          const images = [...new Set([...(p.images || []), ...(originals?.images || [])])];
+          return {...p, images, imageAlts: images.map(src => p.imageAlts?.[p.images.indexOf(src)] || originals?.imageAlts?.[originals.images.indexOf(src)] || p.name)};
+        });
+        window.PRODUCTS = products;
+        const schema = Array.from(document.querySelectorAll('script[type="application/ld+json"]')).find(el => el.textContent.includes("/#koleksiyon"));
+        if (schema) {
+          const data = JSON.parse(schema.textContent);
+          const collection = data["@graph"]?.find(node => node["@id"]?.endsWith("/#koleksiyon"));
+          collection?.itemListElement?.forEach(row => {
+            const item = products.find(p => p.sku === row.item.sku);
+            if (item && row.item.offers) row.item.offers.availability = "https://schema.org/" + (available(item) ? "InStock" : "OutOfStock");
+          });
+          schema.textContent = JSON.stringify(data);
+        }
         renderProducts(activeFilter);
         renderCart();
         if (noteProductSelect) {
@@ -150,7 +226,7 @@
         if (mobileHeroSource && hp.heroMobileImage) {
           mobileHeroSource.srcset =
             hp.heroMobileImage === "/public/images/hero-swan-mobile.jpg"
-              ? "/public/images/hero-swan-mobile.jpg?v=4"
+              ? "/public/images/hero-swan-mobile-hd.webp"
               : hp.heroMobileImage;
         }
       }
@@ -170,6 +246,7 @@
 
       if (cms.settings) {
         Object.assign(config, cms.settings);
+        renderDedicatedCartPage();
         initSocialOverrides();
       }
     } catch {
@@ -556,12 +633,7 @@
         const noteEl = document.getElementById("pdp-gift-note");
         const giftNote = noteEl ? noteEl.value.trim() : "";
         if (giftNote) {
-          try {
-            await navigator.clipboard.writeText(giftNote);
-            showToast("Notunuz kopyalandı! Shopier sipariş notuna yapıştırabilirsiniz.");
-          } catch {
-            showToast("Shopier güvenli ödeme sayfası açılıyor...");
-          }
+          await copyGift(giftNote);
         }
         window.open(product.shopierUrl, "_blank", "noopener,noreferrer");
       });
@@ -635,7 +707,18 @@
         )}`
       : "";
 
-    const supportBtn = document.getElementById("floating-support-btn");
+    let supportBtn = document.getElementById("floating-support-btn");
+    if (waHref) {
+      if (!supportBtn) {
+        supportBtn = document.createElement("a");
+        supportBtn.id = "floating-support-btn";
+        supportBtn.target = "_blank";
+        supportBtn.rel = "noopener noreferrer";
+        document.body.append(supportBtn);
+      }
+      supportBtn.className = "kt-wa";
+      supportBtn.textContent = "WhatsApp";
+    }
     if (supportBtn && waHref) {
       supportBtn.href = waHref;
       supportBtn.setAttribute("aria-label", "WhatsApp Destek");
@@ -652,6 +735,12 @@
       contactWaRow.hidden = false;
       contactWaLink.href = waHref;
       contactWaLink.textContent = formatPhoneTR(waDigits);
+      let call = document.getElementById("kt-call") || document.createElement("a");
+      call.id = "kt-call";
+      call.href = "tel:+" + waDigits;
+      call.textContent = "Telefonla ara";
+      call.style.marginLeft = "12px";
+      contactWaRow.append(call);
       if (contactWaCta && contactWaBtn) {
         contactWaCta.hidden = false;
         contactWaBtn.href = waHref;
@@ -769,6 +858,7 @@
       })
       .join("");
 
+    if (!modalMainImg) productGridEl.querySelectorAll("[data-open-modal]").forEach(b => { b.textContent = "Ürünü incele"; });
     // Bind card events
     productGridEl.querySelectorAll("[data-open-modal]").forEach((el) => {
       el.addEventListener("click", (e) => {
@@ -822,6 +912,7 @@
   function openProductModal(productId, options = {}) {
     const product = products.find((p) => p.id === productId);
     if (!product) return;
+    if (!modalMainImg) { window.location.assign("/urun/" + encodeURIComponent(product.slug)); return; }
     currentModalProduct = product;
     if (typeof window.KuguluTrack === "function") {
       window.KuguluTrack("product_view", { productId: product.id, productName: product.name, price: product.price });
@@ -856,6 +947,10 @@
     modalSavePill.textContent = `${product.oldPrice - product.price} TL Kazanç`;
     modalDescription.textContent = product.description;
     modalShopierBtn.href = product.shopierUrl;
+    modalShopierBtn.hidden = !available(product);
+    if (modalAddCartBtn) modalAddCartBtn.disabled = !available(product);
+    if (modalStartCheckoutBtn) modalStartCheckoutBtn.disabled = !available(product);
+    if (!available(product)) modalKicker.textContent = "STOKTA YOK";
 
     if (modalStartCheckoutBtn) {
       const span = modalStartCheckoutBtn.querySelector("span");
@@ -966,12 +1061,7 @@
         // Shopier API henüz aktif değilse adresi iki kez sorma — notu otomatik kopyalayıp direkt Shopier'a yönlendir
         if (!config.shopierApiEnabled) {
           if (giftNote) {
-            try {
-              await navigator.clipboard.writeText(giftNote);
-              showToast("Notunuz kopyalandı! Shopier sipariş notuna yapıştırabilirsiniz.");
-            } catch {
-              showToast("Shopier güvenli ödeme sayfası açılıyor...");
-            }
+            await copyGift(giftNote);
           }
           window.open(currentModalProduct.shopierUrl, "_blank", "noopener,noreferrer");
           return;
@@ -994,9 +1084,10 @@
     }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeProductModal();
-        closeCart();
-        closeMobileNav();
+        if (document.querySelector("dialog[open]")) return;
+        if (modalBackdrop?.classList.contains("active")) closeProductModal();
+        if (cartDrawer?.classList.contains("active")) closeCart();
+        if (mobileNavDrawer?.classList.contains("active")) closeMobileNav();
       }
     });
   }
@@ -1059,14 +1150,10 @@
         const product = products.find((p) => p.id === selectedId) || products[0];
         const text = noteInput ? noteInput.value.trim() : "";
 
+        if (!available(product)) return showToast("Bu ürün stokta yok.");
         if (!config.shopierApiEnabled && product) {
           if (text) {
-            try {
-              await navigator.clipboard.writeText(text);
-              showToast("Notunuz kopyalandı! Shopier'da sipariş notuna yapıştırabilirsiniz.");
-            } catch {
-              showToast("Shopier ödeme sayfası açılıyor...");
-            }
+            await copyGift(text);
           }
           window.open(product.shopierUrl, "_blank", "noopener,noreferrer");
           return;
@@ -1184,6 +1271,7 @@
     if (!product) return;
 
     const existing = cart.find((item) => item.id === productId);
+    if (!available(product, (existing?.qty || 0) + 1)) return showToast("Bu adet için yeterli stok yok.");
     if (existing) {
       existing.qty += 1;
     } else {
@@ -1200,6 +1288,7 @@
   function updateQty(productId, delta) {
     const idx = cart.findIndex((item) => item.id === productId);
     if (idx === -1) return;
+    if (delta > 0 && !available(products.find(p => p.id === productId), cart[idx].qty + delta)) return showToast("Bu adet için yeterli stok yok.");
     cart[idx].qty += delta;
     if (cart[idx].qty <= 0) {
       cart.splice(idx, 1);
@@ -1215,34 +1304,15 @@
     if (floatBadge) floatBadge.textContent = String(totalCount);
 
     const promoBar = document.getElementById("cart-promo-bar");
-    if (promoBar) {
-      const cartSum = cart.reduce((s, item) => {
-        const pr = products.find((x) => x.id === item.id);
-        return s + (pr ? pr.price * item.qty : 0);
-      }, 0);
-      if (totalCount === 0) {
-        promoBar.hidden = true;
-      } else if (cartSum < 500) {
-        const rem = 500 - cartSum;
-        const pct = Math.min(100, Math.round((cartSum / 500) * 100));
-        promoBar.hidden = false;
-        promoBar.innerHTML = `
-          <div>✦ <strong>Ücretsiz Kargo</strong> için <strong>${formatPrice(rem)}</strong> kaldı! (Veya Shopier'de <strong>499 TL LED Kutu + Not Kartı</strong> paketiyle kargo bedava!)</div>
-          <div class="cart-promo-track"><div class="cart-promo-fill" style="width:${pct}%"></div></div>
-        `;
-      } else {
-        promoBar.hidden = false;
-        promoBar.innerHTML = `
-          <div>✦ Tebrikler! <strong>500 TL</strong> barajını geçtiniz — <strong>KARGO ÜCRETSİZ!</strong></div>
-          <div class="cart-promo-track"><div class="cart-promo-fill" style="width:100%"></div></div>
-        `;
-      }
+    if (promoBar) promoBar.hidden = true;
+    const totalRow = document.querySelector("#cart-drawer .cart-total-row");
+    if (totalRow && !document.getElementById("kt-rate")) {
+      totalRow.insertAdjacentHTML("beforebegin", '<a id="kt-rate" href="/kargo-ve-iade">PTT Kargo · 50 TL</a>');
     }
-
     const upsellWrap = document.getElementById("cart-upsell-wrap");
     if (upsellWrap) {
       const inCartIds = new Set(cart.map((c) => c.id));
-      const suggestions = products.filter((p) => !inCartIds.has(p.id)).slice(0, 2);
+      const suggestions = products.filter((p) => available(p) && !inCartIds.has(p.id)).slice(0, 2);
       if (cart.length > 0 && suggestions.length > 0) {
         upsellWrap.hidden = false;
         upsellWrap.innerHTML = `
@@ -1309,7 +1379,7 @@
             <img src="${p.images[0]}" alt="${p.name}" />
             <div>
               <div class="cart-item-title">${p.name}</div>
-              <div class="cart-item-meta">${p.metal} • LED Kutu Ücretsiz • Not Kartı Ücretsiz</div>
+              <div class="cart-item-meta">Birim fiyat: ${formatPrice(p.price)} • ${p.metal} • LED Kutu Ücretsiz • Not Kartı Ücretsiz</div>
               <div class="cart-item-controls">
                 <div class="qty-control">
                   <button type="button" data-qty-minus="${p.id}" aria-label="Azalt">−</button>
@@ -1332,7 +1402,7 @@
       cartSavingsBar.textContent = `Lansman indirimiyle ${formatPrice(savings)} tasarruf ediyorsunuz • LED Kutu Ücretsiz`;
     }
     if (cartTotalPrice) {
-      cartTotalPrice.textContent = formatPrice(totalPrice);
+      cartTotalPrice.textContent = formatPrice(totalPrice + 50);
     }
 
     // Smart Shopier checkout routing
@@ -1378,6 +1448,7 @@
     let totalOldPrice = 0;
     const isMulti = cart.length > 1;
 
+    const previousNote = document.getElementById("sepet-gift-note")?.value || "";
     const itemsHtml = cart
       .map((entry, idx) => {
         const p = products.find((item) => item.id === entry.id);
@@ -1393,7 +1464,7 @@
                 <a href="${pUrl}" class="cart-page-item-title">${p.name}</a>
                 <button type="button" class="cart-page-remove" data-page-remove="${p.id}">Kaldır ✕</button>
               </div>
-              <div class="cart-item-meta">${p.metal || ""} • LED Kutu Ücretsiz • Not Kartı Ücretsiz</div>
+              <div class="cart-item-meta">Birim fiyat: ${formatPrice(p.price)} • ${p.metal || ""} • LED Kutu Ücretsiz • Not Kartı Ücretsiz</div>
               <div class="cart-item-controls" style="margin-top:8px;">
                 <div class="qty-control">
                   <button type="button" data-page-minus="${p.id}" aria-label="Azalt">−</button>
@@ -1427,7 +1498,7 @@
           return p ? `${i + 1}) ${p.name} x${entry.qty} (${formatPrice(p.price * entry.qty)})` : "";
         })
         .filter(Boolean);
-      return `Merhaba Kuğulu Takı, sepetimdeki ürünler için sipariş vermek istiyorum:\n${lines.join("\n")}\nToplam: ${formatPrice(totalPrice)}${noteVal ? `\nHediye Notum: ${noteVal}` : ""}`;
+      return `Merhaba Kuğulu Takı, sepetimdeki ürünler için sipariş vermek istiyorum:\n${lines.join("\n")}\nPTT Kargo: 50 TL\nToplam: ${formatPrice(totalPrice + 50)}${noteVal ? `\nHediye Notum: ${noteVal}` : ""}`;
     };
 
     root.innerHTML = `
@@ -1436,7 +1507,7 @@
           ${
             isMulti
               ? `<div class="cart-multi-notice">
-                  <strong>Çoklu Ürün Shopier Ödeme Rehberi:</strong> Shopier güvenlik gereği harici sitelerden otomatik toplu sepet aktarımına izin vermez. Aşağıdaki <strong>1., 2. ... butonlara</strong> sırayla tıklayıp ürünlerinizi tek tıkla Shopier sepetinize ekleyebilir ve tek kargoda ödeyebilirsiniz — ya da sağdan <strong>tek tıkla WhatsApp'tan toplu ödeme linki</strong> isteyebilirsiniz.
+                  <strong>Ürünlerinizi Shopier mağazasında seçip ödeyeceksiniz.</strong> Numaralı bağlantıları sırayla açın ve her ürünün adedini Shopier’da kontrol edin.
                 </div>`
               : ""
           }
@@ -1447,11 +1518,11 @@
           <h2 style="font-family:var(--font-serif);font-size:1.75rem;margin:0 0 14px;">Sipariş Özeti</h2>
           <div class="cart-summary-row"><span>Ürün Adedi</span><strong>${totalCount} adet</strong></div>
           <div class="cart-summary-row"><span>LED Işıklı Kutu &amp; Not Kartı</span><strong style="color:#15803d;">Ücretsiz</strong></div>
-          ${savings > 0 ? `<div class="cart-summary-row"><span>Lansman İndirimi</span><strong style="color:#b45309;">-${formatPrice(savings)}</strong></div>` : ""}
-          <div class="cart-summary-total"><span>Toplam</span><span>${formatPrice(totalPrice)}</span></div>
+          ${savings > 0 ? `<div class="cart-summary-row"><span>Lansman İndirimi (fiyata dahil)</span><strong style="color:#b45309;">-${formatPrice(savings)}</strong></div>` : ""}
+          <div class="cart-summary-row"><span>Ara toplam</span><strong>${formatPrice(totalPrice)}</strong></div><div class="cart-summary-row"><a href="/kargo-ve-iade">PTT Kargo</a><strong>50 TL</strong></div><div class="cart-summary-total"><span>Toplam</span><span>${formatPrice(totalPrice + 50)}</span></div>
 
           <label for="sepet-gift-note" style="display:block;font-size:0.84rem;font-weight:600;color:#1c1917;">💌 Hediye Notunuz (Ücretsiz • Kutu kapağına eklenir)</label>
-          <textarea id="sepet-gift-note" class="cart-page-note" rows="2" maxlength="160" placeholder="Kutu kapağına eklenecek notunuzu yazın..."></textarea>
+          <textarea id="sepet-gift-note" class="cart-page-note" rows="2" maxlength="160" placeholder="Kutu kapağına eklenecek notunuzu yazın..."></textarea><p class="kt-guide">Notu Shopier’da sipariş notu alanına yapıştırın. Instagram için önce siparişi tamamlayın, ardından sipariş numaranızı ve notunuzu <a href="https://ig.me/m/kugulutaki" target="_blank" rel="noopener">@kugulutaki</a> hesabına gönderin.</p>
 
           ${
             onlyProduct
@@ -1468,6 +1539,14 @@
       </div>
     `;
 
+    const noteField = root.querySelector("#sepet-gift-note");
+    noteField.value = previousNote;
+    root.querySelectorAll("#sepet-single-pay,[data-step-shopier]").forEach(a => a.addEventListener("click", async e => {
+      if (!noteField.value.trim()) return;
+      e.preventDefault();
+      await copyGift(noteField.value.trim());
+      window.open(a.href, "_blank", "noopener,noreferrer");
+    }));
     root.querySelectorAll("[data-page-minus]").forEach((b) =>
       b.addEventListener("click", () => updateQty(b.getAttribute("data-page-minus"), -1))
     );
@@ -1495,7 +1574,7 @@
         const firstLink = root.querySelector("[data-step-shopier]");
         if (firstLink) {
           firstLink.scrollIntoView({ behavior: "smooth", block: "center" });
-          showToast("Soldaki 1., 2. butonlara tıklayarak her ürünü tek tıkla Shopier sepetinize ekleyin!");
+          showToast("Ürünlerinizi Shopier mağazasında seçip ödeyeceksiniz. Numaralı bağlantıları sırayla açın.");
         }
       });
     }
@@ -1718,6 +1797,128 @@
   }
 
   init();
+  initAtelier();
+  function initAtelier() {
+    const home = productGridEl;
+    const detail = document.querySelector(".pdp-grid");
+    if (!home && !detail) return;
+    const key = "kt-favorites-v1";
+    let saved = new Set();
+    try { saved = new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch {}
+    const heart = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21 3.6 12.8C-2.6 6.2 6.2-1 12 5.5 17.8-1 26.6 6.2 20.4 12.8Z"/></svg>';
+    const nav = document.createElement("nav");
+    nav.className = "atelier-nav";
+    nav.setAttribute("aria-label","Koleksiyon bağlantıları");
+    nav.innerHTML = '<a href="/#koleksiyon">Kolyeler</a><a href="/#hediye-konsepti">Hediye kutusu</a><a href="/sertifika">Sadakat sertifikası</a>';
+    document.querySelector(".overlay-header-inner")?.append(nav);
+    const open = document.createElement("button");
+    open.className = "atelier-list";
+    open.innerHTML = heart + "<span></span>";
+    if (document.querySelector(".overlay-header-actions")) document.querySelector(".overlay-header-actions").prepend(open);
+    else document.querySelector(".overlay-header-inner")?.append(open);
+    const dialog = document.createElement("dialog");
+    dialog.className = "atelier-dialog";
+    dialog.setAttribute("aria-label","Favorilerim");
+    dialog.innerHTML = '<form method="dialog"><button aria-label="Kapat">×</button></form><h2>Favorilerim</h2><div></div><a href="/#koleksiyon">Koleksiyona dön →</a>';
+    document.body.append(dialog);
+    dialog.querySelector("a").onclick = () => dialog.close();
+    const body = dialog.querySelector("div");
+    function refresh() {
+      const items = products.filter(p => saved.has(p.id));
+      open.setAttribute("aria-label","Favorilerim (" + items.length + ")");
+      open.lastChild.textContent = items.length || "";
+      document.querySelectorAll(".atelier-heart").forEach(btn => {
+        const active = saved.has(btn.dataset.model);
+        btn.setAttribute("aria-pressed",String(active));
+        btn.setAttribute("aria-label",(active ? "Favorilerden çıkar — " : "Favorilere ekle — ") + btn.dataset.name);
+      });
+      if (!dialog.open) return;
+      body.replaceChildren();
+      if (!items.length) body.textContent = "Beğendiğiniz kolyelerin kalbine dokunun. Seçimleriniz bu tarayıcıda saklanır.";
+      items.forEach(p => {
+        const row = document.createElement("article");
+        const link = document.createElement("a");
+        link.href = "/urun/" + encodeURIComponent(p.slug);
+        const pic = new Image();
+        pic.src = p.images[0];
+        pic.alt = "";
+        link.append(pic,p.name + " · " + formatPrice(p.price) + (available(p) ? "" : " · Tükendi"));
+        row.append(link,makeHeart(p));
+        body.append(row);
+      });
+    }
+    function makeHeart(p) {
+      const b = document.createElement("button");
+      b.className = "atelier-heart";
+      b.type = "button";
+      b.dataset.model = p.id;
+      b.dataset.name = p.name;
+      b.innerHTML = heart;
+      b.onclick = () => {
+        if (saved.has(p.id)) saved.delete(p.id); else saved.add(p.id);
+        try { localStorage.setItem(key,JSON.stringify([...saved])); } catch {}
+        refresh();
+      };
+      return b;
+    }
+    open.onclick = () => { dialog.showModal(); refresh(); };
+    function decorate() {
+      if (home) {
+        const all = document.querySelector("body:not(.has-overlay-hero) [data-filter=all]");
+        if (all) all.textContent = "Tümü (" + products.length + ")";
+        const cards = productGridEl.querySelectorAll(".blok-card");
+        cards.forEach(card => {
+          const item = products.find(p => p.id === card.dataset.id);
+          if (item && !card.querySelector(".atelier-heart")) card.querySelector(".blok-media").append(makeHeart(item));
+        });
+        const count = document.querySelector(".atelier-count");
+        if (count) count.textContent = cards.length + " model";
+      }
+      refresh();
+    }
+    if (home) {
+      const count = document.createElement("span");
+      count.className = "atelier-count";
+      count.setAttribute("aria-live","polite");
+      document.querySelector("#koleksiyon .compact-filter-bar")?.append(count);
+      new MutationObserver(decorate).observe(productGridEl,{childList:true});
+    }
+    if (detail) {
+      const item = products.find(p => p.id === detail.querySelector("[data-pdp-buy]").dataset.pdpBuy);
+      if (item) detail.querySelector(".pdp-main-photo").append(makeHeart(item));
+      const note = detail.querySelector("#pdp-gift-note");
+      const chars = document.createElement("small");
+      chars.className = "atelier-chars";
+      note.after(chars);
+      note.oninput = () => { chars.textContent = note.value.length + " / " + note.maxLength; };
+      note.oninput();
+      const photo = detail.querySelector(".pdp-main-photo");
+      const move = step => {
+        const slides = Array.from(detail.querySelectorAll("[data-pdp-thumb],[data-pdp-video]"));
+        const i = slides.findIndex(b => b.classList.contains("active"));
+        slides[(i + step + slides.length) % slides.length]?.click();
+      };
+      let start;
+      photo.addEventListener("touchstart",e => { start=e.touches.length===1 ? e.touches[0] : null; },{passive:true});
+      photo.addEventListener("touchend",e => {
+        if (!start || e.target.tagName==="VIDEO") return;
+        const dx=e.changedTouches[0].clientX-start.clientX;
+        if (Math.abs(dx)>55 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY)*2) move(dx<0?1:-1);
+      },{passive:true});
+      for (const step of [-1,1]) {
+        const button = document.createElement("button");
+        button.className = "atelier-arrow";
+        button.textContent = step<0 ? "‹" : "›";
+        button.setAttribute("aria-label",step<0?"Önceki görsel":"Sonraki görsel");
+        button.onclick = () => move(step);
+        photo.append(button);
+      }
+    }
+    decorate();
+    document.querySelectorAll(".atelier-list").forEach(btn => btn.title = "Favorilerim");
+  }
+
+
 
   /* E-posta anketinden ?yorum=1 ile gelen müşteriye yorum penceresini otomatik aç */
   try {

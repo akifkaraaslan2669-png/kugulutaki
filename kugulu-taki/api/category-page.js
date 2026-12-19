@@ -234,7 +234,7 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=6" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <link rel="stylesheet" href="/css/theme.css?v=1" />
+  <link rel="stylesheet" href="/css/theme.css?v=7" />
   <script src="/js/theme.js?v=3"></script>
 </head>
 <body>
@@ -259,7 +259,7 @@ export default async function handler(req, res) {
       <div class="brand-logo"><img src="/public/images/logo.png?v=10" alt="Kuğulu Takı" class="brand-avatar-sm" width="38" height="38" /><span class="brand-name light">Kuğulu Takı</span></div>
       <button class="icon-close-btn dark-close" id="mobile-nav-close" aria-label="Kapat">✕</button>
     </div>
-    <nav class="mobile-nav-links">
+    <nav class="mobile-nav-links"><a class="mobile-link subtle-link" href="/kargo-ve-iade">Kargo Bilgileri</a>
       <a href="/" class="mobile-link">Ana Sayfa</a>
       <a href="/kugulu-kolye" class="mobile-link">Tüm Kuğulu Kolyeler</a>
       <a href="/kategori/gumus-kugu-kolyeler" class="mobile-link">Gümüş Kuğu Kolyeler</a>
@@ -313,7 +313,7 @@ export default async function handler(req, res) {
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-bottom-inner" style="padding:24px 0">
+    <div class="container footer-bottom-inner" style="padding:24px 0"><a href="/kargo-ve-iade">Kargo Bilgileri</a>
       <p>© 2026 Kuğulu Takı. Tüm hakları saklıdır.</p>
       <p><a href="/">Ana Sayfa</a> • <a href="/kugulu-kolye">Kuğulu Kolye</a> • <a href="/kugu-kolyesinin-anlami">Kuğu Kolyesinin Anlamı</a></p>
     </div>
@@ -328,8 +328,8 @@ export default async function handler(req, res) {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/config.js?v=12" defer></script>
-  <script src="/js/products.js?v=15" defer></script>
-  <script src="/js/app.js?v=20" defer></script>
+  <script src="/js/products.js?v=28" defer></script>
+  <script src="/js/app.js?v=28" defer></script>
   <script src="/js/analytics.js?v=2" defer></script>
 </body>
 </html>`);

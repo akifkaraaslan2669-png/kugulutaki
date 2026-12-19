@@ -20,6 +20,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 5,
     badge: "Amiral Seri • Sertifikalı",
     shopierUrl: "https://www.shopier.com/kugulutaki/53882693",
     videos: [
@@ -64,6 +65,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 15,
     badge: "Özel Tasarım",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622761",
     videos: [
@@ -108,6 +110,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 15,
     badge: "Zamansız Klasik",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622783",
     videos: [
@@ -151,7 +154,8 @@ window.PRODUCTS = [
     price: 499,
     oldPrice: 599,
     discountPercent: 17,
-    inStock: true,
+    inStock: false,
+    stock: 0,
     badge: "Damla Kesim",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622806",
     images: [
@@ -192,7 +196,8 @@ window.PRODUCTS = [
     price: 499,
     oldPrice: 599,
     discountPercent: 17,
-    inStock: true,
+    inStock: false,
+    stock: 0,
     badge: "Gold Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622819",
     images: [
@@ -232,6 +237,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 5,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/51622905",
     images: [
@@ -273,6 +279,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 5,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53894088",
     videos: [
@@ -317,6 +324,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 5,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53893616",
     videos: [
@@ -363,6 +371,7 @@ window.PRODUCTS = [
     oldPrice: 599,
     discountPercent: 17,
     inStock: true,
+    stock: 5,
     badge: "Yeni Seri",
     shopierUrl: "https://www.shopier.com/kugulutaki/53894158",
     images: [
