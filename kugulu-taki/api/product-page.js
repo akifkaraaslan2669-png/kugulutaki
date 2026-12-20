@@ -206,7 +206,7 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=21" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <link rel="stylesheet" href="/css/theme.css?v=7" />
+  <link rel="stylesheet" href="/css/theme.css?v=36" />
   <script src="/js/theme.js?v=3"></script>
 </head>
 <body>
@@ -293,7 +293,7 @@ export default async function handler(req, res) {
               </button>
             </div>
 
-            <div class="atelier-delivery"><p class="kt-guide">PTT Kargo · 50 TL<br>Gün içinde alınan siparişleri aynı gün, akşam alınanları ertesi gün kargoya veriyoruz. <a href="/kargo-ve-iade">Kargo Bilgileri</a></p>
+            <div class="atelier-delivery"><p class="kt-guide">PTT Kargo · 800 TL altı 50 TL, 800 TL ve üzeri ücretsiz<br>Gün içinde alınan siparişleri aynı gün, akşam alınanları ertesi gün kargoya veriyoruz. <a href="/kargo-ve-iade">Kargo bilgileri</a> · <a href="/kargo-ve-iade#satis">Satış ve cayma koşulları</a></p>
             </div>
 
             <details class="atelier-more" open><summary>Modelin detayları</summary><p class="pdp-description">${esc(product.description || "")}</p>
@@ -342,8 +342,8 @@ export default async function handler(req, res) {
 
   <script src="/js/config.js?v=12" defer></script>
   <script src="/js/products.js?v=28" defer></script>
-  <script src="/js/app.js?v=28" defer></script>
-  <script src="/js/analytics.js?v=2" defer></script>
+  <script src="/js/app.js?v=36" defer></script>
+  <script src="/js/analytics.js?v=36" defer></script>
 </body>
 </html>`);
 }

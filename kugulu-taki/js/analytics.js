@@ -1,7 +1,3 @@
-/**
- * Kuğulu Takı — Çerezsiz, Kişisel Verisiz (Zero-PII) Anonim Ziyaretçi Analizi
- * IP, ad, telefon veya kişisel bilgi toplamaz; rahatsız edici popup çıkarmadan toplulaştırılmış istatistik üretir.
- */
 (function () {
   "use strict";
 
@@ -86,6 +82,7 @@
   }
 
   function sendEvent(type, extra = {}) {
+    if (!choice?.local || choice.until <= Date.now()) return;
     const meta = getVisitorMeta();
     const payload = {
       type,
@@ -115,7 +112,7 @@
       // ignore local preview failures
     }
 
-    if (typeof window.gtag === "function") {
+    if (choice.google && typeof window.gtag === "function") {
       if (type === "product_view" && extra.productName) {
         window.gtag("event", "view_item", {
           currency: "TRY",
@@ -140,7 +137,7 @@
 
   function start() {
     sessionStartMs = Date.now();
-    loadGA4();
+    running = true;
     sendEvent("pageview");
 
     if (window.location.pathname.startsWith("/urunler/") && Array.isArray(window.PRODUCTS)) {
@@ -173,9 +170,72 @@
     sendEvent(type, extra);
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
+  const key = "kt-consent-v1";
+  function readChoice() {
+    try {
+      const c = JSON.parse(localStorage.getItem(key));
+      if (c?.until > Date.now() && typeof c.local === "boolean" && typeof c.google === "boolean") return c;
+    } catch {}
+    return null;
   }
+  let choice = readChoice();
+  let running = false;
+  function clean() {
+    if (!choice?.local) {
+      try { localStorage.removeItem(VISITOR_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
+    }
+    if (!choice?.google) {
+      for (const entry of document.cookie.split(";")) {
+        const name = entry.trim().split("=")[0];
+        if (!/^(_ga($|_)|_gid$|_gat|_gcl_)/.test(name)) continue;
+        for (const domain of ["", ";Domain="+location.hostname, ";Domain=kugulutaki.com"]) {
+          document.cookie = name+"=;Max-Age=0;Path=/"+domain;
+        }
+      }
+    }
+  }
+  function setup() {
+    const panel = document.createElement("section");
+    panel.id = "kt-consent";
+    panel.setAttribute("aria-label","Çerez tercihleri");
+    panel.innerHTML = '<strong>Çerez tercihleri</strong><p>Sepet ve tercihler için tarayıcı depolaması kullanıyoruz. Ziyaretleri ölçmek için izninizi istiyoruz. <a href="/gizlilik-politikasi#cerez">Ayrıntılar</a></p><div hidden><label><input type="checkbox" name="local"> Site içi ziyaret ölçümü</label><label><input type="checkbox" name="google"> Google Analytics ve Google Tag Manager</label><button data-action="save">Seçimlerimi kaydet</button></div><footer><button data-action="no">Tümünü reddet</button><button data-action="yes">Tümünü kabul et</button><button data-action="edit">Tercihleri yönet</button></footer>';
+    const box = panel.querySelector("div");
+    const local = box.querySelector("[name=local]");
+    const google = box.querySelector("[name=google]");
+    const edit = document.createElement("button");
+    edit.id = "kt-edit";
+    edit.textContent = "Çerez tercihleri";
+    const host = document.querySelector(".footer-bottom-inner") || document.querySelector(".site-footer") || document.body;
+    host.append(edit);
+    document.body.append(panel);
+    panel.hidden = !!choice;
+    const manage = () => {
+      panel.hidden = false;
+      box.hidden = false;
+      local.checked = !!choice?.local;
+      google.checked = !!choice?.google;
+      local.focus();
+    };
+    edit.onclick = manage;
+    panel.onclick = e => {
+      const action = e.target.dataset.action;
+      if (!action) return;
+      if (action === "edit") return manage();
+      const prior = choice;
+      choice = {local:action==="save"?local.checked:action==="yes", google:action==="save"?google.checked:action==="yes", until:Date.now()+180*86400000};
+      try { localStorage.setItem(key,JSON.stringify(choice)); } catch {}
+      panel.hidden = true;
+      clean();
+      if (prior?.google && !choice.google) return location.reload();
+      if (choice.google) loadGA4();
+      if (choice.local && !running) start();
+      else if (choice.local && !prior?.local) sendEvent("pageview");
+    };
+    window.addEventListener("storage", e => { if (e.key===key || !e.key) location.reload(); });
+    clean();
+    if (choice?.google) loadGA4();
+    if (choice?.local) start();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",setup);
+  else setup();
 })();

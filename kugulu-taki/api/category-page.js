@@ -234,7 +234,7 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=6" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <link rel="stylesheet" href="/css/theme.css?v=7" />
+  <link rel="stylesheet" href="/css/theme.css?v=36" />
   <script src="/js/theme.js?v=3"></script>
 </head>
 <body>
@@ -329,8 +329,8 @@ export default async function handler(req, res) {
 
   <script src="/js/config.js?v=12" defer></script>
   <script src="/js/products.js?v=28" defer></script>
-  <script src="/js/app.js?v=28" defer></script>
-  <script src="/js/analytics.js?v=2" defer></script>
+  <script src="/js/app.js?v=36" defer></script>
+  <script src="/js/analytics.js?v=36" defer></script>
 </body>
 </html>`);
 }

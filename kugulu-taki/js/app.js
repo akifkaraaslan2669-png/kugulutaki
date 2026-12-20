@@ -1297,6 +1297,8 @@
     renderCart();
   }
 
+  const shipping = amount => amount >= 800 || amount <= 0 ? 0 : 50;
+  const shippingLabel = amount => shipping(amount) ? "50 TL" : "Ücretsiz";
   function renderCart() {
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
     if (cartBadge) cartBadge.textContent = String(totalCount);
@@ -1307,7 +1309,7 @@
     if (promoBar) promoBar.hidden = true;
     const totalRow = document.querySelector("#cart-drawer .cart-total-row");
     if (totalRow && !document.getElementById("kt-rate")) {
-      totalRow.insertAdjacentHTML("beforebegin", '<a id="kt-rate" href="/kargo-ve-iade">PTT Kargo · 50 TL</a>');
+      totalRow.insertAdjacentHTML("beforebegin", '<a id="kt-rate" href="/kargo-ve-iade">PTT Kargo · 800 TL altı 50 TL, 800 TL ve üzeri ücretsiz</a>');
     }
     const upsellWrap = document.getElementById("cart-upsell-wrap");
     if (upsellWrap) {
@@ -1402,7 +1404,9 @@
       cartSavingsBar.textContent = `Lansman indirimiyle ${formatPrice(savings)} tasarruf ediyorsunuz • LED Kutu Ücretsiz`;
     }
     if (cartTotalPrice) {
-      cartTotalPrice.textContent = formatPrice(totalPrice + 50);
+      const rate = document.getElementById("kt-rate");
+      if (rate) rate.textContent = "PTT Kargo · " + shippingLabel(totalPrice) + " (800 TL ve üzeri ücretsiz)";
+      cartTotalPrice.textContent = formatPrice(totalPrice + shipping(totalPrice));
     }
 
     // Smart Shopier checkout routing
@@ -1498,7 +1502,7 @@
           return p ? `${i + 1}) ${p.name} x${entry.qty} (${formatPrice(p.price * entry.qty)})` : "";
         })
         .filter(Boolean);
-      return `Merhaba Kuğulu Takı, sepetimdeki ürünler için sipariş vermek istiyorum:\n${lines.join("\n")}\nPTT Kargo: 50 TL\nToplam: ${formatPrice(totalPrice + 50)}${noteVal ? `\nHediye Notum: ${noteVal}` : ""}`;
+      return `Merhaba Kuğulu Takı, sepetimdeki ürünler için sipariş vermek istiyorum:\n${lines.join("\n")}\nPTT Kargo: ${shippingLabel(totalPrice)}\nToplam: ${formatPrice(totalPrice + shipping(totalPrice))}${noteVal ? `\nHediye Notum: ${noteVal}` : ""}`;
     };
 
     root.innerHTML = `
@@ -1519,9 +1523,9 @@
           <div class="cart-summary-row"><span>Ürün Adedi</span><strong>${totalCount} adet</strong></div>
           <div class="cart-summary-row"><span>LED Işıklı Kutu &amp; Not Kartı</span><strong style="color:#15803d;">Ücretsiz</strong></div>
           ${savings > 0 ? `<div class="cart-summary-row"><span>Lansman İndirimi (fiyata dahil)</span><strong style="color:#b45309;">-${formatPrice(savings)}</strong></div>` : ""}
-          <div class="cart-summary-row"><span>Ara toplam</span><strong>${formatPrice(totalPrice)}</strong></div><div class="cart-summary-row"><a href="/kargo-ve-iade">PTT Kargo</a><strong>50 TL</strong></div><div class="cart-summary-total"><span>Toplam</span><span>${formatPrice(totalPrice + 50)}</span></div>
+          <div class="cart-summary-row"><span>Ara toplam</span><strong>${formatPrice(totalPrice)}</strong></div><div class="cart-summary-row"><a href="/kargo-ve-iade">PTT Kargo</a><strong>${shippingLabel(totalPrice)}</strong></div><div class="cart-summary-total"><span>Toplam</span><span>${formatPrice(totalPrice + shipping(totalPrice))}</span></div>
 
-          <label for="sepet-gift-note" style="display:block;font-size:0.84rem;font-weight:600;color:#1c1917;">💌 Hediye Notunuz (Ücretsiz • Kutu kapağına eklenir)</label>
+          <p class="kt-guide">800 TL ve üzeri siparişlerde kargo ücretsizdir. <a href="/kargo-ve-iade#satis">Sipariş öncesi bilgiler ve cayma hakkı</a></p><label for="sepet-gift-note" style="display:block;font-size:0.84rem;font-weight:600;color:#1c1917;">💌 Hediye Notunuz (Ücretsiz • Kutu kapağına eklenir)</label>
           <textarea id="sepet-gift-note" class="cart-page-note" rows="2" maxlength="160" placeholder="Kutu kapağına eklenecek notunuzu yazın..."></textarea><p class="kt-guide">Notu Shopier’da sipariş notu alanına yapıştırın. Instagram için önce siparişi tamamlayın, ardından sipariş numaranızı ve notunuzu <a href="https://ig.me/m/kugulutaki" target="_blank" rel="noopener">@kugulutaki</a> hesabına gönderin.</p>
 
           ${

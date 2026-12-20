@@ -451,3 +451,15 @@ body:has(#product-grid) .floating-cart-btn:hover span{display:inline}
  .hero-cinematic .hero-bg-media img{object-fit:cover;object-position:50% 52%}
  .hero-cinematic .hero-bg-media picture{background:#0a0a0c}
 }
+
+#kt-consent{position:fixed;inset:auto 0 0;z-index:11000;background:#191518;color:#fff8ef;padding:18px max(5vw,16px) calc(18px + env(safe-area-inset-bottom));box-shadow:0 -5px 32px #0004;max-height:75dvh;overflow:auto;font:14px/1.5 system-ui;text-align:center}
+#kt-consent [hidden],#kt-consent[hidden]{display:none!important}
+#kt-consent strong{font:24px Georgia;color:#ffcfb9}
+#kt-consent p{color:#fff8ef;margin:6px auto 12px}
+#kt-consent a{color:#ffcfb9;text-decoration:underline}
+#kt-consent footer{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#kt-consent button{background:#fff0e6;color:#381f18;border:1px solid #ffcdb7;border-radius:6px;padding:10px 13px;min-height:44px;font:600 14px system-ui;cursor:pointer}
+#kt-consent label{display:block;color:white;padding:6px}
+#kt-consent div button{margin:8px 0 15px}
+#kt-edit{background:none;border:none;color:#f5d5c8;text-decoration:underline;cursor:pointer;padding:10px;font-size:14px}
+#satis,#cerez{scroll-margin-top:110px}
