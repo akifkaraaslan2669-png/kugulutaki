@@ -239,7 +239,7 @@
       }
 
       if (cms.seo && window.location.pathname === "/") {
-        if (cms.seo.homeTitle) document.title = cms.seo.homeTitle;
+        if (cms.seo.homeTitle && cms.seo.homeTitle !== "Kuğulu Takı | Kuğu Kolye Modelleri ve Özel Tasarımlar") document.title = cms.seo.homeTitle;
         const metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc && cms.seo.homeDescription) metaDesc.setAttribute("content", cms.seo.homeDescription);
       }

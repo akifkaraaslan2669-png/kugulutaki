@@ -449,7 +449,7 @@ export const DEFAULT_CMS_STATE = {
     collectionTitle: "Kuğu Kolyeler"
   },
   seo: {
-    homeTitle: "Kuğulu Takı | Kuğu Kolye Modelleri ve Özel Tasarımlar",
+    homeTitle: "Kuğulu Kolye Modelleri ve Premium Hediye Kutusu | Kuğulu Takı",
     homeDescription:
       "Kuğulu Takı ile zarafeti keşfet. Özel tasarım kuğu kolyeler, zirkon taşlı gümüş ve gold modeller, şık hediye seçenekleri ve özel kutular.",
     primaryKeyword: "Kuğulu Kolye",
