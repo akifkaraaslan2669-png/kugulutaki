@@ -338,6 +338,25 @@ export default async function handler(req, res) {
     <div class="cart-body" id="cart-items-container"></div>
     <div class="cart-footer" id="cart-footer"><div class="cart-savings-bar" id="cart-savings-bar"></div><div class="cart-total-row"><span>Toplam Tutar</span><strong id="cart-total-price">0 TL</strong></div><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg btn-full" id="cart-checkout-btn">Shopier ile Güvenli Ödemeye Geç</a></div>
   </aside>
+  ${inStock ? `<div class="kt-buybar" id="kt-buybar" role="region" aria-label="Hızlı satın alma">
+    <div class="kt-buybar-price"><strong>${Number(product.price).toLocaleString("tr-TR")} TL</strong><small>Işıklı kutu ve not dahil</small></div>
+    <button type="button" data-pdp-buy="${esc(product.id)}">SATIN AL</button>
+  </div>
+  <script>
+    (function () {
+      var bar = document.getElementById("kt-buybar");
+      var main = document.querySelector(".pdp-info-card [data-pdp-buy]");
+      function show(on) {
+        bar.classList.toggle("is-hidden", !on);
+        document.body.classList.toggle("kt-bar-on", on);
+      }
+      show(true);
+      // Sayfadaki asıl satın alma düğmesi görünürken çubuk gizlenir
+      if (main && "IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) { show(!entries[entries.length - 1].isIntersecting); }, { threshold: 0.6 }).observe(main);
+      }
+    })();
+  </script>` : ""}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/config.js?v=12" defer></script>
