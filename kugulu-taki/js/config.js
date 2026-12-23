@@ -28,7 +28,7 @@ window.SITE_CONFIG = {
   currency: "TL",
   announcements: [
     "LED Işıklı Siyah Kadife Kutu & Özel Hediye Not Kartı Her Siparişte Ücretsiz Dahil",
-    "Lansmana Özel Tüm Kuğu Kolyelerde %18 İndirim • 549 TL yerine 449 TL",
+    "Tüm Kuğu Kolye Modelleri 499 TL",
     "Shopier 256-Bit SSL Güvencesiyle Kredi Kartına Taksit & Güvenli Ödeme"
   ],
   giftNoteTemplates: [

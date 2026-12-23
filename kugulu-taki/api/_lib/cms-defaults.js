@@ -463,6 +463,16 @@ export const DEFAULT_CMS_STATE = {
   }
 };
 
+// Kayıtlı SEO açıklamalarında elle yazılmış eski fiyatları (ör. "dahil 449 TL.") temizler.
+// Tutar ürünün güncel fiyatıyla aynıysa metne dokunmaz.
+export function stripStalePrice(product) {
+  if (typeof product.seoDescription !== "string") return product;
+  const seoDescription = product.seoDescription.replace(/\s+(299|399|449) TL(?=[.\s]|$)/g, (match, amount) =>
+    Number(amount) === Number(product.price) ? match : ""
+  );
+  return { ...product, seoDescription };
+}
+
 export async function loadCmsState() {
   if (!isRedisConfigured()) {
     return structuredClone(DEFAULT_CMS_STATE);
@@ -486,7 +496,7 @@ export async function loadCmsState() {
       DEFAULT_CMS_STATE.products.map((p) => [p.id, Array.isArray(p.videos) ? p.videos : []])
     );
     const productsWithVideos = mergedProducts.map((p) => ({
-      ...p,
+      ...stripStalePrice(p),
       videos: Array.isArray(p.videos) && p.videos.length ? p.videos : (defaultVideosById.get(p.id) || [])
     }));
     const flagshipIdx = productsWithVideos.findIndex((p) => p.id === "siyah-beyaz-cift-kugu");
