@@ -42,7 +42,7 @@ window.PRODUCTS = [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "İsteğe bağlı seri numaralı Kuğu Sadakat Sertifikası & QR Şarkı Kartı",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
-      "Siyah ve beyaz zirkon taşlı çift kuğu kalp formu",
+      "Siyah ve beyaz taşlı çift kuğu kalp formu",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]
   },
@@ -53,11 +53,11 @@ window.PRODUCTS = [
     url: "/urun/gumus-pembe-markiz-kugu-kolye",
     name: "Gümüş Renk Pembe Markiz Kuğu Kolye",
     shortName: "Pembe Markiz Kuğu",
-    subtitle: "Gümüş Renk Zincir • Pembe Markiz Zirkon Kanat Detaylı",
+    subtitle: "Gümüş Renk Zincir • Pembe Markiz Taş Kanat Detaylı",
     category: "gumus",
     stoneFilter: "pembe",
     metal: "Gümüş Renk Kaplama",
-    stoneColor: "Pembe & Kristal Zirkon",
+    stoneColor: "Pembe & Kristal Taş",
     swatchHex: "#E8A7C8",
     price: 499,
     oldPrice: 599,
@@ -80,11 +80,11 @@ window.PRODUCTS = [
       "Gümüş Renk Pembe Markiz Kuğu Kolye - elde tutulan LED ışıklı kutu görünümü"
     ],
     description:
-      "Işığı her açıdan yakalayan pembe markiz kesim zirkon taşların zarif kuğu silüetiyle buluştuğu özel tasarım kuğulu kolye. Açıldığı anda parlayan siyah LED ışıklı kadife kutusu ve kişiselleştirilebilir hediye not kartı ile birlikte gönderilir.",
+      "Işığı her açıdan yakalayan pembe markiz kesim taşların zarif kuğu silüetiyle buluştuğu özel tasarım kuğulu kolye. Açıldığı anda parlayan siyah LED ışıklı kadife kutusu ve kişiselleştirilebilir hediye not kartı ile birlikte gönderilir.",
     highlights: [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
-      "Yüksek ışıltılı markiz kesim zirkon taşlar",
+      "Yüksek ışıltılı markiz kesim taşlar",
       "45 cm zarif gümüş tonlu zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]
@@ -127,7 +127,7 @@ window.PRODUCTS = [
     highlights: [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
-      "Berrak şeffaf markiz kesim zirkon taşlar",
+      "Berrak şeffaf markiz kesim taşlar",
       "45 cm parlak gümüş tonlu ince zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]
@@ -179,7 +179,7 @@ window.PRODUCTS = [
     url: "/urun/gold-lila-markiz-kugu-kolye",
     name: "Gold Lila Markiz Kuğu Kolye",
     shortName: "Gold Lila Kuğu",
-    subtitle: "Altın Renk Zincir • Lila-Pembe Markiz Zirkon Kanat",
+    subtitle: "Altın Renk Zincir • Lila-Pembe Markiz Taş Kanat",
     category: "gold",
     stoneFilter: "pembe",
     metal: "Gold Renk Kaplama",
@@ -217,7 +217,7 @@ window.PRODUCTS = [
     url: "/urun/gold-pembe-markiz-kugu-kolye",
     name: "Gold Pembe Markiz Kuğu Kolye",
     shortName: "Gold Pembe Markiz",
-    subtitle: "Altın Renk Zincir • Pembe & Şampanya Markiz Zirkon",
+    subtitle: "Altın Renk Zincir • Pembe & Şampanya Markiz Taş",
     category: "gold",
     stoneFilter: "pembe",
     metal: "Gold Renk Kaplama",
@@ -241,11 +241,11 @@ window.PRODUCTS = [
       "Gold Pembe Markiz Kuğu Kolye - LED ışıklı kutuda kolye"
     ],
     description:
-      "Sıcak altın renk kaplama zinciri ve pembe-şampanya tonlu markiz kesim zirkon kanatlarıyla romantik bir ışıltı sunan gold kuğu kolye modeli. LED ışıklı siyah kadife kutu ve kişisel hediye not kartıyla birlikte gönderilir.",
+      "Sıcak altın renk kaplama zinciri ve pembe-şampanya tonlu markiz kesim taş kanatlarıyla romantik bir ışıltı sunan gold kuğu kolye modeli. LED ışıklı siyah kadife kutu ve kişisel hediye not kartıyla birlikte gönderilir.",
     highlights: [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
-      "Pembe ve şampanya tonlu markiz kesim zirkon taşlar",
+      "Pembe ve şampanya tonlu markiz kesim taşlar",
       "45 cm altın renk kaplama zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]
@@ -284,7 +284,7 @@ window.PRODUCTS = [
       "Gold Kristal Beyaz Markiz Kuğu Kolye - LED ışıklı kutu sunumu"
     ],
     description:
-      "Altın renk kaplamanın sıcak parlaklığını berrak kristal beyaz markiz zirkon taşlarla buluşturan zamansız gold kuğulu kolye. Hem günlük kombinlerde hem özel gecelerde göz alıcı bir duruş sunar; LED ışıklı kadife kutu ve not kartı dahildir.",
+      "Altın renk kaplamanın sıcak parlaklığını berrak kristal beyaz markiz taşlarla buluşturan zamansız gold kuğulu kolye. Hem günlük kombinlerde hem özel gecelerde göz alıcı bir duruş sunar; LED ışıklı kadife kutu ve not kartı dahildir.",
     highlights: [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
@@ -329,11 +329,11 @@ window.PRODUCTS = [
       "Gümüş Renk Beyaz ve Pembe Markiz Kuğu Kolye - LED ışıklı kutuda kolye"
     ],
     description:
-      "Kristal beyazdan zarif pembeye geçiş yapan iki renkli markiz zirkon taşlı özel tasarım gümüş renk kuğu kolye. Işıltılı pullu gümüş tonlu zinciri, LED ışıklı siyah kadife kutusu ve özel hediye not kartı (Ücretsiz)yla gönderilir.",
+      "Kristal beyazdan zarif pembeye geçiş yapan iki renkli markiz taşlı özel tasarım gümüş renk kuğu kolye. Işıltılı pullu gümüş tonlu zinciri, LED ışıklı siyah kadife kutusu ve özel hediye not kartı (Ücretsiz)yla gönderilir.",
     highlights: [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
-      "Beyaz ve pembe çift tonlu markiz zirkon kanat",
+      "Beyaz ve pembe çift tonlu markiz taş kanat",
       "45 cm ışıltılı gümüş tonlu zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]
@@ -345,11 +345,11 @@ window.PRODUCTS = [
     url: "/urun/gold-pembe-damla-kugu-kolye",
     name: "Gold Pembe Damla Taşlı Kuğu Kolye",
     shortName: "Gold Pembe Damla",
-    subtitle: "Altın Renk Zincir • Pembe Damla & Pave Zirkon Çerçeve",
+    subtitle: "Altın Renk Zincir • Pembe Damla & Pave Taş Çerçeve",
     category: "gold",
     stoneFilter: "pembe",
     metal: "Gold Renk Kaplama",
-    stoneColor: "Pembe Damla & Beyaz Zirkon",
+    stoneColor: "Pembe Damla & Beyaz Taş",
     swatchHex: "#E88DAE",
     price: 499,
     oldPrice: 599,
@@ -369,11 +369,11 @@ window.PRODUCTS = [
       "Gold Pembe Damla Taşlı Kuğu Kolye - LED ışıklı kadife kutuda"
     ],
     description:
-      "Beyaz zirkon taşlarla çevrili altın renk kuğu çerçevesinin merkezinde parlayan pembe damla kristal detayıyla zarif ve minimal bir duruş sunan gold kuğu kolye. LED ışıklı siyah kadife kutu ve özel not kartı (Ücretsiz) dahildir.",
+      "Beyaz taşlarla çevrili altın renk kuğu çerçevesinin merkezinde parlayan pembe damla kristal detayıyla zarif ve minimal bir duruş sunan gold kuğu kolye. LED ışıklı siyah kadife kutu ve özel not kartı (Ücretsiz) dahildir.",
     highlights: [
       "Açıldığı an parlayan LED ışıklı siyah kadife kutu ücretsiz dahil",
       "Özel tasarım kişiselleştirilebilir hediye not kartı ücretsiz dahil",
-      "Merkezde pembe damla taş + beyaz zirkon çevre",
+      "Merkezde pembe damla taş + beyaz taş çevre",
       "45 cm altın renk kaplama halka zincir",
       "Shopier 256-Bit SSL güvenli ödeme altyapısı"
     ]

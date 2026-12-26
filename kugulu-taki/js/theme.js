@@ -102,13 +102,13 @@
       }
     }
     if (host) {
-      host.insertBefore(snowBtn, host.firstChild);
+      if (!noSnowPage) host.insertBefore(snowBtn, host.firstChild);
       host.insertBefore(themeBtn, host.firstChild);
     } else {
       var box = document.createElement("div");
       box.className = "kt-floating-controls";
       box.appendChild(themeBtn);
-      box.appendChild(snowBtn);
+      if (!noSnowPage) box.appendChild(snowBtn);
       document.body.appendChild(box);
     }
     syncButtons();
@@ -126,6 +126,8 @@
   var last = 0;
   var wind = 0;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Ürün ve sepet sayfalarında kar yok: yazıların ve satın alma düğmesinin üstüne düşmesin */
+  var noSnowPage = /^\/(urun|urunler|sepet)(\/|\.|$)/.test(location.pathname);
 
   function drawCrystal(g, cx, cy, R, variant) {
     g.save();
@@ -295,6 +297,7 @@
       root.getAttribute("data-theme") === "dark" &&
       root.getAttribute("data-snow") !== "off" &&
       !document.hidden &&
+      !noSnowPage &&
       !reduce;
     if (wanted) startSnow();
     else stopSnow();

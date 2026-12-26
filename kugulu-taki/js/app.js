@@ -201,6 +201,13 @@
         }
       }
 
+      const heroItem = products.find((p) => p.id === "siyah-beyaz-cift-kugu");
+      const heroCard = document.querySelector(".kt-hero-product");
+      if (heroCard && heroItem) {
+        heroCard.querySelector("small").textContent = formatPrice(heroItem.price) + (shipping(heroItem.price) ? " + 50 TL kargo" : " · Kargo ücretsiz");
+        heroCard.hidden = !available(heroItem);
+      }
+
       if (cms.homepage) {
         const hp = cms.homepage;
         const kickerSpan = document.querySelector(".hero-kicker-lined span:nth-child(2)");
@@ -371,6 +378,18 @@
     const closeBtn = document.getElementById("reviews-modal-close");
     const bodyEl = document.getElementById("reviews-modal-body");
     if (!backdrop || !bodyEl) return;
+
+    // Onaylı yorum yokken "Müşteri Yorumları" boş bir vaat olmasın; menüden yorum bırakılabilsin
+    const pill = document.querySelector(".btn-reviews-pill");
+    const drawerBtn = document.querySelector(".mobile-link[data-open-reviews]");
+    fetch("/api/reviews")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.reviews?.length) return;
+        if (pill) pill.hidden = false;
+        if (drawerBtn) drawerBtn.textContent = "Müşteri Yorumları";
+      })
+      .catch(() => {});
 
     function escHtml(s) {
       return String(s || "")
@@ -803,7 +822,8 @@
 
   function renderProducts(filter) {
     if (!productGridEl) return;
-    const list = getFilteredProducts(filter);
+    // Stokta olmayanlar her sıralamada sona
+    const list = [...getFilteredProducts(filter)].sort((a, b) => Number(available(b)) - Number(available(a)));
 
     productGridEl.innerHTML = list
       .map((product) => {
@@ -851,7 +871,7 @@
                 </div>
               </div>
 
-              <p class="blok-hint">${outOfStock ? "Stokta Yok" : "LED Işıklı Kutu & Not Kartı Dahil"}</p>
+              <p class="blok-hint">${outOfStock ? "Stokta Yok" : `${shippingLabel(product.price) === "Ücretsiz" ? "Kargo ücretsiz" : "+ 50 TL kargo"} · LED Işıklı Kutu & Not Kartı Dahil`}</p>
             </div>
           </article>
         `;
@@ -1302,8 +1322,6 @@
   function renderCart() {
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
     if (cartBadge) cartBadge.textContent = String(totalCount);
-    const floatBadge = document.getElementById("floating-cart-badge");
-    if (floatBadge) floatBadge.textContent = String(totalCount);
 
     const promoBar = document.getElementById("cart-promo-bar");
     if (promoBar) promoBar.hidden = true;
@@ -1616,24 +1634,6 @@
     if (cartCloseBtn) cartCloseBtn.addEventListener("click", closeCart);
     if (cartOverlay) cartOverlay.addEventListener("click", closeCart);
 
-    // Sol altta sabit "Sepete Git" butonu (/sepet sayfası hariç tüm sayfalarda)
-    if (!window.location.pathname.startsWith("/sepet") && !document.getElementById("floating-cart-btn")) {
-      const btn = document.createElement("a");
-      btn.href = "/sepet";
-      btn.id = "floating-cart-btn";
-      btn.className = "floating-cart-btn";
-      btn.setAttribute("aria-label", "Sepete Git");
-      const count = cart.reduce((sum, item) => sum + item.qty, 0);
-      btn.innerHTML = `
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 7h12l-1 13H7L6 7z"></path>
-          <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
-        </svg>
-        <span>Sepete Git</span>
-        <strong class="floating-cart-badge" id="floating-cart-badge">${count}</strong>
-      `;
-      document.body.appendChild(btn);
-    }
   }
 
   /* --------------------------------------------------------------------------

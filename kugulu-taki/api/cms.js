@@ -139,7 +139,7 @@ export default async function handler(req, res) {
           mainCategory: String(p.mainCategory || existing?.mainCategory || "kugulu-kolye"),
           stoneFilter: p.stoneFilter === "beyaz" ? "beyaz" : "pembe",
           metal: String(p.metal || existing?.metal || defaultMetal).trim(),
-          stoneColor: String(p.stoneColor || existing?.stoneColor || "Zirkon Taşlı").trim(),
+          stoneColor: String(p.stoneColor || existing?.stoneColor || "Taşlı").trim(),
           swatchHex: String(p.swatchHex || existing?.swatchHex || "#C9A45C"),
           price,
           oldPrice,

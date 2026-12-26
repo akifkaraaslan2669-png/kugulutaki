@@ -1,4 +1,5 @@
 import { loadCmsState } from "./_lib/cms-defaults.js";
+import { publicProducts } from "./_lib/public-text.js";
 
 const SITE = "https://www.kugulutaki.com";
 
@@ -9,12 +10,12 @@ export const SEO_CATEGORIES = {
     h1: "Gold Kuğu Kolye Modelleri",
     seoTitle: "Gold Kuğu Kolye Modelleri ve Fiyatları | Kuğulu Takı",
     seoDescription:
-      "Altın renk kaplama gold kuğulu kolye modelleri. Zirkon taşlı gold kuğu kolyeler LED ışıklı kadife kutu ve özel hediye not kartı (Ücretsiz)yla 499 TL.",
+      "Altın renk kaplama gold kuğulu kolye modelleri. Işıltılı taşlı gold kuğu kolyeler LED ışıklı kadife kutu ve özel hediye not kartı (Ücretsiz)yla 499 TL.",
     lead: "Sıcak altın tonlu kaplamanın zarif kuğu formuyla buluştuğu gold kuğulu kolye modelleri — LED ışıklı siyah kadife kutu ve özel hediye not kartı dahil.",
     ogImage: "/public/images/gold-lilac-studio.jpg",
     introHeading: "Altın Renk (Gold) Kaplama Kuğulu Kolye Özellikleri",
     introHtml:
-      "<p><strong>Gold kuğulu kolye</strong> tasarımlarımız, sıcak altın renkli kaplama zincir ve yüksek ışıltılı zirkon taş detaylarıyla hem günlük kombinlerde hem de özel davetlerde öne çıkar. Ürünlerimiz <strong>altın renk kaplama</strong> olup gerçek maden altın değildir; bu sayede ulaşılabilir fiyatla şık bir hediye sunumu sağlar.</p><p>Her gold kuğu kolye siparişi, kapağı açıldığında kolyeyi aydınlatan <strong>LED ışıklı siyah kadife kutu</strong> ve dilediğiniz mesajı ekleyebileceğiniz <strong>özel hediye not kartı (Ücretsiz)</strong> ile birlikte Shopier güvencesiyle gönderilir.</p>",
+      "<p><strong>Gold kuğulu kolye</strong> tasarımlarımız, sıcak altın renkli kaplama zincir ve yüksek ışıltılı taş detaylarıyla hem günlük kombinlerde hem de özel davetlerde öne çıkar. Ürünlerimiz <strong>altın renk kaplama</strong> olup gerçek maden altın değildir; bu sayede ulaşılabilir fiyatla şık bir hediye sunumu sağlar.</p><p>Her gold kuğu kolye siparişi, kapağı açıldığında kolyeyi aydınlatan <strong>LED ışıklı siyah kadife kutu</strong> ve dilediğiniz mesajı ekleyebileceğiniz <strong>özel hediye not kartı (Ücretsiz)</strong> ile birlikte Shopier güvencesiyle gönderilir.</p>",
     filter: (p) => p.category === "gold"
   },
   "gumus-kugu-kolyeler": {
@@ -24,7 +25,7 @@ export const SEO_CATEGORIES = {
     seoTitle: "Gümüş Renk Kuğu Kolye Modelleri ve Fiyatları | Kuğulu Takı",
     seoDescription:
       "Parlak gümüş renk kaplama taşlı kuğulu kolye modelleri: pembe markiz, kristal beyaz, siyah-beyaz çift kuğu ve pembe damla kolyeler LED kutu dahil 499 TL.",
-    lead: "Parlak gümüş renk kaplama zincir ve zirkon taş detaylarıyla zamansız bir duruş sunan gümüş renk kuğulu kolye koleksiyonunu keşfedin.",
+    lead: "Parlak gümüş renk kaplama zincir ve ışıltılı taş detaylarıyla zamansız bir duruş sunan gümüş renk kuğulu kolye koleksiyonunu keşfedin.",
     ogImage: "/public/images/silver-white-studio.jpg",
     introHeading: "Gümüş Renk Kaplama Kuğulu Kolye Tasarımları",
     introHtml:
@@ -37,12 +38,12 @@ export const SEO_CATEGORIES = {
     h1: "Pembe Taşlı Kuğu Kolye Modelleri",
     seoTitle: "Pembe Taşlı Kuğulu Kolye Modelleri | Kuğulu Takı",
     seoDescription:
-      "Pembe markiz ve pembe damla taşlı kuğulu kolye modelleri. Gümüş ve gold kaplama seçenekleri, LED ışıklı siyah kadife kutu ve not kartı dahil 499 TL.",
-    lead: "Romantik pembe ve lila-pembe zirkon taşların kuğu zarafetiyle buluştuğu pembe taşlı kuğulu kolye tasarımları.",
+      "Pembe markiz ve pembe damla taşlı kuğulu kolye modelleri. Gümüş renk ve gold kaplama seçenekleri, LED ışıklı siyah kadife kutu ve not kartı dahil 499 TL.",
+    lead: "Romantik pembe ve lila-pembe taşların kuğu zarafetiyle buluştuğu pembe taşlı kuğulu kolye tasarımları.",
     ogImage: "/public/images/silver-pink-studio.jpg",
     introHeading: "Pembe Kuğulu Kolye Neden En Çok Tercih Ediliyor?",
     introHtml:
-      "<p><strong>Kuğulu kolye pembe</strong> taşlı modeller, sıcak ve romantik tonlarıyla sevgiliye, eşe veya yakın arkadaşa hediye seçiminde ilk sıralarda yer alır. Markiz kesim pembe taşlı kanat detayı veya damla kesim pembe kristal odak noktasıyla ışığı farklı açılardan yansıtır.</p><p>Hem gümüş hem de gold kaplama alternatifleriyle sunulan pembe taşlı kuğu kolyeler, açıldığı an yanan LED ışıklı kutuda hediyeye hazır olarak ulaşır.</p>",
+      "<p><strong>Kuğulu kolye pembe</strong> taşlı modeller, sıcak ve romantik tonlarıyla sevgiliye, eşe veya yakın arkadaşa hediye seçiminde ilk sıralarda yer alır. Markiz kesim pembe taşlı kanat detayı veya damla kesim pembe kristal odak noktasıyla ışığı farklı açılardan yansıtır.</p><p>Hem gümüş renk hem de gold kaplama alternatifleriyle sunulan pembe taşlı kuğu kolyeler, açıldığı an yanan LED ışıklı kutuda hediyeye hazır olarak ulaşır.</p>",
     filter: (p) => p.stoneFilter === "pembe"
   },
   "markiz-tasli-kugu-kolyeler": {
@@ -52,11 +53,11 @@ export const SEO_CATEGORIES = {
     seoTitle: "Markiz Taşlı Kuğulu Kolye Modelleri | Kuğulu Takı",
     seoDescription:
       "Yüksek ışıltılı markiz kesim taşlı kuğulu kolye modelleri. Pembe, kristal beyaz ve gold lila seçenekleri LED ışıklı kutu ve not kartıyla 499 TL.",
-    lead: "İnce uçlu markiz kesim zirkon taşların kuğu kanat formunu oluşturduğu yüksek ışıltılı taşlı kuğulu kolye modelleri.",
+    lead: "İnce uçlu markiz kesim taşların kuğu kanat formunu oluşturduğu yüksek ışıltılı taşlı kuğulu kolye modelleri.",
     ogImage: "/public/images/kugulu-kolye-koleksiyon-vitrin.jpg",
     introHeading: "Taşlı Kuğulu Kolyede Markiz Kesim Farkı",
     introHtml:
-      "<p><strong>Taşlı kuğulu kolye</strong> tasarımlarında markiz kesim, ince ve uzun yapısıyla kuğu tüyü silüetini en doğal biçimde yansıtır. Her bir zirkon taş, hareket ettikçe ışığı kırarak zarif ama dikkat çekici bir parıltı üretir.</p><p>Pembe, saf kristal beyaz ve gold lila markiz seçeneklerini inceleyebilir; bakım ve seçim detayları için <a href=\"/kugulu-kolye-secim-rehberi\">kuğulu kolye seçim rehberimize</a> göz atabilirsiniz.</p>",
+      "<p><strong>Taşlı kuğulu kolye</strong> tasarımlarında markiz kesim, ince ve uzun yapısıyla kuğu tüyü silüetini en doğal biçimde yansıtır. Her bir ışıltılı taş, hareket ettikçe ışığı kırarak zarif ama dikkat çekici bir parıltı üretir.</p><p>Pembe, saf kristal beyaz ve gold lila markiz seçeneklerini inceleyebilir; bakım ve seçim detayları için <a href=\"/kugulu-kolye-secim-rehberi\">kuğulu kolye seçim rehberimize</a> göz atabilirsiniz.</p>",
     filter: (p) =>
       (p.name || "").toLowerCase().includes("markiz") ||
       (p.subtitle || "").toLowerCase().includes("markiz") ||
@@ -84,7 +85,7 @@ export default async function handler(req, res) {
   }
 
   const state = await loadCmsState();
-  const published = (state.products || []).filter((p) => p.published !== false);
+  const published = publicProducts(state);
   const items = published.filter(cat.filter);
   const canonical = `${SITE}/kategori/${cat.slug}`;
   const ogImage = `${SITE}${cat.ogImage}`;
@@ -234,8 +235,8 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=6" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <link rel="stylesheet" href="/css/theme.css?v=36" />
-  <script src="/js/theme.js?v=3"></script>
+  <link rel="stylesheet" href="/css/theme.css?v=37" />
+  <script src="/js/theme.js?v=4"></script>
 </head>
 <body>
   <header class="site-header overlay-header solid-dark" id="site-header">
@@ -262,7 +263,7 @@ export default async function handler(req, res) {
     <nav class="mobile-nav-links"><a class="mobile-link subtle-link" href="/kargo-ve-iade">Kargo Bilgileri</a>
       <a href="/" class="mobile-link">Ana Sayfa</a>
       <a href="/kugulu-kolye" class="mobile-link">Tüm Kuğulu Kolyeler</a>
-      <a href="/kategori/gumus-kugu-kolyeler" class="mobile-link">Gümüş Kuğu Kolyeler</a>
+      <a href="/kategori/gumus-kugu-kolyeler" class="mobile-link">Gümüş Renk Kuğu Kolyeler</a>
       <a href="/kategori/gold-kugu-kolyeler" class="mobile-link">Gold Kuğu Kolyeler</a>
       <a href="/kategori/pembe-tasli-kugu-kolyeler" class="mobile-link">Pembe Taşlı Kuğu Kolyeler</a>
       <a href="/kategori/markiz-tasli-kugu-kolyeler" class="mobile-link">Markiz Taşlı Kuğu Kolyeler</a>
@@ -328,8 +329,8 @@ export default async function handler(req, res) {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/config.js?v=12" defer></script>
-  <script src="/js/products.js?v=29" defer></script>
-  <script src="/js/app.js?v=36" defer></script>
+  <script src="/js/products.js?v=30" defer></script>
+  <script src="/js/app.js?v=38" defer></script>
   <script src="/js/analytics.js?v=36" defer></script>
 </body>
 </html>`);

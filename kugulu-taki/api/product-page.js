@@ -1,4 +1,5 @@
 import { loadCmsState } from "./_lib/cms-defaults.js";
+import { publicProducts } from "./_lib/public-text.js";
 import { loadReviews } from "./reviews.js";
 
 const SITE = "https://www.kugulutaki.com";
@@ -14,7 +15,7 @@ function esc(str) {
 export default async function handler(req, res) {
   const slug = String(req.query.slug || "").replace(/\.html$/, "").trim();
   const state = await loadCmsState();
-  const published = (state.products || []).filter((p) => p.published !== false);
+  const published = publicProducts(state);
   const product = published.find((p) => p.slug === slug || p.id === slug);
 
   if (!product) {
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
   if (product.category === "gold") {
     productCategories.push({ name: "Gold Kuğu Kolyeler", href: "/kategori/gold-kugu-kolyeler" });
   } else {
-    productCategories.push({ name: "Gümüş Kuğu Kolyeler", href: "/kategori/gumus-kugu-kolyeler" });
+    productCategories.push({ name: "Gümüş Renk Kuğu Kolyeler", href: "/kategori/gumus-kugu-kolyeler" });
   }
   if (product.stoneFilter === "pembe") {
     productCategories.push({ name: "Pembe Taşlı Kuğu Kolyeler", href: "/kategori/pembe-tasli-kugu-kolyeler" });
@@ -58,7 +59,7 @@ export default async function handler(req, res) {
     image: (product.images || [mainImg]).map((img) => (img.startsWith("http") ? img : `${SITE}${img}`)),
     brand: { "@type": "Brand", name: "Kuğulu Takı" },
     category: primaryCat.name,
-    material: product.metal || "Kaplama & Zirkon Taş",
+    material: product.metal || "Kaplama & ışıltılı Taş",
     offers: {
       "@type": "Offer",
       url: canonical,
@@ -206,8 +207,8 @@ export default async function handler(req, res) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=21" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <link rel="stylesheet" href="/css/theme.css?v=36" />
-  <script src="/js/theme.js?v=3"></script>
+  <link rel="stylesheet" href="/css/theme.css?v=37" />
+  <script src="/js/theme.js?v=4"></script>
 </head>
 <body>
   <header class="site-header overlay-header solid-dark" id="site-header">
@@ -274,6 +275,7 @@ export default async function handler(req, res) {
                 <span class="blok-price-current pdp-price-lg">${Number(product.price).toLocaleString("tr-TR")} TL</span>
               </div>
             </div>
+            <p class="kt-ship">${Number(product.price) >= 800 ? "Kargo ücretsiz" : "+ 50 TL kargo · 800 TL ve üzeri ücretsiz"}</p>
 
             <div class="atelier-models"><strong>Diğer renk ve modeller</strong>
             <div>${published.filter(p => p.id !== product.id && p.images?.[0]).sort((a,b)=> Number(b.inStock !== false)-Number(a.inStock !== false)).map(p => `<a href="/urun/${encodeURIComponent(p.slug)}" title="${esc(p.name)}${p.inStock===false?' · Tükendi':''}"><img width="54" height="54" src="${esc(p.images[0])}" alt="${esc(p.name)}${p.inStock===false?' · Tükendi':''}" /></a>`).join("")}</div></div>
@@ -339,7 +341,7 @@ export default async function handler(req, res) {
     <div class="cart-footer" id="cart-footer"><div class="cart-savings-bar" id="cart-savings-bar"></div><div class="cart-total-row"><span>Toplam Tutar</span><strong id="cart-total-price">0 TL</strong></div><a href="https://www.shopier.com/kugulutaki" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg btn-full" id="cart-checkout-btn">Shopier ile Güvenli Ödemeye Geç</a></div>
   </aside>
   ${inStock ? `<div class="kt-buybar" id="kt-buybar" role="region" aria-label="Hızlı satın alma">
-    <div class="kt-buybar-price"><strong>${Number(product.price).toLocaleString("tr-TR")} TL</strong><small>Işıklı kutu ve not dahil</small></div>
+    <div class="kt-buybar-price"><strong>${Number(product.price).toLocaleString("tr-TR")} TL</strong><small>${Number(product.price) >= 800 ? "Kargo ücretsiz" : "+ 50 TL kargo"}</small></div>
     <button type="button" data-pdp-buy="${esc(product.id)}">SATIN AL</button>
   </div>
   <script>
@@ -360,8 +362,8 @@ export default async function handler(req, res) {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/config.js?v=12" defer></script>
-  <script src="/js/products.js?v=29" defer></script>
-  <script src="/js/app.js?v=36" defer></script>
+  <script src="/js/products.js?v=30" defer></script>
+  <script src="/js/app.js?v=38" defer></script>
   <script src="/js/analytics.js?v=36" defer></script>
 </body>
 </html>`);

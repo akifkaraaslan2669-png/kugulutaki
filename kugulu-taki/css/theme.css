@@ -485,3 +485,15 @@ body:has(.kt-buybar){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .kt-bar-on #kt-consent{bottom:calc(67px + env(safe-area-inset-bottom));padding-bottom:10px;max-height:60dvh}
 }
 @media(prefers-reduced-motion:reduce){.kt-buybar{transition:none}}
+
+/* Fiyatın yanında kargo, ana ekranda ürün kartı */
+#review-photo-preview[hidden],#review-photo-clear[hidden],.btn-reviews-pill[hidden],.kt-hero-product[hidden]{display:none!important}
+.kt-ship{margin:6px 0 14px;font-size:14px;font-weight:600;color:var(--kt-text)}
+.kt-hero-product{display:flex;width:fit-content;max-width:100%;align-items:center;gap:12px;margin:0 0 14px;padding:6px 16px 6px 6px;border:1px solid #efbda766;border-radius:12px;background:#0a0a0ccc;color:#fff;text-decoration:none}
+.kt-hero-product:hover{border-color:#efbda7}
+.kt-hero-product:focus-visible{outline:2px solid #efbda7;outline-offset:3px}
+.kt-hero-product img{width:60px;height:60px;flex:none;border-radius:8px;object-fit:cover}
+.kt-hero-product strong,.kt-hero-product small{display:block;color:#fff;line-height:1.4}
+.kt-hero-product strong{font-size:15px}
+.kt-hero-product small{font-size:14px;color:#ffd9c8}
+@media(max-width:768px){.kt-hero-product{margin:auto auto 14px;text-align:left}.kt-hero-product img{width:56px;height:56px}.kt-ship{text-align:center}}
